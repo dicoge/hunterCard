@@ -43,6 +43,7 @@ import { capturePriorBuySources } from './lib/buy-source-cache.js';
 import { collectPriceEvidence, writePriceEvidenceAtomic } from './lib/price-evidence.js';
 import {
   classifyExactPrintPayload,
+  ent07OwnPromoPayloadProven,
   evaluatePriceRegressionGate,
   buildPriceRejectionManifest,
   formatGateViolations,
@@ -2496,8 +2497,13 @@ async function buildDatabase() {
         // the DIC-1167 "no current proof → no stale sell payload" rule stays
         // in force for everything unproven, which then lands in the
         // data/price-rejections.json manifest instead of vanishing silently.
+        //
+        // 2026-11-30 (owner decision): an ent07 printing keeps its last
+        // own-family promo-pack price under the same rule fresh matching
+        // accepts it (`ent07OwnPromoPayloadProven`), exact id only.
         preserveYuyuPayload: pricingUnavailable || partialScrape || hasCurrentYuyuPayload(card)
-          || classifyExactPrintPayload(match.card).proven,
+          || classifyExactPrintPayload(match.card).proven
+          || (match.matchKind === 'exact-id' && ent07OwnPromoPayloadProven(match.card)),
       });
       if (summary.sellPrice) restoredSell++;
       if (summary.prices) restoredPrices++;

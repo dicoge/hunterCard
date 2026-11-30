@@ -39,6 +39,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   classifyExactPrintPayload,
+  ent07OwnPromoPayloadProven,
   evaluatePriceRegressionGate,
   buildPriceRejectionManifest,
   priceMetrics,
@@ -571,5 +572,45 @@ check('manifest builder reports before/after metrics and deltas', () => {
   assert.equal(manifest.deltas.pricedRows, manifest.after.pricedRows - manifest.before.pricedRows);
   assert.equal(manifest.deltas.priceEntries, manifest.after.priceEntries - manifest.before.priceEntries);
 });
+
+
+// ─── 2026-11-30: ent07 own-family promo last-known retention ───────────────
+{
+  const ent07 = (cardNumber, imageUrl, sellPrice = 4980, extra = {}) => ({
+    id: `${cardNumber}_ent07`, cardNumber, sourceProduct: 'ent07', rarity: 'P', sellPrice,
+    prices: [{ name: 'x', sellPrice, rarity: 'P', imageUrl }], ...extra,
+  });
+  const img = (pack, cid) => `https://card.yuyu-tei.jp/hocg/100_140/${pack}/${cid}.jpg`;
+
+  check('ent07 retention: own-family /promo-hbd20/ payload (hBD24-012 ¥4,980) is retained', () => {
+    assert.equal(ent07OwnPromoPayloadProven(ent07('hBD24-012', img('promo-hbd20', '10012'))), true);
+    // The strict classifier still refuses it — the retention rule is the only new path.
+    assert.equal(classifyExactPrintPayload(ent07('hBD24-012', img('promo-hbd20', '10012'))).proven, false);
+  });
+  check('ent07 retention: a foreign promo pack (/promo-hsd10/ on hBD24, CR 59661b2b) is not retained', () => {
+    assert.equal(ent07OwnPromoPayloadProven(ent07('hBD24-012', img('promo-hsd10', '10012'))), false);
+  });
+  check('ent07 retention: a non-promo image (/hbp01/ on hBD24, CR ab8e4545) is not retained', () => {
+    assert.equal(ent07OwnPromoPayloadProven(ent07('hBD24-012', img('hbp01', '10012'))), false);
+  });
+  check('ent07 retention: one foreign entry beside an own-family entry fails the whole payload', () => {
+    const card = ent07('hBD24-012', img('promo-hbd20', '10012'));
+    card.prices.push({ name: 'y', sellPrice: 500, rarity: 'P', imageUrl: img('promo-hsd10', '10012') });
+    assert.equal(ent07OwnPromoPayloadProven(card), false);
+  });
+  check('ent07 retention: unparseable image, unpriced row, top-level-only payload and non-ent07 rows are not retained', () => {
+    assert.equal(ent07OwnPromoPayloadProven(ent07('hBD24-012', 'https://card.yuyu-tei.jp/noimage_100_140.jpg')), false);
+    assert.equal(ent07OwnPromoPayloadProven(ent07('hBD24-012', img('promo-hbd20', '10012'), null)), false);
+    assert.equal(ent07OwnPromoPayloadProven({ ...ent07('hBD24-012', img('promo-hbd20', '10012')), prices: [] }), false);
+    assert.equal(ent07OwnPromoPayloadProven({ ...ent07('hBD24-012', img('promo-hbd20', '10012')), sourceProduct: 'hBP01' }), false);
+  });
+  check('ent07 retention: preservation then carries the own-family payload onto the unpriced current row', () => {
+    const previous = ent07('hBD24-012', img('promo-hbd20', '10012'), 4980, { yuyuImage: img('promo-hbd20', '10012'), yuyuName: '白銀ノエル' });
+    const current = { id: 'hBD24-012_ent07', cardNumber: 'hBD24-012', sourceProduct: 'ent07', rarity: 'P', sellPrice: null, prices: [] };
+    applyPreservedMarketFields(current, previous, { matchKind: 'exact-id', preserveYuyuPayload: ent07OwnPromoPayloadProven(previous) });
+    assert.equal(current.sellPrice, 4980);
+    assert.equal(current.prices.length, 1);
+  });
+}
 
 console.log(`\n✅ dic1482 price-regression gate: ${passed} checks passed`);

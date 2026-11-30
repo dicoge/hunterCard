@@ -51,6 +51,8 @@ import {
   pricesEntryExactPrintMatchesSource,
   pricesEntryMatchesSource,
   yuyuImageProductPath,
+  isKnownPromoPath,
+  promoPathMatchesCardNumber,
 } from './preserve-market-fields.js';
 
 export const PRICE_REJECTION_MANIFEST_SCHEMA = 'huntercard.price-rejections/v1';
@@ -167,6 +169,38 @@ export function classifyExactPrintPayload(card) {
     proven: false,
     reason: anyParseable ? 'cross-product-image' : 'no-yuyu-image-provenance',
   };
+}
+
+/**
+ * 2026-11-30 (owner decision): ent07 last-known-price retention.
+ *
+ * `ent07` is yuyu-tei's entry-promo aggregation page, not an image product.
+ * Fresh listing matching (`listingImageProvesPrinting` in build-database.js,
+ * CR 6c62db8b / bdd2c367) accepts an ent07 printing's listing only when its
+ * image is a KNOWN promo pack that hosts the row's own card-number family
+ * (e.g. /promo-hbd20/ for hBD24-xxx). The strict `classifyExactPrintPayload`
+ * never accepts ent07, so when such a listing rotated out of yuyu-tei's
+ * index, the healthy-scrape preservation gate dropped the very price the
+ * fresh path had accepted (hBD24-012_ent07 ¥4,980 on 2026-11-30), breaking
+ * the "no new quote → keep the last verified exact-printing quote" rule.
+ *
+ * This predicate re-applies exactly the fresh-path rule to the PREVIOUS
+ * payload, and nothing more: every positive prices[] entry must carry an
+ * own-family known promo pack image. A foreign pack (/promo-hsd10/ on an
+ * hBD24 row, CR 59661b2b), a non-promo image (/hbp01/, CR ab8e4545), an
+ * unparseable URL or a top-level-only payload all stay unproven.
+ */
+export function ent07OwnPromoPayloadProven(card) {
+  if (!isPricedRow(card)) return false;
+  const source = String(card.sourceProduct || card.series || '').trim().toLowerCase();
+  if (source !== 'ent07') return false;
+  const priced = (Array.isArray(card.prices) ? card.prices : [])
+    .filter((entry) => entry && Number.isFinite(entry.sellPrice) && entry.sellPrice > 0);
+  if (priced.length === 0) return false;
+  return priced.every((entry) => {
+    const urlProd = yuyuImageProductPath(entry.imageUrl);
+    return isKnownPromoPath(urlProd) && promoPathMatchesCardNumber(urlProd, card.cardNumber);
+  });
 }
 
 /** Evidence block attached to every manifest rejection — auditable per print. */
