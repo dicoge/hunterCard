@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PALETTE, LAYOUT, SPACING } from '../../theme/tokensV2';
 import { AppBar, AppBarProps } from './AppBar';
 import { BottomTabBar, BottomTabBarProps } from './BottomTabBar';
+import { DesktopTopTabs } from './DesktopTopTabs';
+import { useShellNavMode } from './navigationChrome';
 
 export interface AppShellProps {
   children?: React.ReactNode;
@@ -42,9 +44,18 @@ export function AppShell({
   const bottomInset = Math.max(insets.bottom, Platform.OS === 'web' ? 0 : LAYOUT.safeMobile);
 
   const top = appBar === false ? null : <AppBar {...(appBar ?? {})} />;
-  const tabs = bottomTabBar === false || !bottomTabBar ? null : (
+  // 2026-11-30: web desktop (≥768) has no bottom tab bar. Inside MainDrawer
+  // the permanent sidebar is the navigation; root-stack screens get the same
+  // tabs as a top row. Native and web <768 keep the bottom bar unchanged
+  // (src/components/shell/navigationChrome.ts).
+  const navMode = useShellNavMode();
+  const hasTabs = bottomTabBar !== false && !!bottomTabBar;
+  const tabs = hasTabs && navMode === 'bottom-tabs' ? (
     <BottomTabBar {...bottomTabBar} />
-  );
+  ) : null;
+  const topTabs = hasTabs && navMode === 'top-tabs' ? (
+    <DesktopTopTabs {...bottomTabBar} />
+  ) : null;
 
   // DIC-1452: the tab bar is a flex sibling BELOW the content region, so it
   // already reserves its own height — re-padding the content by the bar's
@@ -83,6 +94,7 @@ export function AppShell({
         testID={`${testID}-top`}
       >
         {top}
+        {topTabs}
       </View>
       {content}
       {tabs ? (

@@ -14,7 +14,7 @@ import { HouseGlyph, SearchGlyph, LayersGlyph, UserGlyph, ScanLineGlyph } from '
 import { useTranslation, type TranslationKey } from '../../i18n';
 
 // v41: the tab labels follow the app language (zh values = the Pen copy).
-const TAB_LABEL_KEYS: Record<BottomTabKey, TranslationKey> = {
+export const TAB_LABEL_KEYS: Record<BottomTabKey, TranslationKey> = {
   home: 'shell_tab_home',
   search: 'shell_tab_search',
   scan: 'shell_tab_scan',
@@ -42,7 +42,7 @@ export interface BottomTabBarProps {
   testID?: string;
 }
 
-const DEFAULT_ORDER: BottomTabKey[] = ['home', 'search', 'scan', 'deck', 'me'];
+export const DEFAULT_ORDER: BottomTabKey[] = ['home', 'search', 'scan', 'deck', 'me'];
 
 /**
  * Pen `C / Tab Bar` (id `H8TW7`, 390×96). Four labeled tabs plus a centered
@@ -100,7 +100,7 @@ export function BottomTabBar({
 // DIC-1427: default per-slot icons matching the Pen `C / Tab Bar` lucide set
 // (house / search / layers / user, 22×22). Callers can still override with
 // `item.icon`; the emoji `glyph` fallback only survives for unknown keys.
-const TAB_GLYPHS: Partial<Record<BottomTabKey, (color: string) => React.ReactNode>> = {
+export const TAB_GLYPHS: Partial<Record<BottomTabKey, (color: string) => React.ReactNode>> = {
   home: (color) => <HouseGlyph color={color} size={20} />,
   search: (color) => <SearchGlyph color={color} size={19} />,
   deck: (color) => <LayersGlyph color={color} size={20} />,
