@@ -43,6 +43,7 @@ import { capturePriorBuySources } from './lib/buy-source-cache.js';
 import { collectPriceEvidence, writePriceEvidenceAtomic } from './lib/price-evidence.js';
 import {
   classifyExactPrintPayload,
+  ent07OwnPromoPayloadProven,
   evaluatePriceRegressionGate,
   buildPriceRejectionManifest,
   formatGateViolations,
@@ -136,7 +137,12 @@ const SPECIAL_URLS = {
 // コレクションA/B. Re-check and map to the real page once yuyu adds the product.
 // Sibling listings cannot leak in: yuyuEntryMatchesOfficial requires the listing's
 // sourceSeries to equal the printing's own product.
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hWF01']);
+// hCS02 (2nd Anniversary Celebration Set, first synced 2026-11-30, 7 official cardNumbers):
+// checked read-only 2026-11-30T14:2xZ — the hocg vers[] navigation has no Celebration Set
+// entry. The nearest product, ohc04 "オフィシャルホロカコレクション-2nd Anniversary-", lists
+// 52 cardNumbers (a superset of hCS02's 7), so its identity with hCS02 is not proven; hCS02
+// printings ship unpriced (fail-closed, no borrowed price) until a matching page is confirmed.
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.
@@ -2496,8 +2502,13 @@ async function buildDatabase() {
         // the DIC-1167 "no current proof → no stale sell payload" rule stays
         // in force for everything unproven, which then lands in the
         // data/price-rejections.json manifest instead of vanishing silently.
+        //
+        // 2026-11-30 (owner decision): an ent07 printing keeps its last
+        // own-family promo-pack price under the same rule fresh matching
+        // accepts it (`ent07OwnPromoPayloadProven`), exact id only.
         preserveYuyuPayload: pricingUnavailable || partialScrape || hasCurrentYuyuPayload(card)
-          || classifyExactPrintPayload(match.card).proven,
+          || classifyExactPrintPayload(match.card).proven
+          || (match.matchKind === 'exact-id' && ent07OwnPromoPayloadProven(match.card)),
       });
       if (summary.sellPrice) restoredSell++;
       if (summary.prices) restoredPrices++;
