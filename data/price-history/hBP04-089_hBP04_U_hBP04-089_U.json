@@ -162,8 +162,16 @@
       "currency": "JPY",
       "cardId": "hBP04-089_hBP04_U_hBP04-089_U",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-11-30",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-089_hBP04_U_hBP04-089_U",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-11-10T12:07:42.367Z",
+  "lastUpdated": "2026-11-30T07:38:06.498Z",
   "nameZh": "雙色電腦"
 }
