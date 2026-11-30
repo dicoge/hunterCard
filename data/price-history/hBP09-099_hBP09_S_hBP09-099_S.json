@@ -162,8 +162,16 @@
       "currency": "JPY",
       "cardId": "hBP09-099_hBP09_S_hBP09-099_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-11-30",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-099_hBP09_S_hBP09-099_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-11-10T12:07:44.816Z",
+  "lastUpdated": "2026-11-30T14:00:25.987Z",
   "nameZh": "超速違規"
 }
