@@ -45,7 +45,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { createHash } from 'node:crypto';
 import {
-  provision, validateMetadata, httpsTransport, ProvisionRefusal, PACKAGES, METADATA_URL, ALLOWED_BRANCH, isDailyDataBranch, PR288_BRANCH, PR288_NUMBER,
+  provision, validateMetadata, httpsTransport, ProvisionRefusal, PACKAGES, METADATA_URL, ALLOWED_BRANCH, isDailyDataBranch, PR288_BRANCH, PR288_NUMBER, PINNED_PRS,
   officialTrimStringAdapter, officialLicenseText,
 } from './ci/android-sdk-provision.mjs';
 
@@ -570,6 +570,50 @@ try {
     ok(`same-repo bot/scrape/YYYY-MM-DD (real dates) → main installs the same two packages under the unchanged terms proof; ${BAD_REFS.length} malformed refs rejected by the family; 3 terms STOPs; ${cases.length} other refs / bases / forks / head mismatches / events refused; daily ref not a push grant; PR 284 path unchanged`);
   }
 
+  console.log('── PR #293 / #291 (2026-11-30 owner approval): same pin shape as #288 ──');
+  {
+    assert.deepEqual({ ...PINNED_PRS }, {
+      288: 'fix/price-hints-20261110',
+      291: 'fix/web-desktop-no-bottom-nav-20261130',
+      293: 'fix/ent07-own-promo-retention',
+    });
+    const pinnedEnv = (sdkRoot, number, branch, over = {}, prOver = {}, topOver = {}) => {
+      const f = path.join(tmp(`pr${number}-event`), 'event.json');
+      fs.writeFileSync(f, JSON.stringify({
+        number,
+        pull_request: {
+          number,
+          head: { ref: branch, repo: { full_name: 'dicoge/holohunter' } },
+          base: { ref: 'main', repo: { full_name: 'dicoge/holohunter' } },
+          ...prOver,
+        },
+        ...topOver,
+      }));
+      return env(sdkRoot, { GITHUB_HEAD_REF: branch, GITHUB_BASE_REF: 'main', GITHUB_REF: `refs/pull/${number}/merge`, GITHUB_EVENT_PATH: f, ...over });
+    };
+    const runPinned = (root, number, branch, over, prOver, topOver, runInstaller) => provision({
+      env: pinnedEnv(root, number, branch, over, prOver, topOver), platform: 'linux', sdkRoot: root, policy: POLICY,
+      transport: transportOf(metadata()), runInstaller, log: quiet });
+    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130']]) {
+      const ok = sdk(); const okInst = installer(ok);
+      const r = await runPinned(ok, number, branch, {}, {}, {}, okInst);
+      assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], `PR #${number} installs exactly the two packages`);
+      const root = sdk(); const inst = installer(root);
+      const other = number === 293 ? 291 : 293;
+      const NOT = new RegExp(`is not this repository's PR #${number} from ${branch.replace(/\//g, '\\/')} into main`);
+      for (const [over, prOver, topOver, re] of [
+        [{ GITHUB_BASE_REF: 'staging' }, {}, {}, new RegExp(`may provision only as PR #${number} into main`)],
+        [{ GITHUB_REF: `refs/pull/${other}/merge` }, {}, {}, new RegExp(`refs\\/pull\\/${number}\\/merge`)],
+        [{}, { number: other }, {}, NOT],
+        [{}, {}, { number: 288 }, NOT],
+        [{}, { base: { ref: 'main', repo: { full_name: 'someone/fork' } } }, {}, NOT],
+        [{}, { head: { ref: branch, repo: { full_name: 'someone/fork' } } }, {}, /fork or other branch/],
+        [{ GITHUB_HEAD_REF: `${branch}-x` }, { head: { ref: `${branch}-x`, repo: { full_name: 'dicoge/holohunter' } } }, {}, /only fix\/last-known-price-20261107 or bot\/scrape\/YYYY-MM-DD/],
+      ]) await refusesAsync(runPinned(root, number, branch, over, prOver, topOver, inst), re);
+      assert.equal(inst.calls.length, 0, `PR #${number} negatives never reach the installer`);
+    }
+  }
+
   console.log('── PR #288 (same-repo fix/price-hints-20261110 → main, number 288 only): same terms proof ──');
   {
     assert.equal(PR288_BRANCH, 'fix/price-hints-20261110');
@@ -702,7 +746,10 @@ try {
     const DATA_IF = "github.event_name == 'pull_request' && startsWith(github.head_ref, 'bot/scrape/') && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository";
     // 2026-11-11: exactly same-repo PR #288 (number, branch, base main, base + head repository).
     const PR288_IF = "github.event_name == 'pull_request' && github.event.pull_request.number == 288 && github.head_ref == 'fix/price-hints-20261110' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository";
-    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${MAIN_IF}) }}`;
+    // 2026-11-30 (owner approval): exactly same-repo PR #293 and PR #291, same pin shape as #288.
+    const PR293_IF = PR288_IF.replace('number == 288', 'number == 293').replace("'fix/price-hints-20261110'", "'fix/ent07-own-promo-retention'");
+    const PR291_IF = PR288_IF.replace('number == 288', 'number == 291').replace("'fix/price-hints-20261110'", "'fix/web-desktop-no-bottom-nav-20261130'");
+    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${MAIN_IF}) }}`;
     const DEBUG_IF = `\${{ ${MAIN_IF} }}`;
     const DEPLOY_IF = "github.event_name == 'workflow_dispatch' && inputs.deploy_production && needs.preflight.result == 'success' && needs.validate.result == 'success' && needs['release-apk-postpackage-guard'].result == 'success'";
     const RUN = 'set -euo pipefail\nnode scripts/ci/android-sdk-provision.mjs';

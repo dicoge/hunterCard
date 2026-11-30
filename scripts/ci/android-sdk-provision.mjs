@@ -84,8 +84,23 @@ export function isDailyDataBranch(ref) {
  */
 export const PR288_BRANCH = 'fix/price-hints-20261110';
 export const PR288_NUMBER = 288;
-const PR288_MERGE_REF = `refs/pull/${PR288_NUMBER}/merge`;
-const isAllowedPrBranch = (ref) => ref === ALLOWED_BRANCH || ref === PR288_BRANCH || isDailyDataBranch(ref);
+/**
+ * 2026-11-30 (owner approval, 21:49 Taipei): the SAME standing exception, for exactly two more
+ * same-repository pull requests into main, each pinned by number AND branch exactly like #288:
+ *   - PR #293 `fix/ent07-own-promo-retention` (ent07 last-known price retention + daily data)
+ *   - PR #291 `fix/web-desktop-no-bottom-nav-20261130` (web desktop navigation)
+ * Same two packages, same terms proof; no other branch, number, base, repository or event.
+ */
+export const PINNED_PRS = Object.freeze({
+  [PR288_NUMBER]: PR288_BRANCH,
+  293: 'fix/ent07-own-promo-retention',
+  291: 'fix/web-desktop-no-bottom-nav-20261130',
+});
+const pinnedNumberForBranch = (ref) => {
+  for (const [n, b] of Object.entries(PINNED_PRS)) if (b === ref) return Number(n);
+  return null;
+};
+const isAllowedPrBranch = (ref) => ref === ALLOWED_BRANCH || pinnedNumberForBranch(ref) !== null || isDailyDataBranch(ref);
 export const ALLOWED_PUSH_REF = 'refs/heads/main';
 /** The only workflows (on main) whose push run may provision (2026-11-10 follow-up). */
 export const ALLOWED_PUSH_WORKFLOWS = Object.freeze(['.github/workflows/ci.yml', '.github/workflows/build-android.yml']);
@@ -106,9 +121,12 @@ export function assertContext({ env, platform, readFile = (f) => fs.readFileSync
   if (ev === 'pull_request' && isDailyDataBranch(env.GITHUB_HEAD_REF) && env.GITHUB_BASE_REF !== 'main') {
     refuse(`base ${env.GITHUB_BASE_REF}: a daily data branch may provision only for a pull request into main`);
   }
-  if (ev === 'pull_request' && env.GITHUB_HEAD_REF === PR288_BRANCH) {
-    if (env.GITHUB_BASE_REF !== 'main') refuse(`base ${env.GITHUB_BASE_REF}: ${PR288_BRANCH} may provision only as PR #${PR288_NUMBER} into main`);
-    if (env.GITHUB_REF !== PR288_MERGE_REF) refuse(`ref ${env.GITHUB_REF}: ${PR288_BRANCH} may provision only as PR #${PR288_NUMBER} (${PR288_MERGE_REF})`);
+  const pinnedNumber = ev === 'pull_request' ? pinnedNumberForBranch(env.GITHUB_HEAD_REF) : null;
+  if (pinnedNumber !== null) {
+    const branch = env.GITHUB_HEAD_REF;
+    const mergeRef = `refs/pull/${pinnedNumber}/merge`;
+    if (env.GITHUB_BASE_REF !== 'main') refuse(`base ${env.GITHUB_BASE_REF}: ${branch} may provision only as PR #${pinnedNumber} into main`);
+    if (env.GITHUB_REF !== mergeRef) refuse(`ref ${env.GITHUB_REF}: ${branch} may provision only as PR #${pinnedNumber} (${mergeRef})`);
   }
   if (ev === 'push') {
     if (env.GITHUB_REF !== ALLOWED_PUSH_REF) refuse(`push ref ${env.GITHUB_REF}: only ${ALLOWED_PUSH_REF}`);
@@ -132,11 +150,12 @@ export function assertContext({ env, platform, readFile = (f) => fs.readFileSync
     if (isDailyDataBranch(head.ref) && (base?.ref !== 'main' || base?.ref !== env.GITHUB_BASE_REF || base?.repo?.full_name !== env.GITHUB_REPOSITORY)) {
       refuse('pull request base is not this repository\'s main for the daily data branch');
     }
-    if (head.ref === PR288_BRANCH) {
+    const headPinned = pinnedNumberForBranch(head.ref);
+    if (headPinned !== null) {
       const pr = event.pull_request;
-      if (pr.number !== PR288_NUMBER || event.number !== PR288_NUMBER
+      if (pr.number !== headPinned || event.number !== headPinned
           || base?.ref !== 'main' || base?.ref !== env.GITHUB_BASE_REF || base?.repo?.full_name !== env.GITHUB_REPOSITORY) {
-        refuse(`pull request is not this repository's PR #${PR288_NUMBER} from ${PR288_BRANCH} into main`);
+        refuse(`pull request is not this repository's PR #${headPinned} from ${head.ref} into main`);
       }
     }
   } else if (event?.ref !== ALLOWED_PUSH_REF || event?.repository?.full_name !== env.GITHUB_REPOSITORY || event?.repository?.fork === true) {
