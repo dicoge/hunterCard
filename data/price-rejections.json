@@ -1,23 +1,119 @@
 {
   "schema": "huntercard.price-rejections/v1",
   "label": "build-database",
-  "generatedAt": "2026-11-10T12:07:32.033Z",
+  "generatedAt": "2026-11-30T07:38:05.330Z",
   "before": {
     "pricedRows": 2543,
     "pricedUniqueCardNumbers": 1310,
     "priceEntries": 2543
   },
   "after": {
-    "pricedRows": 2543,
+    "pricedRows": 2540,
     "pricedUniqueCardNumbers": 1310,
-    "priceEntries": 2543
+    "priceEntries": 2540
   },
   "deltas": {
-    "pricedRows": 0,
+    "pricedRows": -3,
     "pricedUniqueCardNumbers": 0,
-    "priceEntries": 0
+    "priceEntries": -3
   },
   "rejections": [
+    {
+      "id": "hBD24-012_ent07",
+      "cardNumber": "hBD24-012",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 4980,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbd20/10012.jpg",
+        "imageProduct": "promo-hbd20",
+        "entryImageProducts": [
+          "promo-hbd20"
+        ],
+        "timestamp": "2026-11-10T12:07:01.869Z"
+      }
+    },
+    {
+      "id": "hBD24-036_ent07",
+      "cardNumber": "hBD24-036",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 5980,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbd20/10036.jpg",
+        "imageProduct": "promo-hbd20",
+        "entryImageProducts": [
+          "promo-hbd20"
+        ],
+        "timestamp": "2026-11-10T12:07:01.869Z"
+      }
+    },
+    {
+      "id": "hBP05-010_ent07",
+      "cardNumber": "hBP05-010",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 580,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10149.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-10T12:07:01.869Z"
+      }
+    },
+    {
+      "id": "hBP01-048_ent07_P_hBP01-048_P",
+      "cardNumber": "hBP01-048",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 980,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10013.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.921Z"
+      }
+    },
+    {
+      "id": "hBP04-063_ent07",
+      "cardNumber": "hBP04-063",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 220,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10117.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hBP04-079_ent07",
+      "cardNumber": "hBP04-079",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 220,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10119.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
     {
       "id": "hSD03-002_ent07_P_2_hSD03-002_P_2",
       "cardNumber": "hSD03-002",
@@ -31,7 +127,119 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-11-10T12:07:01.869Z"
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hBP01-087_ent07",
+      "cardNumber": "hBP01-087",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 6980,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10048.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.921Z"
+      }
+    },
+    {
+      "id": "hBP05-011_ent07",
+      "cardNumber": "hBP05-011",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 280,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10111.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hBP06-023_ent07",
+      "cardNumber": "hBP06-023",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 220,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10169.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hBP06-073_ent07",
+      "cardNumber": "hBP06-073",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 220,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hbp10/10172.jpg",
+        "imageProduct": "promo-hbp10",
+        "entryImageProducts": [
+          "promo-hbp10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hSD06-006_ent07",
+      "cardNumber": "hSD06-006",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 980,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hsd10/10033.jpg",
+        "imageProduct": "promo-hsd10",
+        "entryImageProducts": [
+          "promo-hsd10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hSD08-007_ent07",
+      "cardNumber": "hSD08-007",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 320,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hsd10/10027.jpg",
+        "imageProduct": "promo-hsd10",
+        "entryImageProducts": [
+          "promo-hsd10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
+      }
+    },
+    {
+      "id": "hSD09-007_ent07",
+      "cardNumber": "hSD09-007",
+      "sourceProduct": "ent07",
+      "rarity": "P",
+      "reason": "cross-product-image",
+      "evidence": {
+        "sellPrice": 320,
+        "yuyuImage": "https://card.yuyu-tei.jp/hocg/100_140/promo-hsd10/10031.jpg",
+        "imageProduct": "promo-hsd10",
+        "entryImageProducts": [
+          "promo-hsd10"
+        ],
+        "timestamp": "2026-11-30T07:37:40.922Z"
       }
     }
   ],
@@ -260,7 +468,7 @@
         "promo-hbd20"
       ],
       "listingSellPrices": [
-        6980
+        5980
       ],
       "candidatePrintings": [
         "hBD24-045_hPR_P_hBD24-045_P"
@@ -268,24 +476,6 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hBD24-045#0"
-      ]
-    },
-    {
-      "cardNumber": "hBD24-046",
-      "reason": "no-exact-printing-proven",
-      "listings": 1,
-      "listingImageProducts": [
-        "promo-hbd20"
-      ],
-      "listingSellPrices": [
-        7980
-      ],
-      "candidatePrintings": [
-        "hBD24-046_hPR_P_hBD24-046_P"
-      ],
-      "provenPrintings": [],
-      "refusedListingIds": [
-        "hBD24-046#0"
       ]
     },
     {
@@ -314,7 +504,7 @@
         "promo-hbd20"
       ],
       "listingSellPrices": [
-        6980
+        5980
       ],
       "candidatePrintings": [
         "hBD24-051_hPR_P_hBD24-051_P"
@@ -332,7 +522,7 @@
         "promo-hbd20"
       ],
       "listingSellPrices": [
-        6980
+        7980
       ],
       "candidatePrintings": [
         "hBD24-056_hPR_P_hBD24-056_P"
@@ -343,24 +533,6 @@
       ]
     },
     {
-      "cardNumber": "hBD24-057",
-      "reason": "no-exact-printing-proven",
-      "listings": 1,
-      "listingImageProducts": [
-        "promo-hbd20"
-      ],
-      "listingSellPrices": [
-        19800
-      ],
-      "candidatePrintings": [
-        "hBD24-057_hPR_P_hBD24-057_P"
-      ],
-      "provenPrintings": [],
-      "refusedListingIds": [
-        "hBD24-057#0"
-      ]
-    },
-    {
       "cardNumber": "hBD24-065",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -368,7 +540,7 @@
         "promo-hbd20"
       ],
       "listingSellPrices": [
-        9980
+        12800
       ],
       "candidatePrintings": [
         "hBD24-065_hPR_P_hBD24-065_P"
@@ -415,27 +587,61 @@
       ]
     },
     {
-      "cardNumber": "hBP01-003",
+      "cardNumber": "hBP01-006",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
+      "listings": 4,
       "listingImageProducts": [
         "hbp01"
       ],
       "listingSellPrices": [
+        19800,
         5980,
-        180,
-        5980
+        280,
+        19800
       ],
       "candidatePrintings": [
-        "hBP01-003_hBP01_OSR_hBP01-003_OSR",
-        "hBP01-003_hBP01_OUR_hBP01-003_OUR"
+        "hBP01-006_hBP01_OSR_hBP01-006_OSR",
+        "hBP01-006_hBP01_OUR_hBP01-006_OUR",
+        "hBP01-006_hBP01_SEC_hBP01-006_SEC"
       ],
       "provenPrintings": [
-        "hBP01-003_hBP01_OSR_hBP01-003_OSR",
-        "hBP01-003_hBP01_OUR_hBP01-003_OUR"
+        "hBP01-006_hBP01_OSR_hBP01-006_OSR",
+        "hBP01-006_hBP01_OUR_hBP01-006_OUR",
+        "hBP01-006_hBP01_SEC_hBP01-006_SEC"
       ],
       "refusedListingIds": [
-        "hBP01-003#2"
+        "hBP01-006#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP01-007",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 4,
+      "listingImageProducts": [
+        "hbp01"
+      ],
+      "listingSellPrices": [
+        99800,
+        24800,
+        1780,
+        99800
+      ],
+      "candidatePrintings": [
+        "hBP01-007_hBP01_OSR_hBP01-007_OSR",
+        "hBP01-007_hBP01_OUR_hBP01-007_OUR",
+        "hBP01-007_hBP01_SEC_hBP01-007_SEC",
+        "hBP01-007_hPR_P_hBP01-007_P_01",
+        "hBP01-007_hPR_P_hBP01-007_P_02",
+        "hBP01-007_hPR_P_hBP01-007_P_03",
+        "hBP01-007_hPR_P_hBP01-007_P_04"
+      ],
+      "provenPrintings": [
+        "hBP01-007_hBP01_OSR_hBP01-007_OSR",
+        "hBP01-007_hBP01_OUR_hBP01-007_OUR",
+        "hBP01-007_hBP01_SEC_hBP01-007_SEC"
+      ],
+      "refusedListingIds": [
+        "hBP01-007#3"
       ]
     },
     {
@@ -490,15 +696,17 @@
     {
       "cardNumber": "hBP01-021",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 6,
       "listingImageProducts": [
         "hbp01",
-        "heb01"
+        "heb01",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         120,
         2980,
         30,
+        780,
         2980,
         30
       ],
@@ -515,7 +723,32 @@
       ],
       "refusedListingIds": [
         "hBP01-021#3",
-        "hBP01-021#4"
+        "hBP01-021#4",
+        "hBP01-021#5"
+      ]
+    },
+    {
+      "cardNumber": "hBP01-022",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp01",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        280,
+        320
+      ],
+      "candidatePrintings": [
+        "hBP01-022_hBP01_U_hBP01-022_U",
+        "hBP01-022_hPR_P_hBP01-022_02_P",
+        "hBP01-022_hPR_P_hBP01-022_P"
+      ],
+      "provenPrintings": [
+        "hBP01-022_hBP01_U_hBP01-022_U"
+      ],
+      "refusedListingIds": [
+        "hBP01-022#1"
       ]
     },
     {
@@ -592,9 +825,9 @@
         "hbp01"
       ],
       "listingSellPrices": [
-        580,
+        680,
         220,
-        580
+        680
       ],
       "candidatePrintings": [
         "hBP01-027_ent07_RR_hBP01-027_RR",
@@ -613,18 +846,16 @@
     {
       "cardNumber": "hBP01-028",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp01",
-        "hbp08",
-        "promo-hbp10"
+        "hbp08"
       ],
       "listingSellPrices": [
         180,
-        3980,
+        3480,
         50,
-        320,
-        3980
+        3480
       ],
       "candidatePrintings": [
         "hBP01-028_hBP01_C_hBP01-028_C",
@@ -638,8 +869,7 @@
         "hBP01-028_hBP08_HR_hBP01-028_HR"
       ],
       "refusedListingIds": [
-        "hBP01-028#3",
-        "hBP01-028#4"
+        "hBP01-028#3"
       ]
     },
     {
@@ -655,7 +885,7 @@
         180,
         120,
         50,
-        6980,
+        5980,
         120,
         50
       ],
@@ -747,17 +977,19 @@
     {
       "cardNumber": "hBP01-048",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 6,
       "listingImageProducts": [
         "hbp01",
         "hbp06",
-        "hsd06"
+        "hsd06",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         120,
         8980,
         80,
         120,
+        980,
         8980
       ],
       "candidatePrintings": [
@@ -773,13 +1005,14 @@
         "hBP01-048_hSD06_C_hBP01-048_C_2"
       ],
       "provenPrintings": [
+        "hBP01-048_ent07_P_hBP01-048_P",
         "hBP01-048_hBP01_C_hBP01-048_C",
         "hBP01-048_hBP06_C_hBP01-048_03_C",
         "hBP01-048_hBP06_HR_hBP01-048_HR",
         "hBP01-048_hSD06_C_hBP01-048_C_2"
       ],
       "refusedListingIds": [
-        "hBP01-048#4"
+        "hBP01-048#5"
       ]
     },
     {
@@ -833,10 +1066,10 @@
       "listingSellPrices": [
         580,
         180,
-        3980,
+        3480,
         180,
         80,
-        3980,
+        3480,
         180,
         80
       ],
@@ -1020,6 +1253,33 @@
       ]
     },
     {
+      "cardNumber": "hBP01-062",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp01",
+        "hbp08",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        50,
+        980
+      ],
+      "candidatePrintings": [
+        "hBP01-062_hBP01_C_hBP01-062_C",
+        "hBP01-062_hBP08_C_hBP01-062_C_02",
+        "hBP01-062_hPR_P_hBP01-062_P"
+      ],
+      "provenPrintings": [
+        "hBP01-062_hBP01_C_hBP01-062_C",
+        "hBP01-062_hBP08_C_hBP01-062_C_02"
+      ],
+      "refusedListingIds": [
+        "hBP01-062#2"
+      ]
+    },
+    {
       "cardNumber": "hBP01-065",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 5,
@@ -1060,7 +1320,7 @@
       ],
       "listingSellPrices": [
         120,
-        680
+        500
       ],
       "candidatePrintings": [
         "hBP01-066_hBP01_R_hBP01-066_R",
@@ -1082,7 +1342,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        580,
+        680,
         180,
         1980,
         120,
@@ -1253,15 +1513,17 @@
     {
       "cardNumber": "hBP01-076",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp01",
-        "hbp05"
+        "hbp05",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         180,
         12800,
         80,
+        320,
         12800
       ],
       "candidatePrintings": [
@@ -1277,30 +1539,8 @@
         "hBP01-076_hBP05_HR_hBP01-076_HR"
       ],
       "refusedListingIds": [
-        "hBP01-076#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP01-077",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 2,
-      "listingImageProducts": [
-        "hbp01",
-        "promo-hbp10"
-      ],
-      "listingSellPrices": [
-        120,
-        9980
-      ],
-      "candidatePrintings": [
-        "hBP01-077_hBP01_U_hBP01-077_U",
-        "hBP01-077_hPR_P_hBP01-077_P"
-      ],
-      "provenPrintings": [
-        "hBP01-077_hBP01_U_hBP01-077_U"
-      ],
-      "refusedListingIds": [
-        "hBP01-077#1"
+        "hBP01-076#3",
+        "hBP01-076#4"
       ]
     },
     {
@@ -1313,7 +1553,7 @@
       ],
       "listingSellPrices": [
         180,
-        1280
+        980
       ],
       "candidatePrintings": [
         "hBP01-080_hBP01_R_hBP01-080_R",
@@ -1329,7 +1569,7 @@
     {
       "cardNumber": "hBP01-081",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 12,
+      "listings": 13,
       "listingImageProducts": [
         "hbp01",
         "heb01",
@@ -1347,7 +1587,8 @@
         4980,
         220,
         80,
-        780
+        780,
+        4980
       ],
       "candidatePrintings": [
         "hBP01-081_hBP01_RR_hBP01-081_RR_02",
@@ -1367,6 +1608,7 @@
       "refusedListingIds": [
         "hBP01-081#10",
         "hBP01-081#11",
+        "hBP01-081#12",
         "hBP01-081#7",
         "hBP01-081#8",
         "hBP01-081#9"
@@ -1375,17 +1617,19 @@
     {
       "cardNumber": "hBP01-088",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 6,
+      "listings": 7,
       "listingImageProducts": [
         "hbp01",
         "hbp06",
-        "hbp09"
+        "hbp09",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         180,
         50,
         5980,
         30,
+        500,
         5980,
         30
       ],
@@ -1404,7 +1648,8 @@
       ],
       "refusedListingIds": [
         "hBP01-088#4",
-        "hBP01-088#5"
+        "hBP01-088#5",
+        "hBP01-088#6"
       ]
     },
     {
@@ -1440,39 +1685,6 @@
       ]
     },
     {
-      "cardNumber": "hBP01-092",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp01",
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        180,
-        5980,
-        80,
-        5980
-      ],
-      "candidatePrintings": [
-        "hBP01-092_ent07_C_hBP01-092_C",
-        "hBP01-092_ent07_02_C_hBP01-092_02_C",
-        "hBP01-092_ent07_P_hBP01-092_P",
-        "hBP01-092_ent07",
-        "hBP01-092_hBP01_C_hBP01-092_C",
-        "hBP01-092_hBP07_C_hBP01-092_02_C",
-        "hBP01-092_hBP07_HR_hBP01-092_HR",
-        "hBP01-092_hPR_P_hBP01-092_P"
-      ],
-      "provenPrintings": [
-        "hBP01-092_hBP01_C_hBP01-092_C",
-        "hBP01-092_hBP07_C_hBP01-092_02_C",
-        "hBP01-092_hBP07_HR_hBP01-092_HR"
-      ],
-      "refusedListingIds": [
-        "hBP01-092#3"
-      ]
-    },
-    {
       "cardNumber": "hBP01-094",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 5,
@@ -1481,7 +1693,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        220,
+        180,
         180,
         80,
         180,
@@ -1531,7 +1743,7 @@
     {
       "cardNumber": "hBP01-104",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 12,
       "listingImageProducts": [
         "hbp01",
         "hsd14",
@@ -1540,16 +1752,21 @@
         "hsd17",
         "hsd18",
         "hsd19",
-        "ohc01"
+        "ohc01",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
-        420,
         500,
         500,
         500,
         500,
         500,
         500,
+        500,
+        780,
+        1480,
+        1480,
+        780,
         3480
       ],
       "candidatePrintings": [
@@ -1591,7 +1808,88 @@
         "hBP01-104_hSD19_C_hBP01-104_07_C"
       ],
       "refusedListingIds": [
-        "hBP01-104#7"
+        "hBP01-104#10",
+        "hBP01-104#11",
+        "hBP01-104#7",
+        "hBP01-104#8",
+        "hBP01-104#9"
+      ]
+    },
+    {
+      "cardNumber": "hBP01-108",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp01",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        500,
+        1480
+      ],
+      "candidatePrintings": [
+        "hBP01-108_hBP01_U_hBP01-108_U",
+        "hBP01-108_hPR_P_hBP01-108_P_01",
+        "hBP01-108_hPR_P_hBP01-108_P",
+        "hBP01-108_hSD02_U_hBP01-108_U",
+        "hBP01-108_hSD03_U_hBP01-108_U",
+        "hBP01-108_hSD05_U_hBP01-108_U",
+        "hBP01-108_hSD08_U_hBP01-108_U",
+        "hBP01-108_hSD09_U_hBP01-108_U",
+        "hBP01-108_hSD12_U_hBP01-108_U"
+      ],
+      "provenPrintings": [
+        "hBP01-108_hBP01_U_hBP01-108_U"
+      ],
+      "refusedListingIds": [
+        "hBP01-108#1"
+      ]
+    },
+    {
+      "cardNumber": "hBP01-113",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp01",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        3980
+      ],
+      "candidatePrintings": [
+        "hBP01-113_hBP01_U_hBP01-113_U",
+        "hBP01-113_hPR_P_hBP01-113_P"
+      ],
+      "provenPrintings": [
+        "hBP01-113_hBP01_U_hBP01-113_U"
+      ],
+      "refusedListingIds": [
+        "hBP01-113#1"
+      ]
+    },
+    {
+      "cardNumber": "hBP01-114",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp01",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        180,
+        320
+      ],
+      "candidatePrintings": [
+        "hBP01-114_hBP01_C_hBP01-114_C",
+        "hBP01-114_hBP05_C_hBP01-114_C",
+        "hBP01-114_hPR_P_hBP01-114_P"
+      ],
+      "provenPrintings": [
+        "hBP01-114_hBP01_C_hBP01-114_C"
+      ],
+      "refusedListingIds": [
+        "hBP01-114#1"
       ]
     },
     {
@@ -1604,7 +1902,7 @@
       "listingSellPrices": [
         158000,
         29800,
-        1780,
+        1480,
         158000,
         29800
       ],
@@ -1632,7 +1930,7 @@
       ],
       "listingSellPrices": [
         5980,
-        280,
+        180,
         5980
       ],
       "candidatePrintings": [
@@ -1650,7 +1948,7 @@
     {
       "cardNumber": "hBP02-003",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 9,
       "listingImageProducts": [
         "hbp02"
       ],
@@ -1661,6 +1959,7 @@
         12800,
         420,
         420,
+        99800,
         12800,
         12800
       ],
@@ -1676,22 +1975,22 @@
       ],
       "refusedListingIds": [
         "hBP02-003#6",
-        "hBP02-003#7"
+        "hBP02-003#7",
+        "hBP02-003#8"
       ]
     },
     {
       "cardNumber": "hBP02-004",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp02"
       ],
       "listingSellPrices": [
         108000,
-        24800,
+        19800,
         420,
-        108000,
-        24800
+        19800
       ],
       "candidatePrintings": [
         "hBP02-004_hBP02_OSR_hBP02-004_OSR",
@@ -1704,8 +2003,7 @@
         "hBP02-004_hBP02_SEC_hBP02-004_SEC"
       ],
       "refusedListingIds": [
-        "hBP02-004#3",
-        "hBP02-004#4"
+        "hBP02-004#3"
       ]
     },
     {
@@ -1765,7 +2063,7 @@
       ],
       "listingSellPrices": [
         14800,
-        580,
+        500,
         14800
       ],
       "candidatePrintings": [
@@ -1778,6 +2076,34 @@
       ],
       "refusedListingIds": [
         "hBP02-007#2"
+      ]
+    },
+    {
+      "cardNumber": "hBP02-008",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp02",
+        "hbp05",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        80,
+        5980
+      ],
+      "candidatePrintings": [
+        "hBP02-008_hBP02_C_hBP02-008_C",
+        "hBP02-008_hBP05_C_hBP02-008_02_C",
+        "hBP02-008_hPR_P_hBP02-008_P",
+        "hBP02-008_hPR_P_hBP02-008_P_2"
+      ],
+      "provenPrintings": [
+        "hBP02-008_hBP02_C_hBP02-008_C",
+        "hBP02-008_hBP05_C_hBP02-008_02_C"
+      ],
+      "refusedListingIds": [
+        "hBP02-008#2"
       ]
     },
     {
@@ -1827,7 +2153,7 @@
       "listingSellPrices": [
         5980,
         680,
-        320,
+        420,
         5980
       ],
       "candidatePrintings": [
@@ -1962,13 +2288,13 @@
         "heb01"
       ],
       "listingSellPrices": [
-        2980,
+        2480,
         320,
         180,
-        3480,
+        2980,
         180,
         80,
-        3480,
+        2980,
         180,
         80
       ],
@@ -2033,7 +2359,7 @@
     {
       "cardNumber": "hBP02-023",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 9,
+      "listings": 10,
       "listingImageProducts": [
         "hbp02",
         "heb01"
@@ -2042,12 +2368,13 @@
         2980,
         320,
         180,
-        1280,
+        980,
         180,
         80,
-        1280,
+        980,
         180,
-        80
+        80,
+        2980
       ],
       "candidatePrintings": [
         "hBP02-023_hBP02_RR_hBP02-023_RR",
@@ -2068,7 +2395,8 @@
       "refusedListingIds": [
         "hBP02-023#6",
         "hBP02-023#7",
-        "hBP02-023#8"
+        "hBP02-023#8",
+        "hBP02-023#9"
       ]
     },
     {
@@ -2083,9 +2411,9 @@
       "listingSellPrices": [
         120,
         50,
-        4980,
+        3980,
         30,
-        4980,
+        3980,
         30
       ],
       "candidatePrintings": [
@@ -2158,11 +2486,11 @@
       "listingSellPrices": [
         3480,
         500,
-        180,
-        2480,
+        220,
+        1980,
         180,
         80,
-        2480,
+        1980,
         180,
         80,
         3480
@@ -2204,12 +2532,12 @@
       ],
       "listingSellPrices": [
         50,
-        3480,
+        2980,
         30,
-        12800,
-        3480,
+        9980,
+        2980,
         30,
-        3480
+        2980
       ],
       "candidatePrintings": [
         "hBP02-028_hBP02_C_hBP02-028_C",
@@ -2241,7 +2569,7 @@
       ],
       "listingSellPrices": [
         80,
-        9980
+        7980
       ],
       "candidatePrintings": [
         "hBP02-029_hBP02_U_hBP02-029_U",
@@ -2285,7 +2613,7 @@
     {
       "cardNumber": "hBP02-032",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 3,
       "listingImageProducts": [
         "hbp02",
         "promo-hbp10"
@@ -2293,8 +2621,7 @@
       "listingSellPrices": [
         2480,
         120,
-        19800,
-        2480
+        19800
       ],
       "candidatePrintings": [
         "hBP02-032_hBP02_R_hBP02-032_R",
@@ -2307,8 +2634,7 @@
         "hBP02-032_hBP02_SR_hBP02-032_SR"
       ],
       "refusedListingIds": [
-        "hBP02-032#2",
-        "hBP02-032#3"
+        "hBP02-032#2"
       ]
     },
     {
@@ -2323,10 +2649,10 @@
         8980,
         1280,
         580,
-        4980,
+        3980,
         220,
         120,
-        4980,
+        3980,
         220,
         120,
         8980
@@ -2362,10 +2688,10 @@
         "hbp02"
       ],
       "listingSellPrices": [
-        2980,
+        3480,
         320,
-        180,
-        2980
+        220,
+        3480
       ],
       "candidatePrintings": [
         "hBP02-034_hBP02_RR_hBP02-034_RR",
@@ -2415,7 +2741,7 @@
       "listingSellPrices": [
         17800,
         980,
-        320,
+        220,
         17800
       ],
       "candidatePrintings": [
@@ -2441,7 +2767,7 @@
       ],
       "listingSellPrices": [
         4980,
-        580,
+        680,
         220,
         4980
       ],
@@ -2472,7 +2798,7 @@
       ],
       "listingSellPrices": [
         50,
-        4980
+        3980
       ],
       "candidatePrintings": [
         "hBP02-043_hBP02_U_hBP02-043_U",
@@ -2486,34 +2812,6 @@
       ]
     },
     {
-      "cardNumber": "hBP02-047",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp02"
-      ],
-      "listingSellPrices": [
-        4980,
-        320,
-        220,
-        4980
-      ],
-      "candidatePrintings": [
-        "hBP02-047_hBP02_RR_hBP02-047_RR",
-        "hBP02-047_hBP02_SR_hBP02-047_SR",
-        "hBP02-047_hBP02_UR_hBP02-047_UR",
-        "hBP02-047_hPR_P_hBP02-047_P"
-      ],
-      "provenPrintings": [
-        "hBP02-047_hBP02_RR_hBP02-047_RR",
-        "hBP02-047_hBP02_SR_hBP02-047_SR",
-        "hBP02-047_hBP02_UR_hBP02-047_UR"
-      ],
-      "refusedListingIds": [
-        "hBP02-047#3"
-      ]
-    },
-    {
       "cardNumber": "hBP02-048",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 2,
@@ -2523,7 +2821,7 @@
       ],
       "listingSellPrices": [
         50,
-        280
+        180
       ],
       "candidatePrintings": [
         "hBP02-048_hBP02_C_hBP02-048_C",
@@ -2542,13 +2840,14 @@
       "listings": 4,
       "listingImageProducts": [
         "hbp02",
-        "hbp06"
+        "hbp06",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         80,
         4980,
         80,
-        4980
+        500
       ],
       "candidatePrintings": [
         "hBP02-054_hBP02_C_hBP02-054_C",
@@ -2575,7 +2874,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        320,
+        280,
         120,
         120,
         50,
@@ -2602,7 +2901,7 @@
     {
       "cardNumber": "hBP02-059",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 10,
+      "listings": 9,
       "listingImageProducts": [
         "hbp02",
         "heb01"
@@ -2611,13 +2910,12 @@
         1480,
         320,
         180,
-        1980,
+        1480,
         120,
         80,
-        1980,
+        1480,
         120,
-        80,
-        1480
+        80
       ],
       "candidatePrintings": [
         "hBP02-059_hBP02_RR_hBP02-059_RR",
@@ -2638,8 +2936,7 @@
       "refusedListingIds": [
         "hBP02-059#6",
         "hBP02-059#7",
-        "hBP02-059#8",
-        "hBP02-059#9"
+        "hBP02-059#8"
       ]
     },
     {
@@ -2669,30 +2966,6 @@
       ],
       "refusedListingIds": [
         "hBP02-061#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP02-062",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp02"
-      ],
-      "listingSellPrices": [
-        280,
-        50,
-        280
-      ],
-      "candidatePrintings": [
-        "hBP02-062_hBP02_C_hBP02-062_C",
-        "hBP02-062_hBP02_S_hBP02-062_S"
-      ],
-      "provenPrintings": [
-        "hBP02-062_hBP02_C_hBP02-062_C",
-        "hBP02-062_hBP02_S_hBP02-062_S"
-      ],
-      "refusedListingIds": [
-        "hBP02-062#2"
       ]
     },
     {
@@ -2874,13 +3147,15 @@
     {
       "cardNumber": "hBP02-079",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
+      "listings": 4,
       "listingImageProducts": [
-        "hbp02"
+        "hbp02",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         680,
         80,
+        9980,
         680
       ],
       "candidatePrintings": [
@@ -2894,7 +3169,35 @@
         "hBP02-079_hBP02_U_hBP02-079_U"
       ],
       "refusedListingIds": [
-        "hBP02-079#2"
+        "hBP02-079#2",
+        "hBP02-079#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP02-080",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp02",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        220,
+        50,
+        9980
+      ],
+      "candidatePrintings": [
+        "hBP02-080_hBP02_U_hBP02-080_U",
+        "hBP02-080_hBP02_S_hBP02-080_S",
+        "hBP02-080_hPR_P_hBP02-080_P_2",
+        "hBP02-080_hSD06_U_hBP02-080_U"
+      ],
+      "provenPrintings": [
+        "hBP02-080_hBP02_S_hBP02-080_S",
+        "hBP02-080_hBP02_U_hBP02-080_U"
+      ],
+      "refusedListingIds": [
+        "hBP02-080#2"
       ]
     },
     {
@@ -3005,7 +3308,7 @@
       "listingSellPrices": [
         49800,
         7980,
-        220,
+        180,
         49800,
         7980
       ],
@@ -3108,7 +3411,7 @@
     {
       "cardNumber": "hBP03-007",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp03"
       ],
@@ -3116,6 +3419,7 @@
         49800,
         7980,
         320,
+        49800,
         7980
       ],
       "candidatePrintings": [
@@ -3132,7 +3436,8 @@
         "hBP03-007_hBP03_SEC_hBP03-007_SEC"
       ],
       "refusedListingIds": [
-        "hBP03-007#3"
+        "hBP03-007#3",
+        "hBP03-007#4"
       ]
     },
     {
@@ -3216,7 +3521,7 @@
         "hbp03"
       ],
       "listingSellPrices": [
-        2980,
+        2480,
         580,
         180,
         580
@@ -3233,6 +3538,30 @@
       ],
       "refusedListingIds": [
         "hBP03-015#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP03-016",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp03",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        180
+      ],
+      "candidatePrintings": [
+        "hBP03-016_hBP03_C_hBP03-016_C",
+        "hBP03-016_hPR_P_hBP03-016_P_02",
+        "hBP03-016_hPR_P_hBP03-016_P"
+      ],
+      "provenPrintings": [
+        "hBP03-016_hBP03_C_hBP03-016_C"
+      ],
+      "refusedListingIds": [
+        "hBP03-016#1"
       ]
     },
     {
@@ -3293,35 +3622,6 @@
       "refusedListingIds": [
         "hBP03-023#4",
         "hBP03-023#5"
-      ]
-    },
-    {
-      "cardNumber": "hBP03-025",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp03",
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        180,
-        5980,
-        5980
-      ],
-      "candidatePrintings": [
-        "hBP03-025_ent07_C_hBP03-025_C",
-        "hBP03-025_ent07_P_hBP03-025_P",
-        "hBP03-025_ent07",
-        "hBP03-025_hBP03_C_hBP03-025_C",
-        "hBP03-025_hBP07_HR_hBP03-025_02_HR",
-        "hBP03-025_hPR_P_hBP03-025_P"
-      ],
-      "provenPrintings": [
-        "hBP03-025_hBP03_C_hBP03-025_C",
-        "hBP03-025_hBP07_HR_hBP03-025_02_HR"
-      ],
-      "refusedListingIds": [
-        "hBP03-025#2"
       ]
     },
     {
@@ -3434,13 +3734,13 @@
         2480,
         500,
         180,
-        1980,
+        1780,
         180,
         80,
-        1980,
+        1780,
         180,
         80,
-        1980
+        1780
       ],
       "candidatePrintings": [
         "hBP03-034_ent07_RR_hBP03-034_RR",
@@ -3477,7 +3777,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        320,
+        420,
         50,
         120,
         50,
@@ -3525,6 +3825,33 @@
       ],
       "refusedListingIds": [
         "hBP03-038#2"
+      ]
+    },
+    {
+      "cardNumber": "hBP03-040",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp03",
+        "hbp08",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        80,
+        220
+      ],
+      "candidatePrintings": [
+        "hBP03-040_hBP03_C_hBP03-040_C",
+        "hBP03-040_hBP08_C_hBP03-040_C_02",
+        "hBP03-040_hPR_P_hBP03-040_P"
+      ],
+      "provenPrintings": [
+        "hBP03-040_hBP03_C_hBP03-040_C",
+        "hBP03-040_hBP08_C_hBP03-040_C_02"
+      ],
+      "refusedListingIds": [
+        "hBP03-040#2"
       ]
     },
     {
@@ -3639,16 +3966,18 @@
     {
       "cardNumber": "hBP03-050",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 6,
+      "listings": 7,
       "listingImageProducts": [
         "hbp03",
-        "heb01"
+        "heb01",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         2480,
         180,
         280,
         50,
+        1780,
         280,
         50
       ],
@@ -3667,7 +3996,8 @@
       ],
       "refusedListingIds": [
         "hBP03-050#4",
-        "hBP03-050#5"
+        "hBP03-050#5",
+        "hBP03-050#6"
       ]
     },
     {
@@ -3726,33 +4056,6 @@
       ],
       "refusedListingIds": [
         "hBP03-055#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP03-056",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp03"
-      ],
-      "listingSellPrices": [
-        5980,
-        780,
-        420,
-        5980
-      ],
-      "candidatePrintings": [
-        "hBP03-056_hBP03_RR_hBP03-056_RR",
-        "hBP03-056_hBP03_SR_hBP03-056_SR",
-        "hBP03-056_hBP03_UR_hBP03-056_UR"
-      ],
-      "provenPrintings": [
-        "hBP03-056_hBP03_RR_hBP03-056_RR",
-        "hBP03-056_hBP03_SR_hBP03-056_SR",
-        "hBP03-056_hBP03_UR_hBP03-056_UR"
-      ],
-      "refusedListingIds": [
-        "hBP03-056#3"
       ]
     },
     {
@@ -3832,7 +4135,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        320,
+        420,
         180,
         120,
         50,
@@ -3866,9 +4169,9 @@
       ],
       "listingSellPrices": [
         120,
-        3980,
+        4980,
         80,
-        3980
+        4980
       ],
       "candidatePrintings": [
         "hBP03-067_ent07_C_hBP03-067_C",
@@ -3898,7 +4201,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        580,
+        500,
         80,
         180,
         30,
@@ -3922,6 +4225,29 @@
       "refusedListingIds": [
         "hBP03-070#4",
         "hBP03-070#5"
+      ]
+    },
+    {
+      "cardNumber": "hBP03-073",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp03",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        180
+      ],
+      "candidatePrintings": [
+        "hBP03-073_hBP03_C_hBP03-073_C",
+        "hBP03-073_hPR_P_hBP03-073_P"
+      ],
+      "provenPrintings": [
+        "hBP03-073_hBP03_C_hBP03-073_C"
+      ],
+      "refusedListingIds": [
+        "hBP03-073#1"
       ]
     },
     {
@@ -4038,7 +4364,7 @@
       "listingSellPrices": [
         1780,
         180,
-        19800,
+        24800,
         17800,
         17800,
         1780
@@ -4085,30 +4411,6 @@
       ],
       "refusedListingIds": [
         "hBP03-091#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP03-097",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp03"
-      ],
-      "listingSellPrices": [
-        420,
-        30,
-        420
-      ],
-      "candidatePrintings": [
-        "hBP03-097_hBP03_C_hBP03-097_C",
-        "hBP03-097_hBP03_S_hBP03-097_S"
-      ],
-      "provenPrintings": [
-        "hBP03-097_hBP03_C_hBP03-097_C",
-        "hBP03-097_hBP03_S_hBP03-097_S"
-      ],
-      "refusedListingIds": [
-        "hBP03-097#2"
       ]
     },
     {
@@ -4162,13 +4464,15 @@
     {
       "cardNumber": "hBP03-105",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
+      "listings": 4,
       "listingImageProducts": [
-        "hbp03"
+        "hbp03",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         280,
         50,
+        5980,
         280
       ],
       "candidatePrintings": [
@@ -4182,7 +4486,8 @@
         "hBP03-105_hBP03_U_hBP03-105_U"
       ],
       "refusedListingIds": [
-        "hBP03-105#2"
+        "hBP03-105#2",
+        "hBP03-105#3"
       ]
     },
     {
@@ -4207,6 +4512,33 @@
       ],
       "refusedListingIds": [
         "hBP03-106#2"
+      ]
+    },
+    {
+      "cardNumber": "hBP03-107",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp03",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        420,
+        50,
+        9980
+      ],
+      "candidatePrintings": [
+        "hBP03-107_hBP03_U_hBP03-107_U",
+        "hBP03-107_hBP03_S_hBP03-107_S",
+        "hBP03-107_hPR_P_hBP03-107_P",
+        "hBP03-107_hSD16_U_hBP03-107_U"
+      ],
+      "provenPrintings": [
+        "hBP03-107_hBP03_S_hBP03-107_S",
+        "hBP03-107_hBP03_U_hBP03-107_U"
+      ],
+      "refusedListingIds": [
+        "hBP03-107#2"
       ]
     },
     {
@@ -4293,9 +4625,9 @@
         "hbp04"
       ],
       "listingSellPrices": [
-        9980,
+        8980,
         320,
-        9980
+        8980
       ],
       "candidatePrintings": [
         "hBP04-003_hBP04_OSR_hBP04-003_OSR",
@@ -4319,10 +4651,10 @@
       ],
       "listingSellPrices": [
         59800,
-        9980,
+        8980,
         500,
         59800,
-        9980
+        8980
       ],
       "candidatePrintings": [
         "hBP04-004_hBP04_SEC_hBP04-004_SEC",
@@ -4347,10 +4679,10 @@
         "hbp04"
       ],
       "listingSellPrices": [
-        49800,
+        59800,
         7980,
         580,
-        49800,
+        59800,
         7980
       ],
       "candidatePrintings": [
@@ -4374,14 +4706,15 @@
     {
       "cardNumber": "hBP04-006",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp04"
       ],
       "listingSellPrices": [
         69800,
         9980,
-        680,
+        580,
+        69800,
         9980
       ],
       "candidatePrintings": [
@@ -4395,7 +4728,8 @@
         "hBP04-006_hBP04_SEC_hBP04-006_SEC"
       ],
       "refusedListingIds": [
-        "hBP04-006#3"
+        "hBP04-006#3",
+        "hBP04-006#4"
       ]
     },
     {
@@ -4432,17 +4766,18 @@
       ],
       "listingSellPrices": [
         80,
-        3480,
+        2980,
         30,
-        3480,
+        2980,
         30,
-        3480
+        2980
       ],
       "candidatePrintings": [
         "hBP04-008_hBP04_C_hBP04-008_C",
         "hBP04-008_hEB01_C_hBP04-008_C_02",
         "hBP04-008_hEB01_HR_hBP04-008_HR",
-        "hBP04-008_hPR_P_hBP04-008_P"
+        "hBP04-008_hPR_P_hBP04-008_P",
+        "hBP04-008_hPR_P_hBP04-008_P_02"
       ],
       "provenPrintings": [
         "hBP04-008_hBP04_C_hBP04-008_C",
@@ -4489,7 +4824,7 @@
         "heb01"
       ],
       "listingSellPrices": [
-        780,
+        680,
         120,
         280,
         80,
@@ -4518,16 +4853,14 @@
     {
       "cardNumber": "hBP04-013",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
-        "hbp04",
-        "promo-hbp10"
+        "hbp04"
       ],
       "listingSellPrices": [
         3980,
         320,
         180,
-        1480,
         3980
       ],
       "candidatePrintings": [
@@ -4543,8 +4876,7 @@
         "hBP04-013_hBP04_UR_hBP04-013_UR"
       ],
       "refusedListingIds": [
-        "hBP04-013#3",
-        "hBP04-013#4"
+        "hBP04-013#3"
       ]
     },
     {
@@ -4596,6 +4928,29 @@
       ]
     },
     {
+      "cardNumber": "hBP04-020",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp04",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        120,
+        320
+      ],
+      "candidatePrintings": [
+        "hBP04-020_hBP04_C_hBP04-020_C",
+        "hBP04-020_hPR_P_hBP04-020_P"
+      ],
+      "provenPrintings": [
+        "hBP04-020_hBP04_C_hBP04-020_C"
+      ],
+      "refusedListingIds": [
+        "hBP04-020#1"
+      ]
+    },
+    {
       "cardNumber": "hBP04-025",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -4605,7 +4960,7 @@
       "listingSellPrices": [
         7980,
         680,
-        420,
+        320,
         7980
       ],
       "candidatePrintings": [
@@ -4754,7 +5109,7 @@
       ],
       "listingSellPrices": [
         980,
-        180,
+        120,
         980
       ],
       "candidatePrintings": [
@@ -4772,15 +5127,14 @@
     {
       "cardNumber": "hBP04-042",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp04"
       ],
       "listingSellPrices": [
         2980,
         320,
-        320,
-        320,
+        220,
         2980
       ],
       "candidatePrintings": [
@@ -4794,8 +5148,7 @@
         "hBP04-042_hBP04_UR_hBP04-042_UR"
       ],
       "refusedListingIds": [
-        "hBP04-042#3",
-        "hBP04-042#4"
+        "hBP04-042#3"
       ]
     },
     {
@@ -4954,7 +5307,7 @@
       "listingSellPrices": [
         3480,
         780,
-        220,
+        320,
         780,
         3480
       ],
@@ -5236,17 +5589,19 @@
     {
       "cardNumber": "hBP04-079",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 7,
+      "listings": 8,
       "listingImageProducts": [
         "hbp04",
         "hbp06",
-        "hbp09"
+        "hbp09",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         50,
         50,
         3480,
         30,
+        220,
         3480,
         3480,
         30
@@ -5262,15 +5617,16 @@
         "hBP04-079_hPR_P_hBP04-079_P"
       ],
       "provenPrintings": [
+        "hBP04-079_ent07",
         "hBP04-079_hBP04_C_hBP04-079_C",
         "hBP04-079_hBP06_C_hBP04-079_02_C",
         "hBP04-079_hBP09_C_hBP04-079_C_02",
         "hBP04-079_hBP09_HR_hBP04-079_HR"
       ],
       "refusedListingIds": [
-        "hBP04-079#4",
         "hBP04-079#5",
-        "hBP04-079#6"
+        "hBP04-079#6",
+        "hBP04-079#7"
       ]
     },
     {
@@ -5365,30 +5721,6 @@
       ],
       "refusedListingIds": [
         "hBP04-086#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP04-091",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp04"
-      ],
-      "listingSellPrices": [
-        1280,
-        50,
-        1280
-      ],
-      "candidatePrintings": [
-        "hBP04-091_hBP04_S_hBP04-091_S",
-        "hBP04-091_hBP04_U_hBP04-091_U"
-      ],
-      "provenPrintings": [
-        "hBP04-091_hBP04_S_hBP04-091_S",
-        "hBP04-091_hBP04_U_hBP04-091_U"
-      ],
-      "refusedListingIds": [
-        "hBP04-091#2"
       ]
     },
     {
@@ -5561,9 +5893,35 @@
       ]
     },
     {
+      "cardNumber": "hBP05-001",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp05"
+      ],
+      "listingSellPrices": [
+        6980,
+        220,
+        6980
+      ],
+      "candidatePrintings": [
+        "hBP05-001_ent07_OSR_hBP05-001_OSR",
+        "hBP05-001_ent07",
+        "hBP05-001_hBP05_OSR_hBP05-001_OSR",
+        "hBP05-001_hBP05_OUR_hBP05-001_OUR"
+      ],
+      "provenPrintings": [
+        "hBP05-001_hBP05_OSR_hBP05-001_OSR",
+        "hBP05-001_hBP05_OUR_hBP05-001_OUR"
+      ],
+      "refusedListingIds": [
+        "hBP05-001#2"
+      ]
+    },
+    {
       "cardNumber": "hBP05-003",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp05"
       ],
@@ -5571,7 +5929,6 @@
         89800,
         12800,
         220,
-        89800,
         12800
       ],
       "candidatePrintings": [
@@ -5588,8 +5945,7 @@
         "hBP05-003_hBP05_SEC_hBP05-003_SEC"
       ],
       "refusedListingIds": [
-        "hBP05-003#3",
-        "hBP05-003#4"
+        "hBP05-003#3"
       ]
     },
     {
@@ -5703,13 +6059,15 @@
     {
       "cardNumber": "hBP05-011",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
+      "listings": 4,
       "listingImageProducts": [
-        "hbp05"
+        "hbp05",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         320,
         80,
+        280,
         320
       ],
       "candidatePrintings": [
@@ -5721,17 +6079,42 @@
         "hBP05-011_hPR_P_hBP05-011_P"
       ],
       "provenPrintings": [
+        "hBP05-011_ent07",
         "hBP05-011_hBP05_R_hBP05-011_R",
         "hBP05-011_hBP05_SR_hBP05-011_SR"
       ],
       "refusedListingIds": [
-        "hBP05-011#2"
+        "hBP05-011#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP05-013",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp05"
+      ],
+      "listingSellPrices": [
+        1280,
+        180,
+        1280
+      ],
+      "candidatePrintings": [
+        "hBP05-013_hBP05_R_hBP05-013_R",
+        "hBP05-013_hBP05_SR_hBP05-013_SR"
+      ],
+      "provenPrintings": [
+        "hBP05-013_hBP05_R_hBP05-013_R",
+        "hBP05-013_hBP05_SR_hBP05-013_SR"
+      ],
+      "refusedListingIds": [
+        "hBP05-013#2"
       ]
     },
     {
       "cardNumber": "hBP05-016",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 12,
+      "listings": 13,
       "listingImageProducts": [
         "hbp05",
         "heb01"
@@ -5744,6 +6127,7 @@
         3480,
         180,
         80,
+        980,
         3480,
         180,
         80,
@@ -5755,6 +6139,7 @@
         "hBP05-016_hBP05_SR_hBP05-016_SR",
         "hBP05-016_hBP05_UR_hBP05-016_UR",
         "hBP05-016_hBP05_SEC_hBP05-016_SEC",
+        "hBP05-016_hCS02_SR_hBP05-016_SR",
         "hBP05-016_hEB01_RR_hBP05-016_RR_02",
         "hBP05-016_hEB01_UR_hBP05-016_UR_02",
         "hBP05-016_hEB01_SR_hBP05-016_SR_02"
@@ -5771,6 +6156,7 @@
       "refusedListingIds": [
         "hBP05-016#10",
         "hBP05-016#11",
+        "hBP05-016#12",
         "hBP05-016#7",
         "hBP05-016#8",
         "hBP05-016#9"
@@ -5966,7 +6352,7 @@
       "listingSellPrices": [
         3980,
         420,
-        220,
+        280,
         3480,
         180,
         80,
@@ -6201,36 +6587,6 @@
       ]
     },
     {
-      "cardNumber": "hBP05-067",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp05"
-      ],
-      "listingSellPrices": [
-        1980,
-        320,
-        120,
-        1980
-      ],
-      "candidatePrintings": [
-        "hBP05-067_ent07_RR_hBP05-067_RR",
-        "hBP05-067_ent07_SR_hBP05-067_SR",
-        "hBP05-067_ent07",
-        "hBP05-067_hBP05_RR_hBP05-067_RR",
-        "hBP05-067_hBP05_SR_hBP05-067_SR",
-        "hBP05-067_hBP05_UR_hBP05-067_UR"
-      ],
-      "provenPrintings": [
-        "hBP05-067_hBP05_RR_hBP05-067_RR",
-        "hBP05-067_hBP05_SR_hBP05-067_SR",
-        "hBP05-067_hBP05_UR_hBP05-067_UR"
-      ],
-      "refusedListingIds": [
-        "hBP05-067#3"
-      ]
-    },
-    {
       "cardNumber": "hBP05-068",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -6267,10 +6623,10 @@
         "ohc02"
       ],
       "listingSellPrices": [
-        280,
+        320,
         80,
         780,
-        280
+        320
       ],
       "candidatePrintings": [
         "hBP05-069_hBP05_U_hBP05-069_U",
@@ -6316,6 +6672,30 @@
       ]
     },
     {
+      "cardNumber": "hBP05-073",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp05"
+      ],
+      "listingSellPrices": [
+        320,
+        50,
+        320
+      ],
+      "candidatePrintings": [
+        "hBP05-073_hBP05_R_hBP05-073_R",
+        "hBP05-073_hBP05_SR_hBP05-073_SR"
+      ],
+      "provenPrintings": [
+        "hBP05-073_hBP05_R_hBP05-073_R",
+        "hBP05-073_hBP05_SR_hBP05-073_SR"
+      ],
+      "refusedListingIds": [
+        "hBP05-073#2"
+      ]
+    },
+    {
       "cardNumber": "hBP05-074",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 6,
@@ -6325,12 +6705,12 @@
         "hsd12"
       ],
       "listingSellPrices": [
-        3980,
-        220,
+        3480,
+        180,
         320,
-        220,
-        3980,
-        220
+        180,
+        3480,
+        180
       ],
       "candidatePrintings": [
         "hBP05-074_hBP05_C_hBP05-074_C",
@@ -6365,7 +6745,7 @@
         "promo-hbp10"
       ],
       "listingSellPrices": [
-        500,
+        580,
         220,
         4980,
         6980
@@ -6388,19 +6768,21 @@
     {
       "cardNumber": "hBP05-080",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 9,
+      "listings": 10,
       "listingImageProducts": [
         "hbp05",
-        "heb01"
+        "heb01",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         138000,
         6980,
         680,
-        1280,
+        1480,
         680,
         1280,
-        1280,
+        1480,
+        1480,
         680,
         138000
       ],
@@ -6423,7 +6805,8 @@
         "hBP05-080#5",
         "hBP05-080#6",
         "hBP05-080#7",
-        "hBP05-080#8"
+        "hBP05-080#8",
+        "hBP05-080#9"
       ]
     },
     {
@@ -6523,63 +6906,6 @@
       ]
     },
     {
-      "cardNumber": "hBP06-001",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        39800,
-        5980,
-        220,
-        5980
-      ],
-      "candidatePrintings": [
-        "hBP06-001_hBP06_OSR_hBP06-001_OSR",
-        "hBP06-001_hBP06_OUR_hBP06-001_OUR",
-        "hBP06-001_hBP06_SEC_hBP06-001_SEC"
-      ],
-      "provenPrintings": [
-        "hBP06-001_hBP06_OSR_hBP06-001_OSR",
-        "hBP06-001_hBP06_OUR_hBP06-001_OUR",
-        "hBP06-001_hBP06_SEC_hBP06-001_SEC"
-      ],
-      "refusedListingIds": [
-        "hBP06-001#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP06-003",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        118000,
-        24800,
-        680,
-        118000
-      ],
-      "candidatePrintings": [
-        "hBP06-003_ent07_OSR_hBP06-003_OSR",
-        "hBP06-003_ent07_OUR_hBP06-003_OUR",
-        "hBP06-003_ent07",
-        "hBP06-003_hBP06_OSR_hBP06-003_OSR",
-        "hBP06-003_hBP06_OUR_hBP06-003_OUR",
-        "hBP06-003_hBP06_SEC_hBP06-003_SEC"
-      ],
-      "provenPrintings": [
-        "hBP06-003_hBP06_OSR_hBP06-003_OSR",
-        "hBP06-003_hBP06_OUR_hBP06-003_OUR",
-        "hBP06-003_hBP06_SEC_hBP06-003_SEC"
-      ],
-      "refusedListingIds": [
-        "hBP06-003#3"
-      ]
-    },
-    {
       "cardNumber": "hBP06-004",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 5,
@@ -6589,7 +6915,7 @@
       "listingSellPrices": [
         128000,
         34800,
-        780,
+        980,
         128000,
         34800
       ],
@@ -6714,31 +7040,6 @@
       ]
     },
     {
-      "cardNumber": "hBP06-019",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        780,
-        50,
-        780
-      ],
-      "candidatePrintings": [
-        "hBP06-019_hBP06_R_hBP06-019_R",
-        "hBP06-019_hBP06_SR_hBP06-019_SR",
-        "hBP06-019_hCO02_SR_hBP06-019_SR"
-      ],
-      "provenPrintings": [
-        "hBP06-019_hBP06_R_hBP06-019_R",
-        "hBP06-019_hBP06_SR_hBP06-019_SR"
-      ],
-      "refusedListingIds": [
-        "hBP06-019#2"
-      ]
-    },
-    {
       "cardNumber": "hBP06-020",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -6748,7 +7049,7 @@
       "listingSellPrices": [
         3980,
         680,
-        220,
+        180,
         680
       ],
       "candidatePrintings": [
@@ -6864,7 +7165,8 @@
         "hBP06-027_ent07",
         "hBP06-027_hBP06_RR_hBP06-027_RR",
         "hBP06-027_hBP06_SR_hBP06-027_SR",
-        "hBP06-027_hBP06_UR_hBP06-027_UR"
+        "hBP06-027_hBP06_UR_hBP06-027_UR",
+        "hBP06-027_hCS02_SR_hBP06-027_SR"
       ],
       "provenPrintings": [
         "hBP06-027_hBP06_RR_hBP06-027_RR",
@@ -7065,6 +7367,7 @@
         "hBP06-039_hBP06_RR_hBP06-039_RR",
         "hBP06-039_hBP06_SR_hBP06-039_SR",
         "hBP06-039_hBP06_UR_hBP06-039_UR",
+        "hBP06-039_hCS02_SR_hBP06-039_SR",
         "hBP06-039_hPR_P_hBP06-039_P"
       ],
       "provenPrintings": [
@@ -7075,58 +7378,6 @@
       "refusedListingIds": [
         "hBP06-039#4",
         "hBP06-039#5"
-      ]
-    },
-    {
-      "cardNumber": "hBP06-042",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        120,
-        30,
-        120
-      ],
-      "candidatePrintings": [
-        "hBP06-042_ent07_C_hBP06-042_C",
-        "hBP06-042_ent07",
-        "hBP06-042_hBP06_C_hBP06-042_C",
-        "hBP06-042_hBP06_S_hBP06-042_S"
-      ],
-      "provenPrintings": [
-        "hBP06-042_hBP06_C_hBP06-042_C",
-        "hBP06-042_hBP06_S_hBP06-042_S"
-      ],
-      "refusedListingIds": [
-        "hBP06-042#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP06-044",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        580,
-        50,
-        580
-      ],
-      "candidatePrintings": [
-        "hBP06-044_ent07_R_hBP06-044_R",
-        "hBP06-044_ent07",
-        "hBP06-044_hBP06_R_hBP06-044_R",
-        "hBP06-044_hBP06_SR_hBP06-044_SR"
-      ],
-      "provenPrintings": [
-        "hBP06-044_hBP06_R_hBP06-044_R",
-        "hBP06-044_hBP06_SR_hBP06-044_SR"
-      ],
-      "refusedListingIds": [
-        "hBP06-044#2"
       ]
     },
     {
@@ -7204,33 +7455,6 @@
       ]
     },
     {
-      "cardNumber": "hBP06-060",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        2980,
-        420,
-        220,
-        2980
-      ],
-      "candidatePrintings": [
-        "hBP06-060_hBP06_RR_hBP06-060_RR",
-        "hBP06-060_hBP06_SR_hBP06-060_SR",
-        "hBP06-060_hBP06_UR_hBP06-060_UR"
-      ],
-      "provenPrintings": [
-        "hBP06-060_hBP06_RR_hBP06-060_RR",
-        "hBP06-060_hBP06_SR_hBP06-060_SR",
-        "hBP06-060_hBP06_UR_hBP06-060_UR"
-      ],
-      "refusedListingIds": [
-        "hBP06-060#3"
-      ]
-    },
-    {
       "cardNumber": "hBP06-066",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -7287,7 +7511,7 @@
     {
       "cardNumber": "hBP06-077",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp06"
       ],
@@ -7295,8 +7519,7 @@
         3980,
         500,
         220,
-        500,
-        3980
+        500
       ],
       "candidatePrintings": [
         "hBP06-077_ent07_RR_hBP06-077_RR",
@@ -7312,8 +7535,7 @@
         "hBP06-077_hBP06_UR_hBP06-077_UR"
       ],
       "refusedListingIds": [
-        "hBP06-077#3",
-        "hBP06-077#4"
+        "hBP06-077#3"
       ]
     },
     {
@@ -7415,30 +7637,6 @@
       ]
     },
     {
-      "cardNumber": "hBP06-085",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        980,
-        180,
-        980
-      ],
-      "candidatePrintings": [
-        "hBP06-085_hBP06_U_hBP06-085_U",
-        "hBP06-085_hBP06_S_hBP06-085_S"
-      ],
-      "provenPrintings": [
-        "hBP06-085_hBP06_S_hBP06-085_S",
-        "hBP06-085_hBP06_U_hBP06-085_U"
-      ],
-      "refusedListingIds": [
-        "hBP06-085#2"
-      ]
-    },
-    {
       "cardNumber": "hBP06-087",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
@@ -7463,30 +7661,6 @@
       ]
     },
     {
-      "cardNumber": "hBP06-089",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        980,
-        120,
-        980
-      ],
-      "candidatePrintings": [
-        "hBP06-089_hBP06_C_hBP06-089_C",
-        "hBP06-089_hBP06_S_hBP06-089_S"
-      ],
-      "provenPrintings": [
-        "hBP06-089_hBP06_C_hBP06-089_C",
-        "hBP06-089_hBP06_S_hBP06-089_S"
-      ],
-      "refusedListingIds": [
-        "hBP06-089#2"
-      ]
-    },
-    {
       "cardNumber": "hBP06-090",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -7497,7 +7671,7 @@
       "listingSellPrices": [
         1980,
         980,
-        12800,
+        14800,
         1980
       ],
       "candidatePrintings": [
@@ -7513,53 +7687,6 @@
       "refusedListingIds": [
         "hBP06-090#2",
         "hBP06-090#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP06-093",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 2,
-      "listingImageProducts": [
-        "hbp06",
-        "promo-hbp10"
-      ],
-      "listingSellPrices": [
-        280,
-        680
-      ],
-      "candidatePrintings": [
-        "hBP06-093_hBP06_U_hBP06-093_U",
-        "hBP06-093_hPR_P_hBP06-093_P"
-      ],
-      "provenPrintings": [
-        "hBP06-093_hBP06_U_hBP06-093_U"
-      ],
-      "refusedListingIds": [
-        "hBP06-093#1"
-      ]
-    },
-    {
-      "cardNumber": "hBP06-097",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp06"
-      ],
-      "listingSellPrices": [
-        320,
-        80,
-        320
-      ],
-      "candidatePrintings": [
-        "hBP06-097_hBP06_C_hBP06-097_C",
-        "hBP06-097_hBP06_S_hBP06-097_S"
-      ],
-      "provenPrintings": [
-        "hBP06-097_hBP06_C_hBP06-097_C",
-        "hBP06-097_hBP06_S_hBP06-097_S"
-      ],
-      "refusedListingIds": [
-        "hBP06-097#2"
       ]
     },
     {
@@ -7635,33 +7762,6 @@
       ]
     },
     {
-      "cardNumber": "hBP07-001",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        12800,
-        220,
-        12800
-      ],
-      "candidatePrintings": [
-        "hBP07-001_ent07_OSR_hBP07-001_OSR",
-        "hBP07-001_ent07",
-        "hBP07-001_hBP07_OSR_hBP07-001_OSR",
-        "hBP07-001_hBP07_OUR_hBP07-001_OUR",
-        "hBP07-001_hPR_P_hBP07-001_P"
-      ],
-      "provenPrintings": [
-        "hBP07-001_hBP07_OSR_hBP07-001_OSR",
-        "hBP07-001_hBP07_OUR_hBP07-001_OUR"
-      ],
-      "refusedListingIds": [
-        "hBP07-001#2"
-      ]
-    },
-    {
       "cardNumber": "hBP07-002",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -7692,65 +7792,9 @@
       ]
     },
     {
-      "cardNumber": "hBP07-003",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        79800,
-        14800,
-        780,
-        14800
-      ],
-      "candidatePrintings": [
-        "hBP07-003_ent07_OSR_hBP07-003_OSR",
-        "hBP07-003_ent07_OUR_hBP07-003_OUR",
-        "hBP07-003_ent07",
-        "hBP07-003_hBP07_OSR_hBP07-003_OSR",
-        "hBP07-003_hBP07_OUR_hBP07-003_OUR",
-        "hBP07-003_hBP07_SEC_hBP07-003_SEC"
-      ],
-      "provenPrintings": [
-        "hBP07-003_hBP07_OSR_hBP07-003_OSR",
-        "hBP07-003_hBP07_OUR_hBP07-003_OUR",
-        "hBP07-003_hBP07_SEC_hBP07-003_SEC"
-      ],
-      "refusedListingIds": [
-        "hBP07-003#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP07-004",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        12800,
-        180,
-        12800
-      ],
-      "candidatePrintings": [
-        "hBP07-004_ent07_OSR_hBP07-004_OSR",
-        "hBP07-004_ent07",
-        "hBP07-004_hBP07_OSR_hBP07-004_OSR",
-        "hBP07-004_hBP07_OUR_hBP07-004_OUR"
-      ],
-      "provenPrintings": [
-        "hBP07-004_hBP07_OSR_hBP07-004_OSR",
-        "hBP07-004_hBP07_OUR_hBP07-004_OUR"
-      ],
-      "refusedListingIds": [
-        "hBP07-004#2"
-      ]
-    },
-    {
       "cardNumber": "hBP07-006",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp07"
       ],
@@ -7758,6 +7802,7 @@
         99800,
         19800,
         980,
+        99800,
         19800
       ],
       "candidatePrintings": [
@@ -7774,37 +7819,8 @@
         "hBP07-006_hBP07_SEC_hBP07-006_SEC"
       ],
       "refusedListingIds": [
-        "hBP07-006#3"
-      ]
-    },
-    {
-      "cardNumber": "hBP07-007",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        59800,
-        7980,
-        220,
-        59800
-      ],
-      "candidatePrintings": [
-        "hBP07-007_ent07_OSR_hBP07-007_OSR",
-        "hBP07-007_ent07_OUR_hBP07-007_OUR",
-        "hBP07-007_ent07",
-        "hBP07-007_hBP07_OSR_hBP07-007_OSR",
-        "hBP07-007_hBP07_OUR_hBP07-007_OUR",
-        "hBP07-007_hBP07_SEC_hBP07-007_SEC"
-      ],
-      "provenPrintings": [
-        "hBP07-007_hBP07_OSR_hBP07-007_OSR",
-        "hBP07-007_hBP07_OUR_hBP07-007_OUR",
-        "hBP07-007_hBP07_SEC_hBP07-007_SEC"
-      ],
-      "refusedListingIds": [
-        "hBP07-007#3"
+        "hBP07-006#3",
+        "hBP07-006#4"
       ]
     },
     {
@@ -7861,9 +7877,35 @@
       ]
     },
     {
+      "cardNumber": "hBP07-012",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp07"
+      ],
+      "listingSellPrices": [
+        500,
+        120,
+        500
+      ],
+      "candidatePrintings": [
+        "hBP07-012_ent07_R_hBP07-012_R",
+        "hBP07-012_ent07",
+        "hBP07-012_hBP07_R_hBP07-012_R",
+        "hBP07-012_hBP07_SR_hBP07-012_SR"
+      ],
+      "provenPrintings": [
+        "hBP07-012_hBP07_R_hBP07-012_R",
+        "hBP07-012_hBP07_SR_hBP07-012_SR"
+      ],
+      "refusedListingIds": [
+        "hBP07-012#2"
+      ]
+    },
+    {
       "cardNumber": "hBP07-014",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp07"
       ],
@@ -7871,6 +7913,7 @@
         3980,
         680,
         180,
+        680,
         3980
       ],
       "candidatePrintings": [
@@ -7879,7 +7922,8 @@
         "hBP07-014_ent07",
         "hBP07-014_hBP07_RR_hBP07-014_RR",
         "hBP07-014_hBP07_SR_hBP07-014_SR",
-        "hBP07-014_hBP07_UR_hBP07-014_UR"
+        "hBP07-014_hBP07_UR_hBP07-014_UR",
+        "hBP07-014_hCS02_SR_hBP07-014_SR"
       ],
       "provenPrintings": [
         "hBP07-014_hBP07_RR_hBP07-014_RR",
@@ -7887,7 +7931,8 @@
         "hBP07-014_hBP07_UR_hBP07-014_UR"
       ],
       "refusedListingIds": [
-        "hBP07-014#3"
+        "hBP07-014#3",
+        "hBP07-014#4"
       ]
     },
     {
@@ -8054,32 +8099,6 @@
       ]
     },
     {
-      "cardNumber": "hBP07-034",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        780,
-        80,
-        780
-      ],
-      "candidatePrintings": [
-        "hBP07-034_ent07_R_hBP07-034_R",
-        "hBP07-034_ent07",
-        "hBP07-034_hBP07_R_hBP07-034_R",
-        "hBP07-034_hBP07_SR_hBP07-034_SR"
-      ],
-      "provenPrintings": [
-        "hBP07-034_hBP07_R_hBP07-034_R",
-        "hBP07-034_hBP07_SR_hBP07-034_SR"
-      ],
-      "refusedListingIds": [
-        "hBP07-034#2"
-      ]
-    },
-    {
       "cardNumber": "hBP07-035",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 5,
@@ -8112,33 +8131,6 @@
       ]
     },
     {
-      "cardNumber": "hBP07-037",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        420,
-        50,
-        420
-      ],
-      "candidatePrintings": [
-        "hBP07-037_ent07_U_hBP07-037_U",
-        "hBP07-037_ent07",
-        "hBP07-037_hBP07_U_hBP07-037_U",
-        "hBP07-037_hBP07_S_hBP07-037_S",
-        "hBP07-037_hPR_P_hBP07-037_P"
-      ],
-      "provenPrintings": [
-        "hBP07-037_hBP07_S_hBP07-037_S",
-        "hBP07-037_hBP07_U_hBP07-037_U"
-      ],
-      "refusedListingIds": [
-        "hBP07-037#2"
-      ]
-    },
-    {
       "cardNumber": "hBP07-039",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
@@ -8162,36 +8154,6 @@
       ],
       "refusedListingIds": [
         "hBP07-039#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP07-049",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        2980,
-        320,
-        180,
-        2980
-      ],
-      "candidatePrintings": [
-        "hBP07-049_ent07_RR_hBP07-049_RR",
-        "hBP07-049_ent07_SR_hBP07-049_SR",
-        "hBP07-049_ent07",
-        "hBP07-049_hBP07_RR_hBP07-049_RR",
-        "hBP07-049_hBP07_SR_hBP07-049_SR",
-        "hBP07-049_hBP07_UR_hBP07-049_UR"
-      ],
-      "provenPrintings": [
-        "hBP07-049_hBP07_RR_hBP07-049_RR",
-        "hBP07-049_hBP07_SR_hBP07-049_SR",
-        "hBP07-049_hBP07_UR_hBP07-049_UR"
-      ],
-      "refusedListingIds": [
-        "hBP07-049#3"
       ]
     },
     {
@@ -8221,18 +8183,45 @@
       ]
     },
     {
+      "cardNumber": "hBP07-055",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp07",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        420,
+        50,
+        8980
+      ],
+      "candidatePrintings": [
+        "hBP07-055_ent07_U_hBP07-055_U",
+        "hBP07-055_ent07",
+        "hBP07-055_hBP07_U_hBP07-055_U",
+        "hBP07-055_hBP07_S_hBP07-055_S",
+        "hBP07-055_hPR_P_hBP07-055_P"
+      ],
+      "provenPrintings": [
+        "hBP07-055_hBP07_S_hBP07-055_S",
+        "hBP07-055_hBP07_U_hBP07-055_U"
+      ],
+      "refusedListingIds": [
+        "hBP07-055#2"
+      ]
+    },
+    {
       "cardNumber": "hBP07-056",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp07"
       ],
       "listingSellPrices": [
         6980,
         780,
-        220,
-        780,
-        6980
+        320,
+        780
       ],
       "candidatePrintings": [
         "hBP07-056_ent07_RR_hBP07-056_RR",
@@ -8248,14 +8237,13 @@
         "hBP07-056_hBP07_UR_hBP07-056_UR"
       ],
       "refusedListingIds": [
-        "hBP07-056#3",
-        "hBP07-056#4"
+        "hBP07-056#3"
       ]
     },
     {
       "cardNumber": "hBP07-062",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp07"
       ],
@@ -8263,7 +8251,8 @@
         1980,
         420,
         180,
-        420
+        420,
+        1980
       ],
       "candidatePrintings": [
         "hBP07-062_ent07_RR_hBP07-062_RR",
@@ -8279,7 +8268,8 @@
         "hBP07-062_hBP07_UR_hBP07-062_UR"
       ],
       "refusedListingIds": [
-        "hBP07-062#3"
+        "hBP07-062#3",
+        "hBP07-062#4"
       ]
     },
     {
@@ -8309,9 +8299,35 @@
       ]
     },
     {
-      "cardNumber": "hBP07-066",
+      "cardNumber": "hBP07-065",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
+      "listingImageProducts": [
+        "hbp07"
+      ],
+      "listingSellPrices": [
+        580,
+        50,
+        580
+      ],
+      "candidatePrintings": [
+        "hBP07-065_ent07_C_hBP07-065_C",
+        "hBP07-065_ent07",
+        "hBP07-065_hBP07_C_hBP07-065_C",
+        "hBP07-065_hBP07_S_hBP07-065_S"
+      ],
+      "provenPrintings": [
+        "hBP07-065_hBP07_C_hBP07-065_C",
+        "hBP07-065_hBP07_S_hBP07-065_S"
+      ],
+      "refusedListingIds": [
+        "hBP07-065#2"
+      ]
+    },
+    {
+      "cardNumber": "hBP07-066",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 4,
       "listingImageProducts": [
         "hbp07",
         "ohc02"
@@ -8319,7 +8335,8 @@
       "listingSellPrices": [
         220,
         80,
-        980
+        980,
+        220
       ],
       "candidatePrintings": [
         "hBP07-066_ent07_C_hBP07-066_C",
@@ -8333,7 +8350,36 @@
         "hBP07-066_hBP07_S_hBP07-066_S"
       ],
       "refusedListingIds": [
-        "hBP07-066#2"
+        "hBP07-066#2",
+        "hBP07-066#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP07-067",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp07"
+      ],
+      "listingSellPrices": [
+        1780,
+        220,
+        1780
+      ],
+      "candidatePrintings": [
+        "hBP07-067_ent07_R_hBP07-067_R",
+        "hBP07-067_ent07",
+        "hBP07-067_hBP07_R_hBP07-067_R",
+        "hBP07-067_hBP07_SR_hBP07-067_SR",
+        "hBP07-067_hPR_P_hBP07-067_P",
+        "hBP07-067_hPR_P_hBP07-067_P_02"
+      ],
+      "provenPrintings": [
+        "hBP07-067_hBP07_R_hBP07-067_R",
+        "hBP07-067_hBP07_SR_hBP07-067_SR"
+      ],
+      "refusedListingIds": [
+        "hBP07-067#2"
       ]
     },
     {
@@ -8365,6 +8411,65 @@
       ]
     },
     {
+      "cardNumber": "hBP07-069",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 4,
+      "listingImageProducts": [
+        "hbp07"
+      ],
+      "listingSellPrices": [
+        7980,
+        780,
+        320,
+        7980
+      ],
+      "candidatePrintings": [
+        "hBP07-069_ent07_RR_hBP07-069_RR",
+        "hBP07-069_ent07_SR_hBP07-069_SR",
+        "hBP07-069_ent07",
+        "hBP07-069_hBP07_RR_hBP07-069_RR",
+        "hBP07-069_hBP07_SR_hBP07-069_SR",
+        "hBP07-069_hBP07_UR_hBP07-069_UR",
+        "hBP07-069_hCS02_SR_hBP07-069_SR"
+      ],
+      "provenPrintings": [
+        "hBP07-069_hBP07_RR_hBP07-069_RR",
+        "hBP07-069_hBP07_SR_hBP07-069_SR",
+        "hBP07-069_hBP07_UR_hBP07-069_UR"
+      ],
+      "refusedListingIds": [
+        "hBP07-069#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP07-073",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp07",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        500,
+        80,
+        500
+      ],
+      "candidatePrintings": [
+        "hBP07-073_ent07_R_hBP07-073_R",
+        "hBP07-073_ent07",
+        "hBP07-073_hBP07_R_hBP07-073_R",
+        "hBP07-073_hBP07_SR_hBP07-073_SR",
+        "hBP07-073_hPR_P_hBP07-073_P"
+      ],
+      "provenPrintings": [
+        "hBP07-073_hBP07_R_hBP07-073_R",
+        "hBP07-073_hBP07_SR_hBP07-073_SR"
+      ],
+      "refusedListingIds": [
+        "hBP07-073#2"
+      ]
+    },
+    {
       "cardNumber": "hBP07-074",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -8392,6 +8497,32 @@
       ],
       "refusedListingIds": [
         "hBP07-074#3"
+      ]
+    },
+    {
+      "cardNumber": "hBP07-076",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp07"
+      ],
+      "listingSellPrices": [
+        780,
+        50,
+        780
+      ],
+      "candidatePrintings": [
+        "hBP07-076_ent07_R_hBP07-076_R",
+        "hBP07-076_ent07",
+        "hBP07-076_hBP07_R_hBP07-076_R",
+        "hBP07-076_hBP07_SR_hBP07-076_SR"
+      ],
+      "provenPrintings": [
+        "hBP07-076_hBP07_R_hBP07-076_R",
+        "hBP07-076_hBP07_SR_hBP07-076_SR"
+      ],
+      "refusedListingIds": [
+        "hBP07-076#2"
       ]
     },
     {
@@ -8444,33 +8575,6 @@
       ],
       "refusedListingIds": [
         "hBP07-080#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP07-081",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp07"
-      ],
-      "listingSellPrices": [
-        680,
-        50,
-        680
-      ],
-      "candidatePrintings": [
-        "hBP07-081_ent07_R_hBP07-081_R",
-        "hBP07-081_ent07",
-        "hBP07-081_hBP07_R_hBP07-081_R",
-        "hBP07-081_hBP07_SR_hBP07-081_SR",
-        "hBP07-081_hPR_P_hBP07-081_P"
-      ],
-      "provenPrintings": [
-        "hBP07-081_hBP07_R_hBP07-081_R",
-        "hBP07-081_hBP07_SR_hBP07-081_SR"
-      ],
-      "refusedListingIds": [
-        "hBP07-081#2"
       ]
     },
     {
@@ -8573,6 +8677,29 @@
       ],
       "refusedListingIds": [
         "hBP07-098#2"
+      ]
+    },
+    {
+      "cardNumber": "hBP07-100",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hbp07",
+        "promo-hbp10"
+      ],
+      "listingSellPrices": [
+        80,
+        280
+      ],
+      "candidatePrintings": [
+        "hBP07-100_hBP07_U_hBP07-100_U",
+        "hBP07-100_hPR_P_hBP07-100_P"
+      ],
+      "provenPrintings": [
+        "hBP07-100_hBP07_U_hBP07-100_U"
+      ],
+      "refusedListingIds": [
+        "hBP07-100#1"
       ]
     },
     {
@@ -8781,9 +8908,9 @@
       ],
       "listingSellPrices": [
         108000,
-        24800,
+        19800,
         580,
-        24800
+        19800
       ],
       "candidatePrintings": [
         "hBP08-004_hBP08_OSR_hBP08-004_OSR",
@@ -8831,16 +8958,15 @@
     {
       "cardNumber": "hBP08-007",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp08"
       ],
       "listingSellPrices": [
-        59800,
+        69800,
         12800,
         280,
-        59800,
-        12800
+        69800
       ],
       "candidatePrintings": [
         "hBP08-007_hBP08_OSR_hBP08-007_OSR",
@@ -8853,8 +8979,7 @@
         "hBP08-007_hBP08_SEC_hBP08-007_SEC"
       ],
       "refusedListingIds": [
-        "hBP08-007#3",
-        "hBP08-007#4"
+        "hBP08-007#3"
       ]
     },
     {
@@ -8957,7 +9082,7 @@
     {
       "cardNumber": "hBP08-014",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp08"
       ],
@@ -8965,8 +9090,7 @@
         3980,
         500,
         120,
-        500,
-        3980
+        500
       ],
       "candidatePrintings": [
         "hBP08-014_hBP08_RR_hBP08-014_RR",
@@ -8979,8 +9103,7 @@
         "hBP08-014_hBP08_UR_hBP08-014_UR"
       ],
       "refusedListingIds": [
-        "hBP08-014#3",
-        "hBP08-014#4"
+        "hBP08-014#3"
       ]
     },
     {
@@ -9032,32 +9155,6 @@
       ]
     },
     {
-      "cardNumber": "hBP08-017",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp08"
-      ],
-      "listingSellPrices": [
-        980,
-        120,
-        980
-      ],
-      "candidatePrintings": [
-        "hBP08-017_hBP08_R_hBP08-017_R",
-        "hBP08-017_hBP08_SR_hBP08-017_SR",
-        "hBP08-017_hPR_P_hBP08-017_P",
-        "hBP08-017_hPR_P_hBP08-017_P_02"
-      ],
-      "provenPrintings": [
-        "hBP08-017_hBP08_R_hBP08-017_R",
-        "hBP08-017_hBP08_SR_hBP08-017_SR"
-      ],
-      "refusedListingIds": [
-        "hBP08-017#2"
-      ]
-    },
-    {
       "cardNumber": "hBP08-018",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 4,
@@ -9065,7 +9162,7 @@
         "hbp08"
       ],
       "listingSellPrices": [
-        3980,
+        3480,
         420,
         120,
         420
@@ -9350,6 +9447,31 @@
       ]
     },
     {
+      "cardNumber": "hBP08-057",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp08"
+      ],
+      "listingSellPrices": [
+        420,
+        80,
+        420
+      ],
+      "candidatePrintings": [
+        "hBP08-057_hBP08_R_hBP08-057_R",
+        "hBP08-057_hBP08_SR_hBP08-057_SR",
+        "hBP08-057_hPR_P_hBP08-057_P"
+      ],
+      "provenPrintings": [
+        "hBP08-057_hBP08_R_hBP08-057_R",
+        "hBP08-057_hBP08_SR_hBP08-057_SR"
+      ],
+      "refusedListingIds": [
+        "hBP08-057#2"
+      ]
+    },
+    {
       "cardNumber": "hBP08-058",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
@@ -9387,7 +9509,8 @@
       ],
       "candidatePrintings": [
         "hBP08-062_hBP08_U_hBP08-062_U",
-        "hBP08-062_hBP08_S_hBP08-062_S"
+        "hBP08-062_hBP08_S_hBP08-062_S",
+        "hBP08-062_hPR_P_hBP08-062_P"
       ],
       "provenPrintings": [
         "hBP08-062_hBP08_S_hBP08-062_S",
@@ -9468,79 +9591,6 @@
       ],
       "refusedListingIds": [
         "hBP08-073#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP08-078",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp08"
-      ],
-      "listingSellPrices": [
-        420,
-        30,
-        420
-      ],
-      "candidatePrintings": [
-        "hBP08-078_hBP08_U_hBP08-078_U",
-        "hBP08-078_hBP08_S_hBP08-078_S"
-      ],
-      "provenPrintings": [
-        "hBP08-078_hBP08_S_hBP08-078_S",
-        "hBP08-078_hBP08_U_hBP08-078_U"
-      ],
-      "refusedListingIds": [
-        "hBP08-078#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP08-079",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp08"
-      ],
-      "listingSellPrices": [
-        320,
-        30,
-        320
-      ],
-      "candidatePrintings": [
-        "hBP08-079_hBP08_C_hBP08-079_C",
-        "hBP08-079_hBP08_S_hBP08-079_S",
-        "hBP08-079_hPR_P_hBP08-079_P"
-      ],
-      "provenPrintings": [
-        "hBP08-079_hBP08_C_hBP08-079_C",
-        "hBP08-079_hBP08_S_hBP08-079_S"
-      ],
-      "refusedListingIds": [
-        "hBP08-079#2"
-      ]
-    },
-    {
-      "cardNumber": "hBP08-080",
-      "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 3,
-      "listingImageProducts": [
-        "hbp08"
-      ],
-      "listingSellPrices": [
-        420,
-        30,
-        420
-      ],
-      "candidatePrintings": [
-        "hBP08-080_hBP08_C_hBP08-080_C",
-        "hBP08-080_hBP08_S_hBP08-080_S"
-      ],
-      "provenPrintings": [
-        "hBP08-080_hBP08_C_hBP08-080_C",
-        "hBP08-080_hBP08_S_hBP08-080_S"
-      ],
-      "refusedListingIds": [
-        "hBP08-080#2"
       ]
     },
     {
@@ -9765,6 +9815,30 @@
       ]
     },
     {
+      "cardNumber": "hBP08-102",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 3,
+      "listingImageProducts": [
+        "hbp08"
+      ],
+      "listingSellPrices": [
+        500,
+        50,
+        500
+      ],
+      "candidatePrintings": [
+        "hBP08-102_hBP08_C_hBP08-102_C",
+        "hBP08-102_hBP08_S_hBP08-102_S"
+      ],
+      "provenPrintings": [
+        "hBP08-102_hBP08_C_hBP08-102_C",
+        "hBP08-102_hBP08_S_hBP08-102_S"
+      ],
+      "refusedListingIds": [
+        "hBP08-102#2"
+      ]
+    },
+    {
       "cardNumber": "hBP08-103",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
@@ -9887,14 +9961,13 @@
     {
       "cardNumber": "hBP09-001",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         17800,
         680,
-        17800,
         17800,
         680
       ],
@@ -9913,8 +9986,7 @@
       ],
       "refusedListingIds": [
         "hBP09-001#2",
-        "hBP09-001#3",
-        "hBP09-001#4"
+        "hBP09-001#3"
       ]
     },
     {
@@ -9925,10 +9997,10 @@
         "hbp09"
       ],
       "listingSellPrices": [
-        39800,
+        49800,
         8980,
         280,
-        39800,
+        49800,
         8980,
         280
       ],
@@ -9951,7 +10023,7 @@
     {
       "cardNumber": "hBP09-003",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 7,
       "listingImageProducts": [
         "hbp09"
       ],
@@ -9959,7 +10031,6 @@
         89800,
         14800,
         420,
-        89800,
         14800,
         89800,
         14800,
@@ -9980,8 +10051,7 @@
         "hBP09-003#3",
         "hBP09-003#4",
         "hBP09-003#5",
-        "hBP09-003#6",
-        "hBP09-003#7"
+        "hBP09-003#6"
       ]
     },
     {
@@ -10020,7 +10090,7 @@
     {
       "cardNumber": "hBP09-005",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
@@ -10028,12 +10098,12 @@
         34800,
         780,
         34800,
-        34800,
         780
       ],
       "candidatePrintings": [
         "hBP09-005_hBP09_OSR_hBP09-005_OSR",
-        "hBP09-005_hBP09_OUR_hBP09-005_OUR"
+        "hBP09-005_hBP09_OUR_hBP09-005_OUR",
+        "hBP09-005_hPR_P_hBP09-005_P"
       ],
       "provenPrintings": [
         "hBP09-005_hBP09_OSR_hBP09-005_OSR",
@@ -10041,14 +10111,13 @@
       ],
       "refusedListingIds": [
         "hBP09-005#2",
-        "hBP09-005#3",
-        "hBP09-005#4"
+        "hBP09-005#3"
       ]
     },
     {
       "cardNumber": "hBP09-006",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 7,
       "listingImageProducts": [
         "hbp09"
       ],
@@ -10057,7 +10126,6 @@
         14800,
         500,
         69800,
-        14800,
         69800,
         14800,
         500
@@ -10076,21 +10144,19 @@
         "hBP09-006#3",
         "hBP09-006#4",
         "hBP09-006#5",
-        "hBP09-006#6",
-        "hBP09-006#7"
+        "hBP09-006#6"
       ]
     },
     {
       "cardNumber": "hBP09-007",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         24800,
         500,
-        24800,
         24800,
         500
       ],
@@ -10105,8 +10171,7 @@
       ],
       "refusedListingIds": [
         "hBP09-007#2",
-        "hBP09-007#3",
-        "hBP09-007#4"
+        "hBP09-007#3"
       ]
     },
     {
@@ -10148,7 +10213,8 @@
         50
       ],
       "candidatePrintings": [
-        "hBP09-009_hBP09_U_hBP09-009_U"
+        "hBP09-009_hBP09_U_hBP09-009_U",
+        "hBP09-009_hPR_P_hBP09-009_P"
       ],
       "provenPrintings": [
         "hBP09-009_hBP09_U_hBP09-009_U"
@@ -10334,7 +10400,8 @@
         50
       ],
       "candidatePrintings": [
-        "hBP09-016_hBP09_U_hBP09-016_U"
+        "hBP09-016_hBP09_U_hBP09-016_U",
+        "hBP09-016_hPR_P_hBP09-016_P"
       ],
       "provenPrintings": [
         "hBP09-016_hBP09_U_hBP09-016_U"
@@ -10460,11 +10527,11 @@
       ],
       "listingSellPrices": [
         5980,
-        500,
+        580,
         120,
-        500,
+        580,
         5980,
-        500,
+        580,
         120
       ],
       "candidatePrintings": [
@@ -10487,13 +10554,14 @@
     {
       "cardNumber": "hBP09-022",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         580,
         50,
+        580,
         580,
         50
       ],
@@ -10507,7 +10575,8 @@
       ],
       "refusedListingIds": [
         "hBP09-022#2",
-        "hBP09-022#3"
+        "hBP09-022#3",
+        "hBP09-022#4"
       ]
     },
     {
@@ -10567,13 +10636,15 @@
     {
       "cardNumber": "hBP09-025",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 6,
       "listingImageProducts": [
-        "hbp09"
+        "hbp09",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         420,
         30,
+        7980,
         420,
         420,
         30
@@ -10590,7 +10661,8 @@
       "refusedListingIds": [
         "hBP09-025#2",
         "hBP09-025#3",
-        "hBP09-025#4"
+        "hBP09-025#4",
+        "hBP09-025#5"
       ]
     },
     {
@@ -10605,7 +10677,8 @@
         50
       ],
       "candidatePrintings": [
-        "hBP09-026_hBP09_U_hBP09-026_U"
+        "hBP09-026_hBP09_U_hBP09-026_U",
+        "hBP09-026_hPR_P_hBP09-026_P"
       ],
       "provenPrintings": [
         "hBP09-026_hBP09_U_hBP09-026_U"
@@ -10728,11 +10801,11 @@
         "hbp09"
       ],
       "listingSellPrices": [
-        4980,
+        3980,
         500,
         120,
         500,
-        4980,
+        3980,
         500,
         120
       ],
@@ -10770,7 +10843,8 @@
       ],
       "candidatePrintings": [
         "hBP09-032_hBP09_C_hBP09-032_C",
-        "hBP09-032_hBP09_S_hBP09-032_S"
+        "hBP09-032_hBP09_S_hBP09-032_S",
+        "hBP09-032_hPR_P_hBP09-032_P"
       ],
       "provenPrintings": [
         "hBP09-032_hBP09_C_hBP09-032_C",
@@ -10844,12 +10918,12 @@
         "hbp09"
       ],
       "listingSellPrices": [
-        6980,
+        5980,
         780,
-        120,
-        6980,
+        180,
+        5980,
         780,
-        120
+        180
       ],
       "candidatePrintings": [
         "hBP09-035_hBP09_RR_hBP09-035_RR",
@@ -11001,10 +11075,10 @@
         "hbp09"
       ],
       "listingSellPrices": [
-        420,
+        500,
         30,
-        420,
-        420,
+        500,
+        500,
         30
       ],
       "candidatePrintings": [
@@ -11050,13 +11124,14 @@
     {
       "cardNumber": "hBP09-043",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         320,
         50,
+        320,
         320,
         50
       ],
@@ -11070,22 +11145,24 @@
       ],
       "refusedListingIds": [
         "hBP09-043#2",
-        "hBP09-043#3"
+        "hBP09-043#3",
+        "hBP09-043#4"
       ]
     },
     {
       "cardNumber": "hBP09-044",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 7,
+      "listings": 8,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
-        3980,
+        4980,
         580,
         220,
-        3980,
-        3980,
+        580,
+        4980,
+        4980,
         580,
         220
       ],
@@ -11103,20 +11180,22 @@
         "hBP09-044#3",
         "hBP09-044#4",
         "hBP09-044#5",
-        "hBP09-044#6"
+        "hBP09-044#6",
+        "hBP09-044#7"
       ]
     },
     {
       "cardNumber": "hBP09-045",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
-        220,
+        320,
         50,
-        220,
+        320,
+        320,
         50
       ],
       "candidatePrintings": [
@@ -11129,7 +11208,8 @@
       ],
       "refusedListingIds": [
         "hBP09-045#2",
-        "hBP09-045#3"
+        "hBP09-045#3",
+        "hBP09-045#4"
       ]
     },
     {
@@ -11190,14 +11270,13 @@
     {
       "cardNumber": "hBP09-048",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         500,
         50,
-        500,
         500,
         50
       ],
@@ -11211,21 +11290,21 @@
       ],
       "refusedListingIds": [
         "hBP09-048#2",
-        "hBP09-048#3",
-        "hBP09-048#4"
+        "hBP09-048#3"
       ]
     },
     {
       "cardNumber": "hBP09-049",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
-        220,
+        320,
         50,
-        220,
+        320,
+        320,
         50
       ],
       "candidatePrintings": [
@@ -11238,7 +11317,8 @@
       ],
       "refusedListingIds": [
         "hBP09-049#2",
-        "hBP09-049#3"
+        "hBP09-049#3",
+        "hBP09-049#4"
       ]
     },
     {
@@ -11310,7 +11390,8 @@
         50
       ],
       "candidatePrintings": [
-        "hBP09-052_hBP09_U_hBP09-052_U"
+        "hBP09-052_hBP09_U_hBP09-052_U",
+        "hBP09-052_hPR_P_hBP09-052_P"
       ],
       "provenPrintings": [
         "hBP09-052_hBP09_U_hBP09-052_U"
@@ -11350,14 +11431,13 @@
     {
       "cardNumber": "hBP09-054",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         1280,
         30,
-        1280,
         1280,
         30
       ],
@@ -11371,21 +11451,19 @@
       ],
       "refusedListingIds": [
         "hBP09-054#2",
-        "hBP09-054#3",
-        "hBP09-054#4"
+        "hBP09-054#3"
       ]
     },
     {
       "cardNumber": "hBP09-055",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         1480,
         120,
-        1480,
         1480,
         120
       ],
@@ -11399,21 +11477,19 @@
       ],
       "refusedListingIds": [
         "hBP09-055#2",
-        "hBP09-055#3",
-        "hBP09-055#4"
+        "hBP09-055#3"
       ]
     },
     {
       "cardNumber": "hBP09-056",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         680,
         50,
-        680,
         680,
         50
       ],
@@ -11427,25 +11503,23 @@
       ],
       "refusedListingIds": [
         "hBP09-056#2",
-        "hBP09-056#3",
-        "hBP09-056#4"
+        "hBP09-056#3"
       ]
     },
     {
       "cardNumber": "hBP09-057",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 7,
+      "listings": 6,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         7980,
         1480,
-        220,
-        7980,
+        280,
         7980,
         1480,
-        220
+        280
       ],
       "candidatePrintings": [
         "hBP09-057_hBP09_RR_hBP09-057_RR",
@@ -11460,20 +11534,20 @@
       "refusedListingIds": [
         "hBP09-057#3",
         "hBP09-057#4",
-        "hBP09-057#5",
-        "hBP09-057#6"
+        "hBP09-057#5"
       ]
     },
     {
       "cardNumber": "hBP09-058",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         680,
         50,
+        680,
         680,
         50
       ],
@@ -11487,7 +11561,8 @@
       ],
       "refusedListingIds": [
         "hBP09-058#2",
-        "hBP09-058#3"
+        "hBP09-058#3",
+        "hBP09-058#4"
       ]
     },
     {
@@ -11531,7 +11606,8 @@
       ],
       "candidatePrintings": [
         "hBP09-060_hBP09_U_hBP09-060_U",
-        "hBP09-060_hBP09_S_hBP09-060_S"
+        "hBP09-060_hBP09_S_hBP09-060_S",
+        "hBP09-060_hPR_P_hBP09-060_P"
       ],
       "provenPrintings": [
         "hBP09-060_hBP09_S_hBP09-060_S",
@@ -11545,14 +11621,13 @@
     {
       "cardNumber": "hBP09-061",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 4,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
         980,
         50,
-        980,
         980,
         50
       ],
@@ -11566,8 +11641,7 @@
       ],
       "refusedListingIds": [
         "hBP09-061#2",
-        "hBP09-061#3",
-        "hBP09-061#4"
+        "hBP09-061#3"
       ]
     },
     {
@@ -11799,7 +11873,8 @@
       "candidatePrintings": [
         "hBP09-070_hBP09_RR_hBP09-070_RR",
         "hBP09-070_hBP09_UR_hBP09-070_UR",
-        "hBP09-070_hBP09_SR_hBP09-070_SR"
+        "hBP09-070_hBP09_SR_hBP09-070_SR",
+        "hBP09-070_hPR_P_hBP09-070_P"
       ],
       "provenPrintings": [
         "hBP09-070_hBP09_RR_hBP09-070_RR",
@@ -11948,7 +12023,7 @@
     {
       "cardNumber": "hBP09-076",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 7,
       "listingImageProducts": [
         "hbp09"
       ],
@@ -11957,7 +12032,6 @@
         420,
         120,
         420,
-        3980,
         3980,
         420,
         120
@@ -11976,8 +12050,7 @@
         "hBP09-076#3",
         "hBP09-076#4",
         "hBP09-076#5",
-        "hBP09-076#6",
-        "hBP09-076#7"
+        "hBP09-076#6"
       ]
     },
     {
@@ -11985,12 +12058,13 @@
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 5,
       "listingImageProducts": [
-        "hbp09"
+        "hbp09",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         780,
         30,
-        780,
+        12800,
         780,
         30
       ],
@@ -12090,13 +12164,15 @@
     {
       "cardNumber": "hBP09-081",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
-        "hbp09"
+        "hbp09",
+        "promo-hbp10"
       ],
       "listingSellPrices": [
         320,
         50,
+        780,
         320,
         50
       ],
@@ -12111,7 +12187,8 @@
       ],
       "refusedListingIds": [
         "hBP09-081#2",
-        "hBP09-081#3"
+        "hBP09-081#3",
+        "hBP09-081#4"
       ]
     },
     {
@@ -12145,7 +12222,7 @@
     {
       "cardNumber": "hBP09-083",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 8,
+      "listings": 7,
       "listingImageProducts": [
         "hbp09"
       ],
@@ -12154,7 +12231,6 @@
         680,
         180,
         680,
-        7980,
         7980,
         680,
         180
@@ -12173,8 +12249,7 @@
         "hBP09-083#3",
         "hBP09-083#4",
         "hBP09-083#5",
-        "hBP09-083#6",
-        "hBP09-083#7"
+        "hBP09-083#6"
       ]
     },
     {
@@ -12436,11 +12511,11 @@
         "hbp09"
       ],
       "listingSellPrices": [
-        500,
-        80,
-        500,
-        500,
-        80
+        780,
+        120,
+        780,
+        780,
+        120
       ],
       "candidatePrintings": [
         "hBP09-093_hBP09_C_hBP09-093_C",
@@ -12570,10 +12645,10 @@
       ],
       "listingSellPrices": [
         4980,
-        320,
+        500,
         4980,
         4980,
-        320
+        500
       ],
       "candidatePrintings": [
         "hBP09-098_hBP09_C_hBP09-098_C",
@@ -12754,10 +12829,10 @@
       ],
       "listingSellPrices": [
         1780,
-        120,
+        80,
         1780,
         1780,
-        120
+        80
       ],
       "candidatePrintings": [
         "hBP09-105_hBP09_U_hBP09-105_U",
@@ -12777,14 +12852,15 @@
     {
       "cardNumber": "hBP09-106",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
         "hbp09"
       ],
       "listingSellPrices": [
-        320,
+        420,
         30,
-        320,
+        420,
+        420,
         30
       ],
       "candidatePrintings": [
@@ -12797,7 +12873,8 @@
       ],
       "refusedListingIds": [
         "hBP09-106#2",
-        "hBP09-106#3"
+        "hBP09-106#3",
+        "hBP09-106#4"
       ]
     },
     {
@@ -12892,7 +12969,8 @@
         50
       ],
       "candidatePrintings": [
-        "hBP09-110_hBP09_U_hBP09-110_U"
+        "hBP09-110_hBP09_U_hBP09-110_U",
+        "hBP09-110_hPR_P_hBP09-110_P"
       ],
       "provenPrintings": [
         "hBP09-110_hBP09_U_hBP09-110_U"
@@ -12930,17 +13008,18 @@
     {
       "cardNumber": "hEB01-001",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 6,
+      "listings": 7,
       "listingImageProducts": [
         "heb01"
       ],
       "listingSellPrices": [
         34800,
-        5980,
+        4980,
         180,
         34800,
-        5980,
-        180
+        4980,
+        180,
+        34800
       ],
       "candidatePrintings": [
         "hEB01-001_hEB01_OSR_hEB01-001_OSR",
@@ -12955,24 +13034,24 @@
       "refusedListingIds": [
         "hEB01-001#3",
         "hEB01-001#4",
-        "hEB01-001#5"
+        "hEB01-001#5",
+        "hEB01-001#6"
       ]
     },
     {
       "cardNumber": "hEB01-002",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 7,
+      "listings": 6,
       "listingImageProducts": [
         "heb01"
       ],
       "listingSellPrices": [
         79800,
         12800,
-        220,
+        280,
         79800,
         12800,
-        220,
-        79800
+        280
       ],
       "candidatePrintings": [
         "hEB01-002_hEB01_OSR_hEB01-002_OSR",
@@ -12987,24 +13066,24 @@
       "refusedListingIds": [
         "hEB01-002#3",
         "hEB01-002#4",
-        "hEB01-002#5",
-        "hEB01-002#6"
+        "hEB01-002#5"
       ]
     },
     {
       "cardNumber": "hEB01-003",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 6,
+      "listings": 7,
       "listingImageProducts": [
         "heb01"
       ],
       "listingSellPrices": [
-        49800,
+        59800,
         7980,
-        180,
-        49800,
+        220,
+        59800,
         7980,
-        180
+        220,
+        59800
       ],
       "candidatePrintings": [
         "hEB01-003_hEB01_OSR_hEB01-003_OSR",
@@ -13019,7 +13098,8 @@
       "refusedListingIds": [
         "hEB01-003#3",
         "hEB01-003#4",
-        "hEB01-003#5"
+        "hEB01-003#5",
+        "hEB01-003#6"
       ]
     },
     {
@@ -13186,10 +13266,10 @@
         "heb01"
       ],
       "listingSellPrices": [
-        5980,
+        4980,
         220,
         80,
-        5980,
+        4980,
         220,
         80
       ],
@@ -13238,13 +13318,15 @@
     {
       "cardNumber": "hEB01-012",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 4,
+      "listings": 5,
       "listingImageProducts": [
-        "heb01"
+        "heb01",
+        "promo-heb10"
       ],
       "listingSellPrices": [
         280,
         30,
+        420,
         280,
         30
       ],
@@ -13259,7 +13341,8 @@
       ],
       "refusedListingIds": [
         "hEB01-012#2",
-        "hEB01-012#3"
+        "hEB01-012#3",
+        "hEB01-012#4"
       ]
     },
     {
@@ -13460,9 +13543,9 @@
         "heb01"
       ],
       "listingSellPrices": [
-        280,
+        220,
         30,
-        280,
+        220,
         30
       ],
       "candidatePrintings": [
@@ -13559,7 +13642,7 @@
     {
       "cardNumber": "hEB01-024",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 6,
+      "listings": 7,
       "listingImageProducts": [
         "heb01"
       ],
@@ -13569,7 +13652,8 @@
         120,
         14800,
         320,
-        120
+        120,
+        14800
       ],
       "candidatePrintings": [
         "hEB01-024_hEB01_RR_hEB01-024_RR",
@@ -13584,7 +13668,8 @@
       "refusedListingIds": [
         "hEB01-024#3",
         "hEB01-024#4",
-        "hEB01-024#5"
+        "hEB01-024#5",
+        "hEB01-024#6"
       ]
     },
     {
@@ -13883,7 +13968,7 @@
         1980,
         120,
         80,
-        1280,
+        1480,
         1980
       ],
       "candidatePrintings": [
@@ -13931,7 +14016,7 @@
       ],
       "listingSellPrices": [
         180,
-        980,
+        1480,
         1780
       ],
       "candidatePrintings": [
@@ -14239,15 +14324,17 @@
     {
       "cardNumber": "hSD08-007",
       "reason": "positive-listings-unbound-priced-sibling",
-      "listings": 5,
+      "listings": 6,
       "listingImageProducts": [
         "heb01",
-        "hsd08"
+        "hsd08",
+        "promo-hsd10"
       ],
       "listingSellPrices": [
         180,
         120,
         80,
+        320,
         120,
         80
       ],
@@ -14260,13 +14347,14 @@
         "hSD08-007_hSD08_C_hSD08-007_C"
       ],
       "provenPrintings": [
+        "hSD08-007_ent07",
         "hSD08-007_hEB01_C_hSD08-007_C_02",
         "hSD08-007_hEB01_SR_hSD08-007_SR_02",
         "hSD08-007_hSD08_C_hSD08-007_C"
       ],
       "refusedListingIds": [
-        "hSD08-007#3",
-        "hSD08-007#4"
+        "hSD08-007#4",
+        "hSD08-007#5"
       ]
     },
     {
@@ -14301,6 +14389,29 @@
       ]
     },
     {
+      "cardNumber": "hSD09-004",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hsd09",
+        "promo-hsd10"
+      ],
+      "listingSellPrices": [
+        180,
+        1480
+      ],
+      "candidatePrintings": [
+        "hSD09-004_hPR_P_hSD09-004_P",
+        "hSD09-004_hSD09_RR_hSD09-004_RR"
+      ],
+      "provenPrintings": [
+        "hSD09-004_hSD09_RR_hSD09-004_RR"
+      ],
+      "refusedListingIds": [
+        "hSD09-004#1"
+      ]
+    },
+    {
       "cardNumber": "hSD10-007",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 3,
@@ -14324,6 +14435,54 @@
       ],
       "refusedListingIds": [
         "hSD10-007#2"
+      ]
+    },
+    {
+      "cardNumber": "hSD10-012",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hsd10",
+        "promo-hsd10"
+      ],
+      "listingSellPrices": [
+        80,
+        1480
+      ],
+      "candidatePrintings": [
+        "hSD10-012_hPR_P_hSD10-012_02_P",
+        "hSD10-012_hSD10_U_hSD10-012_U",
+        "hSD10-012_hSD11_U_hSD10-012_U"
+      ],
+      "provenPrintings": [
+        "hSD10-012_hSD10_U_hSD10-012_U"
+      ],
+      "refusedListingIds": [
+        "hSD10-012#1"
+      ]
+    },
+    {
+      "cardNumber": "hSD11-006",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hsd11",
+        "promo-hsd10"
+      ],
+      "listingSellPrices": [
+        120,
+        1280
+      ],
+      "candidatePrintings": [
+        "hSD11-006_ent07",
+        "hSD11-006_hPR_P_hSD11-006_P",
+        "hSD11-006_hSD11_RR_hSD11-006_RR"
+      ],
+      "provenPrintings": [
+        "hSD11-006_hSD11_RR_hSD11-006_RR"
+      ],
+      "refusedListingIds": [
+        "hSD11-006#1"
       ]
     },
     {
@@ -14356,7 +14515,7 @@
       ]
     },
     {
-      "cardNumber": "hSD12-011",
+      "cardNumber": "hSD12-007",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 2,
       "listingImageProducts": [
@@ -14368,15 +14527,15 @@
         1480
       ],
       "candidatePrintings": [
-        "hSD12-011_ent07",
-        "hSD12-011_hPR_P_hSD12-011_P",
-        "hSD12-011_hSD12_RR_hSD12-011_RR"
+        "hSD12-007_ent07",
+        "hSD12-007_hPR_P_hSD12-007_P",
+        "hSD12-007_hSD12_RR_hSD12-007_RR"
       ],
       "provenPrintings": [
-        "hSD12-011_hSD12_RR_hSD12-011_RR"
+        "hSD12-007_hSD12_RR_hSD12-007_RR"
       ],
       "refusedListingIds": [
-        "hSD12-011#1"
+        "hSD12-007#1"
       ]
     },
     {
@@ -14388,7 +14547,7 @@
         "promo-hsd10"
       ],
       "listingSellPrices": [
-        980,
+        780,
         14800
       ],
       "candidatePrintings": [
@@ -14426,6 +14585,29 @@
       ]
     },
     {
+      "cardNumber": "hSD12-015",
+      "reason": "positive-listings-unbound-priced-sibling",
+      "listings": 2,
+      "listingImageProducts": [
+        "hsd12",
+        "promo-hsd10"
+      ],
+      "listingSellPrices": [
+        1480,
+        1980
+      ],
+      "candidatePrintings": [
+        "hSD12-015_hPR_P_hSD12-015_P_01",
+        "hSD12-015_hSD12_U_hSD12-015_U"
+      ],
+      "provenPrintings": [
+        "hSD12-015_hSD12_U_hSD12-015_U"
+      ],
+      "refusedListingIds": [
+        "hSD12-015#1"
+      ]
+    },
+    {
       "cardNumber": "hSD13-013",
       "reason": "positive-listings-unbound-priced-sibling",
       "listings": 2,
@@ -14435,7 +14617,7 @@
       ],
       "listingSellPrices": [
         180,
-        1780
+        1480
       ],
       "candidatePrintings": [
         "hSD13-013_ent07",
@@ -14476,6 +14658,24 @@
       ]
     },
     {
+      "cardNumber": "hY01-002",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        980
+      ],
+      "candidatePrintings": [
+        "hY01-002_hPR_P_hY01-002_P"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY01-002#0"
+      ]
+    },
+    {
       "cardNumber": "hY01-005",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14512,24 +14712,6 @@
       ]
     },
     {
-      "cardNumber": "hY01-007",
-      "reason": "no-exact-printing-proven",
-      "listings": 1,
-      "listingImageProducts": [
-        "yell01"
-      ],
-      "listingSellPrices": [
-        1780
-      ],
-      "candidatePrintings": [
-        "hY01-007_hBP05_SY_hY01-007_SY"
-      ],
-      "provenPrintings": [],
-      "refusedListingIds": [
-        "hY01-007#0"
-      ]
-    },
-    {
       "cardNumber": "hY01-009",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14545,6 +14727,24 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY01-009#0"
+      ]
+    },
+    {
+      "cardNumber": "hY01-012",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1280
+      ],
+      "candidatePrintings": [
+        "hY01-012_hBP07_SY_hY01-012_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY01-012#0"
       ]
     },
     {
@@ -14568,19 +14768,21 @@
     {
       "cardNumber": "hY01-015",
       "reason": "no-exact-printing-proven",
-      "listings": 1,
+      "listings": 2,
       "listingImageProducts": [
         "yell01"
       ],
       "listingSellPrices": [
-        1280
+        1480,
+        1480
       ],
       "candidatePrintings": [
         "hY01-015_hBP09_SY_hY01-015_SY"
       ],
       "provenPrintings": [],
       "refusedListingIds": [
-        "hY01-015#0"
+        "hY01-015#0",
+        "hY01-015#1"
       ]
     },
     {
@@ -14625,6 +14827,24 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY02-004#0"
+      ]
+    },
+    {
+      "cardNumber": "hY02-007",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        9980
+      ],
+      "candidatePrintings": [
+        "hY02-007_hPR_P_hY02-007_P"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY02-007#0"
       ]
     },
     {
@@ -14691,6 +14911,24 @@
       ]
     },
     {
+      "cardNumber": "hY03-003",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1980
+      ],
+      "candidatePrintings": [
+        "hY03-003_hBP03_SY_hY03-003_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY03-003#0"
+      ]
+    },
+    {
       "cardNumber": "hY03-006",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14698,7 +14936,7 @@
         "yell01"
       ],
       "listingSellPrices": [
-        3980
+        3480
       ],
       "candidatePrintings": [
         "hY03-006_hPR_P_hY03-006_P"
@@ -14716,7 +14954,7 @@
         "yell01"
       ],
       "listingSellPrices": [
-        3480
+        2980
       ],
       "candidatePrintings": [
         "hY03-007_hPR_P_hY03-007_P"
@@ -14734,7 +14972,7 @@
         "yell01"
       ],
       "listingSellPrices": [
-        3980
+        3480
       ],
       "candidatePrintings": [
         "hY03-008_hPR_P_hY03-008_P"
@@ -14742,24 +14980,6 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY03-008#0"
-      ]
-    },
-    {
-      "cardNumber": "hY03-009",
-      "reason": "no-exact-printing-proven",
-      "listings": 1,
-      "listingImageProducts": [
-        "yell01"
-      ],
-      "listingSellPrices": [
-        3480
-      ],
-      "candidatePrintings": [
-        "hY03-009_hBP05_SY_hY03-009_SY"
-      ],
-      "provenPrintings": [],
-      "refusedListingIds": [
-        "hY03-009#0"
       ]
     },
     {
@@ -14788,7 +15008,7 @@
         "yell01"
       ],
       "listingSellPrices": [
-        4980
+        5980
       ],
       "candidatePrintings": [
         "hY03-012_hPR_P_hY03-012_P"
@@ -14799,13 +15019,32 @@
       ]
     },
     {
-      "cardNumber": "hY03-016",
+      "cardNumber": "hY03-015",
       "reason": "no-exact-printing-proven",
       "listings": 1,
       "listingImageProducts": [
         "yell01"
       ],
       "listingSellPrices": [
+        2480
+      ],
+      "candidatePrintings": [
+        "hY03-015_hBP08_SY_hY03-015_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY03-015#0"
+      ]
+    },
+    {
+      "cardNumber": "hY03-016",
+      "reason": "no-exact-printing-proven",
+      "listings": 2,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1280,
         1280
       ],
       "candidatePrintings": [
@@ -14813,17 +15052,19 @@
       ],
       "provenPrintings": [],
       "refusedListingIds": [
-        "hY03-016#0"
+        "hY03-016#0",
+        "hY03-016#1"
       ]
     },
     {
       "cardNumber": "hY03-017",
       "reason": "no-exact-printing-proven",
-      "listings": 1,
+      "listings": 2,
       "listingImageProducts": [
         "yell01"
       ],
       "listingSellPrices": [
+        1480,
         1480
       ],
       "candidatePrintings": [
@@ -14831,7 +15072,26 @@
       ],
       "provenPrintings": [],
       "refusedListingIds": [
-        "hY03-017#0"
+        "hY03-017#0",
+        "hY03-017#1"
+      ]
+    },
+    {
+      "cardNumber": "hY03-018",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        180
+      ],
+      "candidatePrintings": [
+        "hY03-018_hPR_P_hY03-018_P"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY03-018#0"
       ]
     },
     {
@@ -14860,24 +15120,6 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY04-001#0"
-      ]
-    },
-    {
-      "cardNumber": "hY04-003",
-      "reason": "no-exact-printing-proven",
-      "listings": 1,
-      "listingImageProducts": [
-        "yell01"
-      ],
-      "listingSellPrices": [
-        3480
-      ],
-      "candidatePrintings": [
-        "hY04-003_hBP03_SY_hY04-003_SY"
-      ],
-      "provenPrintings": [],
-      "refusedListingIds": [
-        "hY04-003#0"
       ]
     },
     {
@@ -14917,6 +15159,24 @@
       ]
     },
     {
+      "cardNumber": "hY04-012",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        2480
+      ],
+      "candidatePrintings": [
+        "hY04-012_hBP08_SY_hY04-012_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY04-012#0"
+      ]
+    },
+    {
       "cardNumber": "hY04-013",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14953,6 +15213,24 @@
       ]
     },
     {
+      "cardNumber": "hY04-015",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        420
+      ],
+      "candidatePrintings": [
+        "hY04-015_hPR_P_hY04-015_P"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY04-015#0"
+      ]
+    },
+    {
       "cardNumber": "hY05-001",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14978,6 +15256,24 @@
       ]
     },
     {
+      "cardNumber": "hY05-003",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        2480
+      ],
+      "candidatePrintings": [
+        "hY05-003_hBP03_SY_hY05-003_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY05-003#0"
+      ]
+    },
+    {
       "cardNumber": "hY05-007",
       "reason": "no-exact-printing-proven",
       "listings": 1,
@@ -14993,6 +15289,24 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY05-007#0"
+      ]
+    },
+    {
+      "cardNumber": "hY05-010",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1780
+      ],
+      "candidatePrintings": [
+        "hY05-010_hBP08_SY_hY05-010_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY05-010#0"
       ]
     },
     {
@@ -15016,11 +15330,12 @@
     {
       "cardNumber": "hY05-012",
       "reason": "no-exact-printing-proven",
-      "listings": 1,
+      "listings": 2,
       "listingImageProducts": [
         "yell01"
       ],
       "listingSellPrices": [
+        1980,
         1980
       ],
       "candidatePrintings": [
@@ -15028,7 +15343,8 @@
       ],
       "provenPrintings": [],
       "refusedListingIds": [
-        "hY05-012#0"
+        "hY05-012#0",
+        "hY05-012#1"
       ]
     },
     {
@@ -15080,7 +15396,7 @@
         "yell01"
       ],
       "listingSellPrices": [
-        3980
+        5980
       ],
       "candidatePrintings": [
         "hY06-006_hPR_P_hY06-006_P"
@@ -15088,6 +15404,42 @@
       "provenPrintings": [],
       "refusedListingIds": [
         "hY06-006#0"
+      ]
+    },
+    {
+      "cardNumber": "hY06-007",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1480
+      ],
+      "candidatePrintings": [
+        "hY06-007_hBP06_SY_hY06-007_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY06-007#0"
+      ]
+    },
+    {
+      "cardNumber": "hY06-009",
+      "reason": "no-exact-printing-proven",
+      "listings": 1,
+      "listingImageProducts": [
+        "yell01"
+      ],
+      "listingSellPrices": [
+        1980
+      ],
+      "candidatePrintings": [
+        "hY06-009_hBP07_SY_hY06-009_SY"
+      ],
+      "provenPrintings": [],
+      "refusedListingIds": [
+        "hY06-009#0"
       ]
     },
     {
@@ -15111,11 +15463,12 @@
     {
       "cardNumber": "hY06-012",
       "reason": "no-exact-printing-proven",
-      "listings": 1,
+      "listings": 2,
       "listingImageProducts": [
         "yell01"
       ],
       "listingSellPrices": [
+        1980,
         1980
       ],
       "candidatePrintings": [
@@ -15123,24 +15476,25 @@
       ],
       "provenPrintings": [],
       "refusedListingIds": [
-        "hY06-012#0"
+        "hY06-012#0",
+        "hY06-012#1"
       ]
     }
   ],
   "printingListingRefusals": [],
   "coverage": {
-    "scrapedCardNumbers": 1333,
-    "pricedCardNumbers": 1296,
-    "unpricedCardNumbers": 37,
+    "scrapedCardNumbers": 1338,
+    "pricedCardNumbers": 1292,
+    "unpricedCardNumbers": 46,
     "counts": {
-      "fresh": 1277,
-      "preserved": 19,
-      "refusedFallback": 37,
+      "fresh": 1275,
+      "preserved": 17,
+      "refusedFallback": 46,
       "refusedIncrease": 0,
       "ambiguityNulled": 0,
       "noSellListing": 0,
       "unaccounted": 0,
-      "preservedAfterFallbackRefusal": 19
+      "preservedAfterFallbackRefusal": 17
     },
     "preserved": [
       "hBD24-001",
@@ -15154,11 +15508,9 @@
       "hBD24-043",
       "hBD24-044",
       "hBD24-045",
-      "hBD24-046",
       "hBD24-047",
       "hBD24-051",
       "hBD24-056",
-      "hBD24-057",
       "hBD24-065",
       "hBD24-066",
       "hBD24-067"
@@ -15175,11 +15527,9 @@
       "hBD24-043",
       "hBD24-044",
       "hBD24-045",
-      "hBD24-046",
       "hBD24-047",
       "hBD24-051",
       "hBD24-056",
-      "hBD24-057",
       "hBD24-065",
       "hBD24-066",
       "hBD24-067"
@@ -15188,38 +15538,47 @@
       "hBD24-018",
       "hBD24-022",
       "hY01-001",
+      "hY01-002",
       "hY01-005",
       "hY01-006",
-      "hY01-007",
       "hY01-009",
+      "hY01-012",
       "hY01-014",
       "hY01-015",
       "hY02-001",
       "hY02-004",
+      "hY02-007",
       "hY02-012",
       "hY02-013",
       "hY03-001",
+      "hY03-003",
       "hY03-006",
       "hY03-007",
       "hY03-008",
-      "hY03-009",
       "hY03-011",
       "hY03-012",
+      "hY03-015",
       "hY03-016",
       "hY03-017",
+      "hY03-018",
       "hY04-001",
-      "hY04-003",
       "hY04-007",
       "hY04-009",
+      "hY04-012",
       "hY04-013",
       "hY04-014",
+      "hY04-015",
       "hY05-001",
+      "hY05-003",
       "hY05-007",
+      "hY05-010",
       "hY05-011",
       "hY05-012",
       "hY06-001",
       "hY06-003",
       "hY06-006",
+      "hY06-007",
+      "hY06-009",
       "hY06-011",
       "hY06-012"
     ],
@@ -15228,19 +15587,19 @@
     "noSellListing": [],
     "unaccounted": [],
     "printingLedger": {
-      "freshlyPriced": 2472,
+      "freshlyPriced": 2479,
       "positiveListingUnpriced": 0,
-      "shippedPriced": 2471,
-      "refusedIncrease": 1,
+      "shippedPriced": 2468,
+      "refusedIncrease": 11,
       "ambiguityNulled": 0,
       "refusedListing": 0,
       "unaccounted": 0
     },
     "unaccountedPrintings": [],
     "listingLedger": {
-      "positiveListings": 3377,
-      "matched": 2485,
-      "refused": 892,
+      "positiveListings": 3404,
+      "matched": 2492,
+      "refused": 912,
       "unaccounted": 0
     },
     "unaccountedListings": []
