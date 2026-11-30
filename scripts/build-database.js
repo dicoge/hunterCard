@@ -137,7 +137,12 @@ const SPECIAL_URLS = {
 // コレクションA/B. Re-check and map to the real page once yuyu adds the product.
 // Sibling listings cannot leak in: yuyuEntryMatchesOfficial requires the listing's
 // sourceSeries to equal the printing's own product.
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hWF01']);
+// hCS02 (2nd Anniversary Celebration Set, first synced 2026-11-30, 7 official cardNumbers):
+// checked read-only 2026-11-30T14:2xZ — the hocg vers[] navigation has no Celebration Set
+// entry. The nearest product, ohc04 "オフィシャルホロカコレクション-2nd Anniversary-", lists
+// 52 cardNumbers (a superset of hCS02's 7), so its identity with hCS02 is not proven; hCS02
+// printings ship unpriced (fail-closed, no borrowed price) until a matching page is confirmed.
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.

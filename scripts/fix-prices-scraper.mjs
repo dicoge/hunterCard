@@ -29,7 +29,8 @@ const SPECIAL_URLS = {
 // コレクションA/B. Re-check and map to the real page once yuyu adds the product.
 // Sibling listings cannot leak in: yuyuEntryMatchesOfficial requires the listing's
 // sourceSeries to equal the printing's own product.
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hWF01']);
+// hCS02: see build-database.js (2026-11-30, no confirmed yuyu-tei page).
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.
