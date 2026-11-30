@@ -8,6 +8,7 @@ import { COLORS } from '../constants';
 import { FEATURES } from '../config/releaseFlags';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { useTranslation } from '../i18n';
+import { DrawerHostContext } from '../components/shell/navigationChrome';
 
 // Screens
 import HomeScreen from '../screens/HomeScreen';
@@ -87,7 +88,11 @@ function MainDrawer() {
   const { isDesktop } = useBreakpoint();
   const { t } = useTranslation();
 
+  // 2026-11-30: screens inside this drawer know they are drawer-hosted, so on
+  // web desktop (permanent sidebar) AppShell does not also draw the mobile
+  // bottom tab bar (src/components/shell/navigationChrome.ts).
   return (
+    <DrawerHostContext.Provider value>
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
@@ -290,6 +295,7 @@ function MainDrawer() {
         }}
       />
     </Drawer.Navigator>
+    </DrawerHostContext.Provider>
   );
 }
 
