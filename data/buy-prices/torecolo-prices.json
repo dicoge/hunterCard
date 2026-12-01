@@ -1,197 +1,197 @@
 {
   "hEB01-002-SEC": {
-    "buyPrice": 60000,
+    "buyPrice": 45000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP08-003-SEC": {
-    "buyPrice": 100000,
+    "buyPrice": 80000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP06-004-SEC": {
-    "buyPrice": 100000,
+    "buyPrice": 70000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP02-001-SEC": {
-    "buyPrice": 100000,
+    "buyPrice": 80000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP05-080-SEC": {
-    "buyPrice": 90000,
+    "buyPrice": 75000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP08-004-SEC": {
-    "buyPrice": 85000,
+    "buyPrice": 60000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP07-006-SEC": {
-    "buyPrice": 80000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP06-003-SEC": {
-    "buyPrice": 80000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP05-016-SEC": {
     "buyPrice": 65000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP08-006-SEC": {
-    "buyPrice": 66000,
+    "buyPrice": 60000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP03-003-SEC": {
-    "buyPrice": 60000,
+    "buyPrice": 50000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP01-007-SEC": {
-    "buyPrice": 65000,
+  "hBP05-016-SEC": {
+    "buyPrice": 48000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP07-003-SEC": {
-    "buyPrice": 55000,
+    "buyPrice": 40000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP07-006-SEC": {
+    "buyPrice": 60000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP02-004-SEC": {
-    "buyPrice": 60000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP04-004-SEC": {
-    "buyPrice": 45000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP02-003-SEC": {
     "buyPrice": 55000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP04-001-SEC": {
-    "buyPrice": 45000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP04-006-SEC": {
-    "buyPrice": 50000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP02-084-SEC": {
-    "buyPrice": 50000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP08-007-SEC": {
-    "buyPrice": 40000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP05-003-SEC": {
-    "buyPrice": 50000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP03-005-SEC": {
-    "buyPrice": 40000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP08-005-SEC": {
-    "buyPrice": 35000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP04-005-SEC": {
-    "buyPrice": 36000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hEB01-001-SEC": {
-    "buyPrice": 35000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP07-007-SEC": {
-    "buyPrice": 30000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP03-007-SEC": {
-    "buyPrice": 34000,
-    "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
-  },
-  "hBP03-002-SEC": {
+  "hBP04-004-SEC": {
     "buyPrice": 33000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP06-008-SEC": {
-    "buyPrice": 30000,
+  "hBP02-003-SEC": {
+    "buyPrice": 45000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP06-001-SEC": {
-    "buyPrice": 28000,
+  "hBP01-007-SEC": {
+    "buyPrice": 55000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP05-005-SEC": {
-    "buyPrice": 28000,
+  "hBP04-006-SEC": {
+    "buyPrice": 32000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP07-002-SEC": {
+  "hBP05-003-SEC": {
+    "buyPrice": 40000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP04-001-SEC": {
+    "buyPrice": 35000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP03-005-SEC": {
+    "buyPrice": 33000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP08-005-SEC": {
+    "buyPrice": 27000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP04-005-SEC": {
+    "buyPrice": 26000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hEB01-001-SEC": {
+    "buyPrice": 18000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP07-007-SEC": {
+    "buyPrice": 24000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP03-007-SEC": {
     "buyPrice": 25000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP05-002-SEC": {
-    "buyPrice": 17000,
+  "hBP08-007-SEC": {
+    "buyPrice": 33000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP01-006-SEC": {
-    "buyPrice": 16000,
+  "hBP03-002-SEC": {
+    "buyPrice": 24000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP02-084-SEC": {
+    "buyPrice": 33000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP09-002-SEC": {
-    "buyPrice": 28000,
+    "buyPrice": 23000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP09-003-SEC": {
-    "buyPrice": 60000,
+  "hBP06-008-SEC": {
+    "buyPrice": 26000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
-  "hBP09-004-SEC": {
+  "hBP06-001-SEC": {
     "buyPrice": 20000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP05-005-SEC": {
+    "buyPrice": 24000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP07-002-SEC": {
+    "buyPrice": 18000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP01-006-SEC": {
+    "buyPrice": 12000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP05-002-SEC": {
+    "buyPrice": 13000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP09-003-SEC": {
+    "buyPrice": 45000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
+  },
+  "hBP09-004-SEC": {
+    "buyPrice": 15000,
+    "rarity": "SEC",
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hBP09-006-SEC": {
-    "buyPrice": 60000,
+    "buyPrice": 43000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   },
   "hEB01-003-SEC": {
-    "buyPrice": 50000,
+    "buyPrice": 30000,
     "rarity": "SEC",
-    "timestamp": "2026-10-03T12:08:44.756Z"
+    "timestamp": "2026-12-01T15:07:35.569Z"
   }
 }
