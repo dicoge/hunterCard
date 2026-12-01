@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP06-042_hBP06_C_hBP06-042_C",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-042_hBP06_C_hBP06-042_C",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:24.859Z",
+  "lastUpdated": "2026-12-01T07:15:47.598Z",
   "nameZh": "霸子·貝爾茲"
 }

@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP04-017_hBP04_C_hBP04-017_C",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-017_hBP04_C_hBP04-017_C",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.451Z",
+  "lastUpdated": "2026-12-01T07:15:48.119Z",
   "nameZh": "勞菈·潘德菈"
 }

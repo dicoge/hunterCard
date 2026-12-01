@@ -98,8 +98,16 @@
       "currency": "JPY",
       "cardId": "hSD20-014_hSD20_U_hSD20-014_U",
       "sourceProduct": "hSD20"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD20-014_hSD20_U_hSD20-014_U",
+      "sourceProduct": "hSD20"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:26.096Z",
+  "lastUpdated": "2026-12-01T07:15:48.922Z",
   "nameZh": "百燈京子的擴音器"
 }

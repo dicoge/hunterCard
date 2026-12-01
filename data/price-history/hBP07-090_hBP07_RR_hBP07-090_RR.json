@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP07-090_hBP07_RR_hBP07-090_RR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-090_hBP07_RR_hBP07-090_RR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.026Z",
+  "lastUpdated": "2026-12-01T07:15:47.842Z",
   "nameZh": "虎金妃笑虎"
 }

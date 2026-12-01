@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP02-073_hBP02_R_hBP02-073_R",
       "sourceProduct": "hBP02"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-073_hBP02_R_hBP02-073_R",
+      "sourceProduct": "hBP02"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.282Z",
+  "lastUpdated": "2026-12-01T07:15:47.979Z",
   "nameZh": "魔法少女瑪琳"
 }

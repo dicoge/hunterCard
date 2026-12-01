@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP06-008_hBP06_OSR_hBP06-008_OSR",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-008_hBP06_OSR_hBP06-008_OSR",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:24.848Z",
+  "lastUpdated": "2026-12-01T07:15:47.589Z",
   "nameZh": "夏色祭"
 }

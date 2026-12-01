@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP07-006_hBP07_OSR_hBP07-006_OSR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-006_hBP07_OSR_hBP07-006_OSR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:24.882Z",
+  "lastUpdated": "2026-12-01T07:15:47.648Z",
   "nameZh": "AZKi"
 }

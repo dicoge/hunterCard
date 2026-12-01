@@ -154,8 +154,16 @@
       "currency": "JPY",
       "cardId": "hEB01-033_hEB01_C_hEB01-033_C",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-033_hEB01_C_hEB01-033_C",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:26.016Z",
+  "lastUpdated": "2026-12-01T07:15:48.851Z",
   "nameZh": "沙灘球"
 }

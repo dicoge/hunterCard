@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP03-092_hBP03_U_hBP03-092_U",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-092_hBP03_U_hBP03-092_U",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.406Z",
+  "lastUpdated": "2026-12-01T07:15:48.069Z",
   "nameZh": "hololive 0期生"
 }

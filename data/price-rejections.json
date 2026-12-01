@@ -1,7 +1,7 @@
 {
   "schema": "huntercard.price-rejections/v1",
   "label": "build-database",
-  "generatedAt": "2026-11-30T14:00:23.414Z",
+  "generatedAt": "2026-12-01T07:15:44.444Z",
   "before": {
     "pricedRows": 2543,
     "pricedUniqueCardNumbers": 1310,
@@ -31,7 +31,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -47,7 +47,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -63,7 +63,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -79,7 +79,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -95,7 +95,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -111,7 +111,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -127,7 +127,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -143,7 +143,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -159,7 +159,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -175,7 +175,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     },
     {
@@ -191,7 +191,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-11-30T13:59:58.769Z"
+        "timestamp": "2026-12-01T07:15:19.625Z"
       }
     }
   ],
@@ -5086,7 +5086,7 @@
       "listingSellPrices": [
         2980,
         320,
-        220,
+        320,
         2980
       ],
       "candidatePrintings": [

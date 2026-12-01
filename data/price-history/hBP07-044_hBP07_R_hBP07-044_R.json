@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP07-044_hBP07_R_hBP07-044_R",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-044_hBP07_R_hBP07-044_R",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:24.935Z",
+  "lastUpdated": "2026-12-01T07:15:47.723Z",
   "nameZh": "尾丸波爾卡"
 }
