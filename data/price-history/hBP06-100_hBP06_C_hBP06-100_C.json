@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP06-100_hBP06_C_hBP06-100_C",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-100_hBP06_C_hBP06-100_C",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.678Z",
+  "lastUpdated": "2026-12-01T07:15:48.300Z",
   "nameZh": "Chattino"
 }

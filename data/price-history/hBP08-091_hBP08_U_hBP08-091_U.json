@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP08-091_hBP08_U_hBP08-091_U",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-091_hBP08_U_hBP08-091_U",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.806Z",
+  "lastUpdated": "2026-12-01T07:15:48.734Z",
   "nameZh": "創作者電腦"
 }

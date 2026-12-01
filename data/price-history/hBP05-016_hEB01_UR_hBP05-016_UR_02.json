@@ -154,8 +154,16 @@
       "currency": "JPY",
       "cardId": "hBP05-016_hEB01_UR_hBP05-016_UR_02",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 3480,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-016_hEB01_UR_hBP05-016_UR_02",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.545Z",
+  "lastUpdated": "2026-12-01T07:15:48.209Z",
   "nameZh": "兔田佩克拉"
 }

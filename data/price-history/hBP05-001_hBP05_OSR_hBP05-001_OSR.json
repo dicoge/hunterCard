@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP05-001_hBP05_OSR_hBP05-001_OSR",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-001_hBP05_OSR_hBP05-001_OSR",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:24.765Z",
+  "lastUpdated": "2026-12-01T07:15:47.479Z",
   "nameZh": "白銀諾艾爾"
 }

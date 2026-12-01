@@ -1,17 +1,4 @@
 {
-  "updatedAt": "2026-11-30T13:56:55.400Z",
-  "missingSince": {
-    "hCS02": {
-      "firstMissingAt": "2026-11-30T13:56:55.400Z",
-      "officialCount": 7,
-      "productionCount": 0,
-      "lastObservedAt": "2026-11-30T13:56:55.400Z"
-    },
-    "hPR": {
-      "firstMissingAt": "2026-11-30T13:56:55.400Z",
-      "officialCount": 482,
-      "productionCount": 462,
-      "lastObservedAt": "2026-11-30T13:56:55.400Z"
-    }
-  }
+  "updatedAt": "2026-12-01T07:12:09.579Z",
+  "missingSince": {}
 }

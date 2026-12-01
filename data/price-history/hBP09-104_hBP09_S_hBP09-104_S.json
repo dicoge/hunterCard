@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP09-104_hBP09_S_hBP09-104_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-104_hBP09_S_hBP09-104_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.990Z",
+  "lastUpdated": "2026-12-01T07:15:48.820Z",
   "nameZh": "HoloLive體力王決定戰"
 }

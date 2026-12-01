@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP04-014_hBP04_R_hBP04-014_R",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-014_hBP04_R_hBP04-014_R",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.448Z",
+  "lastUpdated": "2026-12-01T07:15:48.111Z",
   "nameZh": "白上吹雪"
 }

@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP09-109_hBP09_S_hBP09-109_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 420,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-109_hBP09_S_hBP09-109_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.995Z",
+  "lastUpdated": "2026-12-01T07:15:48.823Z",
   "nameZh": "化妝"
 }

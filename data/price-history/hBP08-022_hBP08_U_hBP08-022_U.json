@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP08-022_hBP08_U_hBP08-022_U",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-022_hBP08_U_hBP08-022_U",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.727Z",
+  "lastUpdated": "2026-12-01T07:15:48.604Z",
   "nameZh": "塞西莉亞·伊瑪格林"
 }

@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP09-101_hBP09_S_hBP09-101_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 420,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-101_hBP09_S_hBP09-101_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.988Z",
+  "lastUpdated": "2026-12-01T07:15:48.818Z",
   "nameZh": "笨蛋！變態！吵死了！我不認識你！"
 }

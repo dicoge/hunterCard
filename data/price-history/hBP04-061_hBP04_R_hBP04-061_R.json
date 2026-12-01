@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hBP04-061_hBP04_R_hBP04-061_R",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-01",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-061_hBP04_R_hBP04-061_R",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-11-30T14:00:25.498Z",
+  "lastUpdated": "2026-12-01T07:15:48.169Z",
   "nameZh": "克蕾伊姬·歐莉"
 }
