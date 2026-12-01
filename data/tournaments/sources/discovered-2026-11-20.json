@@ -1,0 +1,14 @@
+{
+  "month": "2026-11",
+  "publishedDate": "2026-11-20T18:05:00",
+  "liveDecklog": false,
+  "discoveredAt": "2026-12-01T09:10:51.348Z",
+  "discoveredFromKnownNewest": "2026-10-23T17:49:27",
+  "officialSource": {
+    "link": "https://hololive-official-cardgame.com/news/post/deck-showcase_vol-17/",
+    "title": "イチ推し！デッキ紹介！vol.17  ～『WGP26-27 東京』直前！デッキピックアップ～"
+  },
+  "events": [],
+  "resultTweets": [],
+  "_stub": "Discovery stub written by scripts/collect-tournament-reports.mjs --live. Fill in `events[]` from the official column, set liveDecklog=true if you want the Deck Log fetch leg to run, and re-execute the collector to acquire cards."
+}
