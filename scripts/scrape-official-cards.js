@@ -32,6 +32,9 @@ const COLOR_MAP = {
   type_blue: 'blue',
   type_purple: 'purple',
   type_yellow: 'yellow',
+  // The official site draws colourless as texticon/type_null.png (alt "◇"). Without this
+  // entry the raw token 'null' reached the data (47 printings, DIC-1192 warning).
+  type_null: 'colorless',
   '白': 'white',
   '赤': 'red',
   '緑': 'green',

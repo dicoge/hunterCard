@@ -15,6 +15,20 @@ const selectFixture = `
   <option value="hEB01">エクストラブースター サマー・ホログラム</option>
 </select>`;
 
+// DIC-1192: the official colourless icon is texticon/type_null.png (alt "◇"); it must map
+// to 'colorless', never to the raw token 'null'.
+{
+  const colorlessFixture = `
+<li class="ex-item"><a href="/cardlist/?id=138&expansion=hBP01&view=text">
+<div class="img w100"><img src="/wp-content/images/cardlist/hBP01/hBP01-097_R.png" alt="不知火フレア"></div>
+<p class="number">hBP01-097</p><p class="name">不知火フレア</p>
+<div class="info"><dl><dt>カードタイプ</dt><dd>ホロメン</dd><dt>レアリティ</dt><dd>R</dd><dt>収録商品</dt><dd>ブースターパック「ブルーミングレディアンス」</dd></dl></div>
+<div class="info_Detail"><dl class="info_Detail"><dt>色</dt><dd><img class="" src="/wp-content/images/texticon/type_null.png" alt="◇" /></dd><dt>HP</dt><dd>70</dd></dl></div>
+</a></li>`;
+  const [row] = parseCardsFromHtml(colorlessFixture, 'hBP01');
+  assert.equal(row?.color, 'colorless', 'type_null.png (alt ◇) is the official colourless icon');
+}
+
 const discovered = discoverExpansionsFromHtml(selectFixture);
 assert.deepStrictEqual(discovered.map((e) => e.code), ['hEB01'], 'discovery must include hEB01 and exclude legality label selehGS26');
 

@@ -30,9 +30,10 @@ const OUTPUT_FILE = path.join(OUTPUT_DIR, 'torecolo-prices.json');
 const BASE = 'https://www.torecolo.jp';
 // hololive 買取表列表頁（可再往清單裡加其他系列的入口 URL）
 const START_URLS = ['https://www.torecolo.jp/shop/e/eHLpSEC/'];
-const USER_AGENT =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-  '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+// 2026-12-01: identify honestly. Torecolo redirects the old impersonated desktop-Chrome
+// string to /CustomError/error403.html (the long-standing "HTTP 403"), while an honest,
+// identifying client gets the ordinary public buy list; robots.txt does not disallow it.
+const USER_AGENT = 'HoloHunter-buyprice-check/1.0 (+https://holohunter.dicoge.com)';
 
 // 新一輪爬取至少要保留舊檔卡數的這個比例，否則視為可疑縮水，保留舊檔不覆蓋。
 const SHRINK_THRESHOLD = 0.5;
