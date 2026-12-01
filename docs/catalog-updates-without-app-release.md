@@ -31,7 +31,7 @@ The daily data job (Hermes cron `80ada2c5a8c9`, 20:00 Asia/Taipei, retry slot at
 It runs these steps in order:
 1. Official catalog → effects → official merge.
 2. yuyu-tei sell prices: ordinary HTTP only; stops on denial or truncation, no bypass.
-3. Fullahead buy prices.
+3. Buy prices: Torecolo public SEC buy list, then Fullahead (browser start retried up to 3 times). Both are ordinary access with an honest client; a failed source keeps its last verified values.
 4. Exact-printing last-known retention; buy-history preservation.
 5. Gates: official completeness, buy history, price regression, native parity, price-coverage reconciliation, series pages, native guest data, deployment freshness.
 6. Commit data paths only → `bot/scrape/YYYY-MM-DD` PR.
