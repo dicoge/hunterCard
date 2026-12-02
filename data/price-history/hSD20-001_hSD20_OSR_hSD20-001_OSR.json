@@ -106,8 +106,16 @@
       "currency": "JPY",
       "cardId": "hSD20-001_hSD20_OSR_hSD20-001_OSR",
       "sourceProduct": "hSD20"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD20-001_hSD20_OSR_hSD20-001_OSR",
+      "sourceProduct": "hSD20"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.779Z",
+  "lastUpdated": "2026-12-02T12:05:44.081Z",
   "nameZh": "百燈京子"
 }

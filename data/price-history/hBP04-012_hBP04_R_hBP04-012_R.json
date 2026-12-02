@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hBP04-012_hBP04_R_hBP04-012_R",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-012_hBP04_R_hBP04-012_R",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.560Z",
+  "lastUpdated": "2026-12-02T12:05:43.776Z",
   "nameZh": "博衣可佑理"
 }

@@ -106,8 +106,16 @@
       "currency": "JPY",
       "cardId": "hSD21-004_hSD21_C_hSD21-004_C",
       "sourceProduct": "hSD21"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD21-004_hSD21_C_hSD21-004_C",
+      "sourceProduct": "hSD21"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.781Z",
+  "lastUpdated": "2026-12-02T12:05:44.084Z",
   "nameZh": "熱千梅拉"
 }

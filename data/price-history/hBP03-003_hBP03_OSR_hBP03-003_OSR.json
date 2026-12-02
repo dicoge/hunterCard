@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hBP03-003_hBP03_OSR_hBP03-003_OSR",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-003_hBP03_OSR_hBP03-003_OSR",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.324Z",
+  "lastUpdated": "2026-12-02T12:05:43.495Z",
   "nameZh": "櫻巫女"
 }

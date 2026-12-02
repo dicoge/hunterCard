@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hBP07-074_hBP07_RR_hBP07-074_RR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-074_hBP07_RR_hBP07-074_RR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.416Z",
+  "lastUpdated": "2026-12-02T12:05:43.630Z",
   "nameZh": "拉普拉斯·達克尼斯"
 }
