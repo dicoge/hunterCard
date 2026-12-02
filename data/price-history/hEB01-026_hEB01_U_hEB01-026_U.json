@@ -162,8 +162,16 @@
       "currency": "JPY",
       "cardId": "hEB01-026_hEB01_U_hEB01-026_U",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-026_hEB01_U_hEB01-026_U",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.747Z",
+  "lastUpdated": "2026-12-02T12:05:44.018Z",
   "nameZh": "熊琳"
 }

@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hSD01-019_hSD01_C_hSD01-019_C_02",
       "sourceProduct": "hSD01"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD01-019_hSD01_C_hSD01-019_C_02",
+      "sourceProduct": "hSD01"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.473Z",
+  "lastUpdated": "2026-12-02T12:05:43.685Z",
   "nameZh": "超厲害電腦"
 }

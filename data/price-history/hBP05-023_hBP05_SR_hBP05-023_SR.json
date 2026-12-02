@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hBP05-023_hBP05_SR_hBP05-023_SR",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-023_hBP05_SR_hBP05-023_SR",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.357Z",
+  "lastUpdated": "2026-12-02T12:05:43.553Z",
   "nameZh": "艾拉妮·伊歐菲芙汀"
 }

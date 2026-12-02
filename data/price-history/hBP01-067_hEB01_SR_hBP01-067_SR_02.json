@@ -162,8 +162,16 @@
       "currency": "JPY",
       "cardId": "hBP01-067_hEB01_SR_hBP01-067_SR_02",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-02",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP01-067_hEB01_SR_hBP01-067_SR_02",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-01T15:07:33.454Z",
+  "lastUpdated": "2026-12-02T12:05:43.669Z",
   "nameZh": "小鳥遊琪亞拉"
 }
