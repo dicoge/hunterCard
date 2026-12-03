@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP07-095_hBP07_C_hBP07-095_C",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-095_hBP07_C_hBP07-095_C",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.853Z",
+  "lastUpdated": "2026-12-03T14:10:28.638Z",
   "nameZh": "交叉衝擊"
 }

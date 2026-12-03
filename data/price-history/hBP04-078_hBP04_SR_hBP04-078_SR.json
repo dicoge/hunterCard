@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP04-078_hBP04_SR_hBP04-078_SR",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-078_hBP04_SR_hBP04-078_SR",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.799Z",
+  "lastUpdated": "2026-12-03T14:10:19.473Z",
   "nameZh": "安雅·梅爾菲莎"
 }

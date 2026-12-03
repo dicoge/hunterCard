@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hSD01-016_hSD08_C_hSD01-016_02_C",
       "sourceProduct": "hSD08"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD01-016_hSD08_C_hSD01-016_02_C",
+      "sourceProduct": "hSD08"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.685Z",
+  "lastUpdated": "2026-12-03T14:10:05.228Z",
   "nameZh": "春先暖和"
 }

@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hSD11-003_hSD11_C_hSD11-003_C_re",
       "sourceProduct": "hSD11"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD11-003_hSD11_C_hSD11-003_C_re",
+      "sourceProduct": "hSD11"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.437Z",
+  "lastUpdated": "2026-12-03T14:09:56.990Z",
   "nameZh": "虎金妃笑虎"
 }

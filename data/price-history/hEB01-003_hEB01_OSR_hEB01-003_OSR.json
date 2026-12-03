@@ -170,8 +170,16 @@
       "currency": "JPY",
       "cardId": "hEB01-003_hEB01_OSR_hEB01-003_OSR",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-003_hEB01_OSR_hEB01-003_OSR",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.992Z",
+  "lastUpdated": "2026-12-03T14:10:44.320Z",
   "nameZh": "博衣可佑理"
 }

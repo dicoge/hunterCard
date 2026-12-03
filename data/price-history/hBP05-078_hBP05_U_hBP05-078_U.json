@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP05-078_hBP05_U_hBP05-078_U",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-078_hBP05_U_hBP05-078_U",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.819Z",
+  "lastUpdated": "2026-12-03T14:10:22.634Z",
   "nameZh": "晚酌直播"
 }

@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP06-083_hBP06_R_hBP06-083_R",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-083_hBP06_R_hBP06-083_R",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.597Z",
+  "lastUpdated": "2026-12-03T14:10:01.041Z",
   "nameZh": "蓮達"
 }
