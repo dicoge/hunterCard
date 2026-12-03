@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP07-005_hBP07_OSR_hBP07-005_OSR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 680,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-005_hBP07_OSR_hBP07-005_OSR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.602Z",
+  "lastUpdated": "2026-12-03T14:10:01.338Z",
   "nameZh": "奧羅·克洛尼"
 }

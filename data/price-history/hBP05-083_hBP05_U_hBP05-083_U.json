@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP05-083_hBP05_U_hBP05-083_U",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-083_hBP05_U_hBP05-083_U",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.822Z",
+  "lastUpdated": "2026-12-03T14:10:23.000Z",
   "nameZh": "涅莉莎·雷文克羅夫特之杖"
 }

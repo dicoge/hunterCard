@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hSD07-007_hBP06_SR_hSD07-007_SR",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD07-007_hBP06_SR_hSD07-007_SR",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.643Z",
+  "lastUpdated": "2026-12-03T14:10:03.486Z",
   "nameZh": "不知火芙蕾雅"
 }

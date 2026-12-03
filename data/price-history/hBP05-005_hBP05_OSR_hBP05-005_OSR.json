@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP05-005_hBP05_OSR_hBP05-005_OSR",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-005_hBP05_OSR_hBP05-005_OSR",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.543Z",
+  "lastUpdated": "2026-12-03T14:09:59.828Z",
   "nameZh": "癒月巧可"
 }

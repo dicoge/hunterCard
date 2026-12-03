@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP06-003_hBP06_OSR_hBP06-003_OSR",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 680,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-003_hBP06_OSR_hBP06-003_OSR",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.581Z",
+  "lastUpdated": "2026-12-03T14:10:00.685Z",
   "nameZh": "風真伊呂波"
 }

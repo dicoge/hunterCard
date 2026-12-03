@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hBP05-061_hBP05_RR_hBP05-061_RR_02",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-03",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-061_hBP05_RR_hBP05-061_RR_02",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-02T12:05:43.575Z",
+  "lastUpdated": "2026-12-03T14:10:00.631Z",
   "nameZh": "涅莉莎·雷文克羅夫特"
 }
