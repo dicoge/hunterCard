@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP02-076_hBP02_C_hBP02-076_C",
       "sourceProduct": "hBP02"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-076_hBP02_C_hBP02-076_C",
+      "sourceProduct": "hBP02"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:08.079Z",
+  "lastUpdated": "2026-12-04T14:11:42.027Z",
   "nameZh": "客製電腦"
 }

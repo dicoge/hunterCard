@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP05-080_hBP05_U_hBP05-080_U",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 680,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-080_hBP05_U_hBP05-080_U",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:22.733Z",
+  "lastUpdated": "2026-12-04T14:11:54.328Z",
   "nameZh": "SorAZ慶典"
 }

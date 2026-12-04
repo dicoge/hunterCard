@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP02-080_hBP02_U_hBP02-080_U",
       "sourceProduct": "hBP02"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-080_hBP02_U_hBP02-080_U",
+      "sourceProduct": "hBP02"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:08.285Z",
+  "lastUpdated": "2026-12-04T14:11:42.154Z",
   "nameZh": "秘密結社holoX"
 }

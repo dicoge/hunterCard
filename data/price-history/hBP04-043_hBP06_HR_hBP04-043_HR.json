@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP04-043_hBP06_HR_hBP04-043_HR",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 5980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-043_hBP06_HR_hBP04-043_HR",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:17.789Z",
+  "lastUpdated": "2026-12-04T14:11:49.230Z",
   "nameZh": "雪花菈米"
 }

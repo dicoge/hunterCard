@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP05-084_hBP05_U_hBP05-084_U",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-084_hBP05_U_hBP05-084_U",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:23.065Z",
+  "lastUpdated": "2026-12-04T14:11:54.658Z",
   "nameZh": "角卷綿芽的豎琴"
 }

@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP03-008_hBP03_OSR_hBP03-008_OSR",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-008_hBP03_OSR_hBP03-008_OSR",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:09.692Z",
+  "lastUpdated": "2026-12-04T14:11:42.668Z",
   "nameZh": "亞菈妲·麗絲"
 }

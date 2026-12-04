@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP08-005_hBP08_OSR_hBP08-005_OSR",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-005_hBP08_OSR_hBP08-005_OSR",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:29.781Z",
+  "lastUpdated": "2026-12-04T14:12:02.035Z",
   "nameZh": "鷹嶺琉衣"
 }

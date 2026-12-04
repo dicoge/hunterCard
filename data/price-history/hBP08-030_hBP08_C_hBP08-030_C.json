@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP08-030_hBP08_C_hBP08-030_C",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-030_hBP08_C_hBP08-030_C",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:31.421Z",
+  "lastUpdated": "2026-12-04T14:12:03.809Z",
   "nameZh": "帕沃莉亞·蕾內"
 }

@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP08-098_hBP08_U_hBP08-098_U",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-098_hBP08_U_hBP08-098_U",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:35.565Z",
+  "lastUpdated": "2026-12-04T14:12:08.476Z",
   "nameZh": "hololive Mythology"
 }
