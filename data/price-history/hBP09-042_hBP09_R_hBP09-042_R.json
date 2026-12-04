@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP09-042_hBP09_R_hBP09-042_R",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-042_hBP09_R_hBP09-042_R",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:39.391Z",
+  "lastUpdated": "2026-12-04T14:12:12.349Z",
   "nameZh": "凱拉·科瓦爾斯基亞"
 }

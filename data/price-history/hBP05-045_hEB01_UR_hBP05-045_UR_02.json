@@ -178,8 +178,16 @@
       "currency": "JPY",
       "cardId": "hBP05-045_hEB01_UR_hBP05-045_UR_02",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 3480,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-045_hEB01_UR_hBP05-045_UR_02",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:00.518Z",
+  "lastUpdated": "2026-12-04T14:11:34.667Z",
   "nameZh": "貓又小粥"
 }

@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP07-062_hBP07_RR_hBP07-062_RR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-062_hBP07_RR_hBP07-062_RR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:02.790Z",
+  "lastUpdated": "2026-12-04T14:11:37.752Z",
   "nameZh": "詩織·諾維拉"
 }

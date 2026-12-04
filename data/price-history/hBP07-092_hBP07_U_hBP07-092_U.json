@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP07-092_hBP07_U_hBP07-092_U",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-092_hBP07_U_hBP07-092_U",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:28.470Z",
+  "lastUpdated": "2026-12-04T14:12:00.460Z",
   "nameZh": "存檔電腦"
 }

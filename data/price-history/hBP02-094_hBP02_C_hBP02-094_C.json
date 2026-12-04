@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP02-094_hBP02_C_hBP02-094_C",
       "sourceProduct": "hBP02"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-094_hBP02_C_hBP02-094_C",
+      "sourceProduct": "hBP02"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:09.049Z",
+  "lastUpdated": "2026-12-04T14:11:42.301Z",
   "nameZh": "Tatang"
 }

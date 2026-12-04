@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP04-050_hSD12_C_hBP04-050_02_C",
       "sourceProduct": "hSD12"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-050_hSD12_C_hBP04-050_02_C",
+      "sourceProduct": "hSD12"
     }
   ],
-  "lastUpdated": "2026-12-03T14:09:55.798Z",
+  "lastUpdated": "2026-12-04T14:11:32.638Z",
   "nameZh": "詩織·諾維拉"
 }

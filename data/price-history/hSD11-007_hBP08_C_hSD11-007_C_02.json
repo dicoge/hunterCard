@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hSD11-007_hBP08_C_hSD11-007_C_02",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD11-007_hBP08_C_hSD11-007_C_02",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:36.473Z",
+  "lastUpdated": "2026-12-04T14:12:09.411Z",
   "nameZh": "水宮樞"
 }

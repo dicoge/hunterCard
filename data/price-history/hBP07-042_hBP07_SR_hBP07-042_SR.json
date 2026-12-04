@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hBP07-042_hBP07_SR_hBP07-042_SR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-04",
+      "price": 500,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-042_hBP07_SR_hBP07-042_SR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-03T14:10:02.361Z",
+  "lastUpdated": "2026-12-04T14:11:37.378Z",
   "nameZh": "赤井心"
 }
