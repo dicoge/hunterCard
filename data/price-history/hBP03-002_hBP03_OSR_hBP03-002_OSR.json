@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP03-002_hBP03_OSR_hBP03-002_OSR",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 420,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-002_hBP03_OSR_hBP03-002_OSR",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:42.433Z",
+  "lastUpdated": "2026-12-05T14:05:45.887Z",
   "nameZh": "獅白牡丹"
 }

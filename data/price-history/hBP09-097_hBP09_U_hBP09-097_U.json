@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP09-097_hBP09_U_hBP09-097_U",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-097_hBP09_U_hBP09-097_U",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:16.112Z",
+  "lastUpdated": "2026-12-05T14:05:46.099Z",
   "nameZh": "雙人聯手"
 }

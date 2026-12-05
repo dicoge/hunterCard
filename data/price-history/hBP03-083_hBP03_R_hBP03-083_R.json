@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP03-083_hBP03_R_hBP03-083_R",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-083_hBP03_R_hBP03-083_R",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:45.270Z",
+  "lastUpdated": "2026-12-05T14:05:45.925Z",
   "nameZh": "音乃瀨奏"
 }

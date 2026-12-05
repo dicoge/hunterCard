@@ -1,7 +1,7 @@
 {
   "schema": "huntercard.price-rejections/v1",
   "label": "build-database",
-  "generatedAt": "2026-12-04T14:10:38.737Z",
+  "generatedAt": "2026-12-05T14:05:44.275Z",
   "before": {
     "pricedRows": 2543,
     "pricedUniqueCardNumbers": 1310,
@@ -31,7 +31,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -47,7 +47,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -63,7 +63,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -79,7 +79,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -95,7 +95,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -111,7 +111,7 @@
         "entryImageProducts": [
           "promo-hbp10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -127,7 +127,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     },
     {
@@ -143,7 +143,7 @@
         "entryImageProducts": [
           "promo-hsd10"
         ],
-        "timestamp": "2026-12-04T14:09:34.807Z"
+        "timestamp": "2026-12-05T14:05:19.187Z"
       }
     }
   ],
@@ -4625,7 +4625,7 @@
       "listingSellPrices": [
         7980,
         680,
-        320,
+        420,
         7980
       ],
       "candidatePrintings": [

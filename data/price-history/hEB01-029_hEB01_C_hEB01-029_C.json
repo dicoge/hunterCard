@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hEB01-029_hEB01_C_hEB01-029_C",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-029_hEB01_C_hEB01-029_C",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:19.115Z",
+  "lastUpdated": "2026-12-05T14:05:46.110Z",
   "nameZh": "水花射擊"
 }

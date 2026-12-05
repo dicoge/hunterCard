@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP06-094_hBP06_C_hBP06-094_C",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-094_hBP06_C_hBP06-094_C",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:59.597Z",
+  "lastUpdated": "2026-12-05T14:05:46.029Z",
   "nameZh": "健身"
 }

@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hEB01-031_hEB01_C_hEB01-031_C",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-031_hEB01_C_hEB01-031_C",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:19.182Z",
+  "lastUpdated": "2026-12-05T14:05:46.110Z",
   "nameZh": "玩水"
 }

@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP09-094_hBP09_U_hBP09-094_U",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-094_hBP09_U_hBP09-094_U",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:15.948Z",
+  "lastUpdated": "2026-12-05T14:05:46.098Z",
   "nameZh": "大空警察"
 }

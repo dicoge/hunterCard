@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP07-014_hBP07_SR_hBP07-014_SR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 680,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-014_hBP07_SR_hBP07-014_SR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:36.633Z",
+  "lastUpdated": "2026-12-05T14:05:45.702Z",
   "nameZh": "角卷綿芽"
 }
