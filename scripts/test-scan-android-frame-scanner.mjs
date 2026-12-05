@@ -297,7 +297,7 @@ try {
     await emit(frame('hBP01-010'), 2);
     await settle(0);
     assert.equal(stills(), 1, 'one still');
-    assert.deepEqual(fs_.stillCalls[0], { quality: 0.7, base64: true }, 'the normal recognition still');
+    assert.deepEqual(fs_.stillCalls[0], { quality: 0.85, base64: true }, 'the normal recognition still at FRAME_STILL_JPEG_QUALITY (2026-12-05)');
     assert.equal(bodies.length, 1, 'one request');
     assert.ok(byTestId('scan-match-best'), 'preview shown');
     assert.equal(useScanQuotaStore.getState().getRemaining(), remaining, 'no charge before 加入');
@@ -726,6 +726,24 @@ try {
     await settle(n);
     assert.equal(stills(), s + 1);
     assert.equal(bodies.length, n + 1);
+    await click(byTestId('scan-match-retake'));
+  });
+
+  // Review 2026-12-05 (P2): through the real ScanScreen, a card 6 % larger than the guide
+  // held still triggers ONE still; the same card pushed off the view never does.
+  await test('ScanScreen: a card 1.06 × the guide held still → ONE still + request; a card cut off by the view → none', async () => {
+    const s = stills(), n = bodies.length;
+    await emit(frame(''), 3);
+    await emit(cardInCropFrame({ width: FW, height: FH }, crop, { dx: -0.45, color: [190, 140, 60] }), 4);
+    await settle(n);
+    assert.equal(stills(), s, 'cut-off card: no still');
+    await emit(frame(''), 3);
+    await emit(cardInCropFrame({ width: FW, height: FH }, crop, { scale: 1.06, color: [190, 140, 60] }), 2);
+    await settle(n);
+    assert.equal(stills(), s + 1, 'oversize card: one still');
+    assert.equal(bodies.length, n + 1);
+    await emit(cardInCropFrame({ width: FW, height: FH }, crop, { scale: 1.06, color: [190, 140, 60] }), 3);
+    assert.equal(stills(), s + 1, 'no second still while it stays');
     await click(byTestId('scan-match-retake'));
   });
 } finally {

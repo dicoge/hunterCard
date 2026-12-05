@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Keyboard } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { COLORS, convertPrice } from '../constants';
 import { useSettingsStore } from '../store/settingsStore';
@@ -319,10 +319,18 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // re-runs the real SearchResults route with the edited query.
   const [queryDraft, setQueryDraft] = useState<string>(query);
   useEffect(() => { setQueryDraft(query); }, [query]);
+  // 2026-12-05 (v52 QA #13: editing the query on this page and submitting kept the old
+  // results on Android): the new query is set on THIS route in place, so the search effect
+  // below re-runs for it. navigate() to the same route name was not a reliable update on
+  // the native stack. A route without setParams (tests, old navigators) still navigates.
+  // One handler for the keyboard's search key, the 搜尋 button in the field and the 搜尋 tab.
+  // It closes the keyboard so the new results are visible.
   const submitDraft = useCallback(() => {
     const next = queryDraft.trim();
     if (!next) return;
-    navigation.navigate('SearchResults', { query: next });
+    Keyboard.dismiss();
+    if (typeof navigation?.setParams === 'function') navigation.setParams({ query: next });
+    else navigation.navigate('SearchResults', { query: next });
   }, [queryDraft, navigation]);
 
   // DIC-1427: refinement state — real filters/sort over the real result set.
@@ -353,7 +361,26 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // DIC-1452: no simulated status chrome on ANY platform — the real OS status
   // bar outside the app is the only status treatment (Pen Z6jlE updated: the
   // Status Bar instance was removed and the app bar band starts at the top).
-  const shellTabs = useMemo(() => buildShellTabs({ navigation }), [navigation]);
+  // 2026-12-05 (PR #301 QA on the release APK): the pink 搜尋 users press after editing the
+  // query is the ACTIVE 搜尋 tab of this page's bottom bar (shell-bottom-tab-search), not the
+  // magnifier in the field. Its registry onPress ignored the edited text and called
+  // navigate('MainDrawer', { screen: 'Search' }), which React Navigation 7 handles by pushing
+  // another drawer over this page, so the old results stayed. Here, with an edited non-blank
+  // draft, that tab submits the draft in place like the keyboard key. Without an edit it
+  // goes back to the existing 搜尋 page (popTo), instead of stacking another drawer.
+  const shellTabs = useMemo(() => buildShellTabs({ navigation }).map((item) => {
+    if (item.key !== 'search') return item;
+    const registryPress = item.onPress;
+    return {
+      ...item,
+      onPress: () => {
+        const next = queryDraft.trim();
+        if (next && next !== query.trim()) submitDraft();
+        else if (typeof navigation?.popTo === 'function') navigation.popTo('MainDrawer', { screen: 'Search' });
+        else registryPress?.();
+      },
+    };
+  }), [navigation, queryDraft, query, submitDraft]);
   const wrapInShell = (children: React.ReactNode) => (
     <AppShell
       appBar={{
@@ -371,7 +398,10 @@ export default function SearchResultsScreen({ route, navigation }: any) {
         ),
         center: (
           <View style={shellStyles.searchField} testID="search-results-search-field">
-            <SearchGlyph color={PALETTE.textMuted} size={16} />
+            {/* Decorative: the explicit 搜尋 button at the end of the field submits. */}
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="search-results-field-glyph">
+              <SearchGlyph color={PALETTE.textMuted} size={16} />
+            </View>
             <TextInput
               value={queryDraft}
               onChangeText={setQueryDraft}
@@ -385,6 +415,22 @@ export default function SearchResultsScreen({ route, navigation }: any) {
               accessibilityLabel={t('search_title' as Parameters<typeof t>[0])}
               testID="search-results-input"
             />
+            {/* 2026-12-05 (PR #301 release-APK QA, head 41912e70): while typing, the soft
+                keyboard covers the bottom tab bar, so taps aimed at the 搜尋 tab hit the
+                keyboard (its emoji key) and never reach the app; the 16px magnifier read as
+                an icon. This labelled button sits in the top app bar, which the keyboard
+                never covers, and runs the SAME handler as the keyboard's search key. */}
+            <TouchableOpacity
+              onPress={submitDraft}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t('common_search' as Parameters<typeof t>[0])}
+              hitSlop={{ top: 7, bottom: 7, left: 6, right: 6 }}
+              style={shellStyles.submitButton}
+              testID="search-results-submit"
+            >
+              <Text style={shellStyles.submitButtonText}>{t('common_search' as Parameters<typeof t>[0])}</Text>
+            </TouchableOpacity>
           </View>
         ),
         actions: [
@@ -927,7 +973,25 @@ const shellStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    paddingHorizontal: SPACING.lg,
+    paddingLeft: SPACING.lg,
+    // The submit button sits 3px inside the field's right edge.
+    paddingRight: 3,
+  },
+  // Explicit submit (accent pill). 30 tall inside the 38 field; hitSlop 7+7 → 44 touch height.
+  submitButton: {
+    height: 30,
+    minWidth: 52,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.md - 3,
+    backgroundColor: PALETTE.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonText: {
+    color: SEMANTIC.onBrand,
+    fontWeight: '700',
+    fontSize: 13.5,
+    fontFamily: Platform.OS === 'web' ? FONTS.body : undefined,
   },
   searchInput: {
     flex: 1,

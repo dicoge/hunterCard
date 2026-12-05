@@ -29,6 +29,10 @@ class HoloHunterCardScannerModule : Module() {
         view.setTorch(torch ?: false)
       }
 
+      Prop("focusYRatio") { view: HoloHunterCardScannerView, ratio: Double? ->
+        view.setFocusYRatio(ratio)
+      }
+
       Prop("analysisIntervalMs") { view: HoloHunterCardScannerView, interval: Int? ->
         view.setAnalysisInterval(interval ?: HoloHunterCardScannerView.DEFAULT_INTERVAL_MS)
       }

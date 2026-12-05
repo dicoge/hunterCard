@@ -192,6 +192,8 @@ async function runMeasurePhase(fixture) {
   const page = await browser.newPage();
   await page.setViewport({ width: WIDTH, height: HEIGHT });
   await page.goto(pathToFileURL(fixture).href, { waitUntil: 'load', timeout: 30000 });
+  // Optional evidence: GEOMETRY_SCREENSHOT=/path/shot.png saves what was measured.
+  if (process.env.GEOMETRY_SCREENSHOT) await page.screenshot({ path: process.env.GEOMETRY_SCREENSHOT });
 
   const rectsOf = (selector) => page.evaluate((sel) => (
     Array.from(document.querySelectorAll(sel)).map((el) => {
@@ -283,6 +285,20 @@ async function runMeasurePhase(fixture) {
     assert.ok(field.right <= filter.left, 'search field must end before the filter affordance');
     const back = await rectOf('[data-testid="search-results-back"]');
     assert.ok(back.left <= 22 && back.right <= field.left, 'back arrow leads the app bar');
+  });
+
+  await test('PR #301 QA: the 搜尋 submit button ends the field in the top app bar (above any soft keyboard)', async () => {
+    const field = await rectOf('[data-testid="search-results-search-field"]');
+    const btn = await rectOf('[data-testid="search-results-submit"]');
+    const input = await rectOf('[data-testid="search-results-input"]');
+    assert.ok(btn.width >= 52 && btn.height >= 28 && btn.height <= 32, `button ${btn.width.toFixed(1)}×${btn.height.toFixed(1)} too small`);
+    assert.ok(btn.left >= field.left && btn.right <= field.right && field.right - btn.right <= 6, `button must sit at the field's right end (field.right ${field.right}, btn.right ${btn.right})`);
+    assert.ok(btn.top >= field.top && btn.bottom <= field.bottom, 'button stays inside the field height');
+    assert.ok(btn.bottom <= 56, `button must be in the 56px app bar band at the top, bottom=${btn.bottom}`);
+    // A phone soft keyboard covers at least the bottom ~40% of an 844 frame; the bar band is the top 7%.
+    assert.ok(btn.bottom < HEIGHT * 0.5, 'button is never under the soft keyboard');
+    assert.ok(input.right <= btn.left, 'the text input ends before the button (no overlap)');
+    assert.ok(input.width >= 150, `input keeps room to type, width=${input.width}`);
   });
 
   await test('Pen xKkbE count row: count left / sort right on one row, above the grid, below the app bar', async () => {

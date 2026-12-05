@@ -45,13 +45,13 @@ const memo = new Map();
  * covering 85 % of the scan frame region of `crop` (crop in upright frame coords), moved by
  * (dx, dy) crop fractions. Memoised: drawing a 960×1280 scene is not free.
  */
-export function cardInCropFrame(size, crop, { dx = 0, dy = 0, color, visible = null, card = true, extra = {} } = {}) {
+export function cardInCropFrame(size, crop, { dx = 0, dy = 0, color, visible = null, card = true, scale = 0.85, extra = {} } = {}) {
   const vis = visible ?? { x: 0, y: 0, width: size.width, height: size.height };
-  const key = JSON.stringify([size, crop, dx, dy, color, vis, card]);
+  const key = JSON.stringify([size, crop, dx, dy, color, vis, card, scale]);
   if (!memo.has(key)) {
     const r = DEFAULT_FRAME_REGION;
     const fw = r.width * crop.width, fh = r.height * crop.height;
-    const w = fw * 0.85, h = fh * 0.85;
+    const w = fw * scale, h = fh * scale;
     const x = crop.x + r.x * crop.width + (fw - w) / 2 + dx * crop.width - vis.x;
     const y = crop.y + r.y * crop.height + (fh - h) / 2 + dy * crop.height - vis.y;
     const cards = card ? [{ x, y, w: Math.round(w), h: Math.round(h), ...(color ? { color } : {}) }] : [];

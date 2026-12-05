@@ -22,7 +22,7 @@ import WebCamera, { WebCameraHandle } from '../components/WebCamera';
 import CameraPermissionDeniedView from '../components/CameraPermissionDeniedView';
 import ScanSessionPanel from '../components/ScanSessionPanel';
 import { nativeOcrProbe, nativeOcrRecognize } from '../services/nativeOcr';
-import { FRAME_ANALYSIS_INTERVAL_MS, FRAME_SCANNER_STARTUP_TIMEOUT_MS, frameCropInFrame, loadNativeCardScannerView, visibleUprightRect, type FrameTextEvent } from '../services/nativeCardScanner';
+import { FRAME_ANALYSIS_INTERVAL_MS, FRAME_SCANNER_STARTUP_TIMEOUT_MS, FRAME_STILL_JPEG_QUALITY, frameCropInFrame, loadNativeCardScannerView, visibleUprightRect, type FrameTextEvent } from '../services/nativeCardScanner';
 import { useScanSessionStore } from '../stores/scanSessionStore';
 import * as ImagePicker from 'expo-image-picker';
 import { COLORS, convertPrice } from '../constants';
@@ -322,7 +322,7 @@ export default function ScanScreen({ navigation }: any) {
   const frameScannerRef = useRef<any>(null);
   // The camera the next still comes from: the frame scanner while it is shown, else expo-camera.
   const nativeStillCamera = () => (useFrameScannerRef.current
-    ? { takePictureAsync: (o: { quality?: number; base64?: boolean } = {}) => frameScannerRef.current?.takePicture(o.quality ?? 0.7, !!o.base64) }
+    ? { takePictureAsync: (o: { quality?: number; base64?: boolean } = {}) => frameScannerRef.current?.takePicture(Math.max(o.quality ?? 0, FRAME_STILL_JPEG_QUALITY), !!o.base64) }
     : cameraRef.current);
   // Re-evaluates the frame-analysis gate when focus / app state change (refs, not state).
   const [gateTick, setGateTick] = useState(0);
@@ -794,9 +794,19 @@ export default function ScanScreen({ navigation }: any) {
     }
     return { open, session: analysisSessionRef.current };
   };
+  // Where the still focuses: the scan frame's vertical centre in the preview (0..1). State,
+  // so a geometry measurement re-renders and the native view gets the new point.
+  const [focusYRatio, setFocusYRatio] = useState(0.4);
+  const focusYFor = (g: { preview: any; frame: any }) => (g.preview?.height > 0
+    ? Math.min(0.9, Math.max(0.1, (g.frame.y + g.frame.height / 2 - g.preview.y) / g.preview.height))
+    : 0.4);
   const refreshFrameGeometry = async () => {
     const [preview, frame] = await Promise.all([measureInWindow(cameraBoxRef), measureInWindow(scanFrameRef)]);
-    if (preview && frame && mountedRef.current) frameGeometryRef.current = { preview, frame };
+    if (preview && frame && mountedRef.current) {
+      frameGeometryRef.current = { preview, frame };
+      const y = focusYFor({ preview, frame });
+      setFocusYRatio((prev) => (Math.abs(prev - y) < 0.01 ? prev : y));
+    }
   };
   const handleFrameText = (event: FrameTextEvent | undefined) => {
     if (!event || !useFrameScannerRef.current || !frameAnalysisOpen()) return;
@@ -1838,6 +1848,7 @@ export default function ScanScreen({ navigation }: any) {
             session={frameAnalysisSession().session}
             torch={flash}
             analysisIntervalMs={FRAME_ANALYSIS_INTERVAL_MS}
+            focusYRatio={focusYRatio}
             onCameraReady={handleFrameScannerReady}
             onMountError={(e: any) => handleFrameScannerError(e?.nativeEvent?.message)}
             onFrameText={(e: any) => handleFrameText(e?.nativeEvent)}
