@@ -82,6 +82,44 @@ await test('an empty or blank draft does not change the query', async () => {
   await settle();
   assert.equal(navRef.getCurrentRoute()?.params?.query, 'hSD10-008');
 });
+// 2026-12-05 PR #301 release-APK QA: the pink 搜尋 pressed after editing is the ACTIVE 搜尋
+// tab of the results page's bottom bar, not the magnifier. Real navigator, real tab element,
+// no setParams mock.
+const resultsTab = () => document.querySelector('[data-testid="search-results-shell"] [data-testid="shell-bottom-tab-search"]');
+const rootNames = () => navRef.getRootState().routes.map((r) => r.name);
+await test('the pressed pink 搜尋 is the results page\'s active bottom tab (role tab, selected, label 搜尋)', async () => {
+  const tab = resultsTab();
+  assert.ok(tab, 'the results page shell renders its own 搜尋 tab');
+  assert.equal(tab.getAttribute('role'), 'tab');
+  assert.equal(tab.getAttribute('aria-selected'), 'true', 'it is the active (pink) tab');
+  assert.equal(tab.getAttribute('aria-label'), '搜尋');
+  assert.ok(tab.textContent.includes('搜尋'));
+});
+await test('pink 搜尋 tab after editing hSD10-008 → hBP01-001 shows hBP01-001 results in place (QA a03/a04)', async () => {
+  await typeInto(q('search-results-input'), 'hBP01-001');
+  await click(resultsTab());
+  await settle();
+  assert.equal(navRef.getCurrentRoute()?.name, 'SearchResults', `still on results, got ${navRef.getCurrentRoute()?.name}`);
+  assert.equal(navRef.getCurrentRoute()?.params?.query, 'hBP01-001');
+  assert.ok(shows('天音彼方'), 'new results shown');
+  assert.ok(!shows('綺綺羅羅薇薇'), 'old card no longer shown');
+  assert.deepEqual(rootNames(), ['MainDrawer', 'SearchResults'], 'no extra drawer pushed over the results');
+  assert.equal(q('search-results-input').value, 'hBP01-001');
+});
+await test('pink 搜尋 tab with a second edit back to hSD10-008 updates again', async () => {
+  await typeInto(q('search-results-input'), 'hSD10-008');
+  await click(resultsTab());
+  await settle();
+  assert.equal(navRef.getCurrentRoute()?.params?.query, 'hSD10-008');
+  assert.ok(shows('綺綺羅羅薇薇') && !shows('天音彼方'));
+  assert.deepEqual(rootNames(), ['MainDrawer', 'SearchResults']);
+});
+await test('pink 搜尋 tab with no edit goes back to the existing 搜尋 page (no stacked drawer)', async () => {
+  await click(resultsTab());
+  await settle();
+  assert.equal(navRef.getCurrentRoute()?.name, 'Search', `expected Search, got ${navRef.getCurrentRoute()?.name}`);
+  assert.deepEqual(rootNames(), ['MainDrawer'], 'results page popped, one drawer');
+});
 await act(async () => root.unmount());
 
 await test('native-stack symptom: navigate() never updates this route — submit still re-runs the search in place', async () => {

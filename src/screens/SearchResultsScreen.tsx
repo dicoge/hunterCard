@@ -358,7 +358,26 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // DIC-1452: no simulated status chrome on ANY platform — the real OS status
   // bar outside the app is the only status treatment (Pen Z6jlE updated: the
   // Status Bar instance was removed and the app bar band starts at the top).
-  const shellTabs = useMemo(() => buildShellTabs({ navigation }), [navigation]);
+  // 2026-12-05 (PR #301 QA on the release APK): the pink 搜尋 users press after editing the
+  // query is the ACTIVE 搜尋 tab of this page's bottom bar (shell-bottom-tab-search), not the
+  // magnifier in the field. Its registry onPress ignored the edited text and called
+  // navigate('MainDrawer', { screen: 'Search' }), which React Navigation 7 handles by pushing
+  // another drawer over this page, so the old results stayed. Here, with an edited non-blank
+  // draft, that tab submits the draft in place like the keyboard key. Without an edit it
+  // goes back to the existing 搜尋 page (popTo), instead of stacking another drawer.
+  const shellTabs = useMemo(() => buildShellTabs({ navigation }).map((item) => {
+    if (item.key !== 'search') return item;
+    const registryPress = item.onPress;
+    return {
+      ...item,
+      onPress: () => {
+        const next = queryDraft.trim();
+        if (next && next !== query.trim()) submitDraft();
+        else if (typeof navigation?.popTo === 'function') navigation.popTo('MainDrawer', { screen: 'Search' });
+        else registryPress?.();
+      },
+    };
+  }), [navigation, queryDraft, query, submitDraft]);
   const wrapInShell = (children: React.ReactNode) => (
     <AppShell
       appBar={{
