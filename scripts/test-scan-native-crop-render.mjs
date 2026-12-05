@@ -210,12 +210,13 @@ try {
     assert.deepEqual(ocrUris, ['file:///cache/ImageManipulator/crop.jpg']);
   });
 
-  await test('measurement fallback kept: an unmeasurable frame sends the original photo only, no crop', async () => {
+  await test('measurement fallback kept: an unmeasurable frame sends ONE whole photo, no crop — scaled to CROP_LONG_EDGE (2026-12-05)', async () => {
     FRAME = { x: 0, y: 0, width: 0, height: 0 };
     manipulations.length = 0;
     await shutter();
-    assert.equal(manipulations.length, 0, 'no manipulation without a measured frame');
-    assert.deepEqual(bodies.at(-1).images, [`data:image/jpeg;base64,${ORIGINAL_B64}`]);
+    assert.equal(manipulations.length, 1, 'one manipulation: the whole photo, resized');
+    assert.deepEqual(manipulations[0].ops, [['resize', { height: 2048 }]], 'no crop without a measured frame; long edge 3024×4032 → 2048');
+    assert.deepEqual(bodies.at(-1).images, [`data:image/jpeg;base64,${FULL_B64}`]);
   });
   // CR c9793eb P2: a no-match must keep what the backend read, in the real native
   // camera and gallery result paths, through the sanitiser — never the raw payload.

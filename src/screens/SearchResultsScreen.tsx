@@ -319,10 +319,15 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // re-runs the real SearchResults route with the edited query.
   const [queryDraft, setQueryDraft] = useState<string>(query);
   useEffect(() => { setQueryDraft(query); }, [query]);
+  // 2026-12-05 (v52 QA #13: editing the query on this page and submitting kept the old
+  // results on Android): the new query is set on THIS route in place, so the search effect
+  // below re-runs for it. navigate() to the same route name was not a reliable update on
+  // the native stack. A route without setParams (tests, old navigators) still navigates.
   const submitDraft = useCallback(() => {
     const next = queryDraft.trim();
     if (!next) return;
-    navigation.navigate('SearchResults', { query: next });
+    if (typeof navigation?.setParams === 'function') navigation.setParams({ query: next });
+    else navigation.navigate('SearchResults', { query: next });
   }, [queryDraft, navigation]);
 
   // DIC-1427: refinement state — real filters/sort over the real result set.
@@ -371,7 +376,15 @@ export default function SearchResultsScreen({ route, navigation }: any) {
         ),
         center: (
           <View style={shellStyles.searchField} testID="search-results-search-field">
-            <SearchGlyph color={PALETTE.textMuted} size={16} />
+            <TouchableOpacity
+              onPress={submitDraft}
+              accessibilityRole="button"
+              accessibilityLabel={t('search_title' as Parameters<typeof t>[0])}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 6 }}
+              testID="search-results-submit"
+            >
+              <SearchGlyph color={PALETTE.textMuted} size={16} />
+            </TouchableOpacity>
             <TextInput
               value={queryDraft}
               onChangeText={setQueryDraft}

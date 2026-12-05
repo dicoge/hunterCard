@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
 import android.graphics.Matrix
 import android.graphics.Rect
 import android.os.SystemClock
@@ -15,6 +16,7 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -85,6 +87,10 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
     const val DEFAULT_INTERVAL_MS = 700
     private const val MIN_INTERVAL_MS = 250
     private const val MAX_INTERVAL_MS = 5000
+    /** Long edge cap of the delivered still (keeps the base64 fallback under the 2.5 MB upload limit). */
+    const val STILL_MAX_LONG_EDGE = 3072
+    /** Longest wait for focus + metering before the still is taken anyway. */
+    const val FOCUS_WAIT_MS = 1200L
   }
 
   /** One still capture in flight; settled exactly once. */
@@ -127,6 +133,8 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
   @Volatile private var session = 0
   @Volatile private var generation = 0
   @Volatile private var intervalMs = DEFAULT_INTERVAL_MS.toLong()
+  /** Vertical centre of the scan frame in the preview (0..1), where the still focuses. */
+  @Volatile private var focusYRatio = 0.4f
   @Volatile private var lastAnalysedAt = 0L
   @Volatile private var inFlight = false
   @Volatile private var released = false
@@ -199,6 +207,10 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
     intervalMs = ms.coerceIn(MIN_INTERVAL_MS, MAX_INTERVAL_MS).toLong()
   }
 
+  fun setFocusYRatio(ratio: Double?) {
+    focusYRatio = (ratio ?: 0.4).toFloat().coerceIn(0.1f, 0.9f)
+  }
+
   fun setTorch(on: Boolean) {
     torchOn = on
     camera?.cameraControl?.enableTorch(on)
@@ -232,10 +244,15 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
           .setResolutionSelector(
             ResolutionSelector.Builder()
               .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
-              .setResolutionStrategy(ResolutionStrategy(Size(1600, 1200), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+              // 2026-12-05 (v52 user report: recognition worse than a manual photo): the
+              // still was 1600×1200 MINIMIZE_LATENCY, cropped to the tall view port — the
+              // card in the scan frame was ~640 px wide and its printed number ~18 px tall.
+              // The still now uses the camera's largest 4:3 output and the quality mode;
+              // writeVisibleUpright caps the long edge at STILL_MAX_LONG_EDGE.
+              .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
               .build()
           )
-          .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+          .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
           .setFlashMode(ImageCapture.FLASH_MODE_OFF)
           .build()
         val analysisUseCase = ImageAnalysis.Builder()
@@ -354,6 +371,33 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
       return
     }
     pendingCaptures.add(pending)
+    // 2026-12-05: focus and expose on the scan frame centre before the still (bounded wait;
+    // a camera without focus control, a failure or the timeout just takes the still).
+    val shoot = AtomicBoolean(false)
+    val fire = { if (shoot.compareAndSet(false, true)) shootStill(capture, pending, quality, base64) }
+    try {
+      val control = camera?.cameraControl
+      val point = previewView.meteringPointFactory.createPoint(previewView.width * 0.5f, previewView.height * focusYRatio)
+      if (control == null || previewView.width <= 0 || previewView.height <= 0) {
+        fire()
+      } else {
+        val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+          .setAutoCancelDuration(3, java.util.concurrent.TimeUnit.SECONDS)
+          .build()
+        val future = control.startFocusAndMetering(action)
+        future.addListener({ fire() }, ContextCompat.getMainExecutor(context))
+        previewView.postDelayed({ fire() }, FOCUS_WAIT_MS)
+      }
+    } catch (e: Exception) {
+      fire()
+    }
+  }
+
+  private fun shootStill(capture: ImageCapture, pending: PendingCapture, quality: Double, base64: Boolean) {
+    if (released || pending.isSettled) {
+      pendingCaptures.remove(pending)
+      return
+    }
     capture.takePicture(ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageCapturedCallback() {
       override fun onCaptureSuccess(image: ImageProxy) {
         var bytes: ByteArray? = null
@@ -398,7 +442,8 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
       if (released || pending.isSettled) return
       val result = writeVisibleUpright(pending, jpeg, rotation, crop, quality, base64)
       if (!pending.resolve(result)) pending.file?.delete()      // released meanwhile: no orphan file
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
+      // Throwable (review 2026-12-05): an OutOfMemoryError must settle the capture too.
       pending.file?.delete()
       pending.reject("E_CAPTURE_FAILED", e.message ?: "Capture failed", e)
     } finally {
@@ -408,14 +453,35 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
 
   /** Crop the still to the shared view-port rect (buffer coordinates), then rotate upright. */
   private fun writeVisibleUpright(pending: PendingCapture, jpeg: ByteArray, rotation: Int, crop: Rect, quality: Double, base64: Boolean): Map<String, Any> {
-    val decoded = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
+    // 2026-12-05 (review): never decode the full high-resolution JPEG. Only the view-port
+    // region is decoded, subsampled by a power of two so it stays near STILL_MAX_LONG_EDGE
+    // (a 12 MP still decodes ~30 MB, a 108 MP one is subsampled ×4), then scaled + rotated.
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalStateException("Could not decode the captured image")
+    val left = crop.left.coerceIn(0, bounds.outWidth - 1)
+    val top = crop.top.coerceIn(0, bounds.outHeight - 1)
+    val cw = crop.width().coerceIn(1, bounds.outWidth - left)
+    val ch = crop.height().coerceIn(1, bounds.outHeight - top)
+    var sample = 1
+    while (maxOf(cw, ch) / (sample * 2) >= STILL_MAX_LONG_EDGE) sample *= 2
+    if (maxOf(cw, ch) / sample > STILL_MAX_LONG_EDGE * 3 / 2) sample *= 2
+    @Suppress("DEPRECATION")
+    val regionDecoder = BitmapRegionDecoder.newInstance(jpeg, 0, jpeg.size, false)
       ?: throw IllegalStateException("Could not decode the captured image")
-    val left = crop.left.coerceIn(0, decoded.width - 1)
-    val top = crop.top.coerceIn(0, decoded.height - 1)
-    val cw = crop.width().coerceIn(1, decoded.width - left)
-    val ch = crop.height().coerceIn(1, decoded.height - top)
-    val matrix = Matrix().apply { if (rotation != 0) postRotate(rotation.toFloat()) }
-    val visible = Bitmap.createBitmap(decoded, left, top, cw, ch, matrix, true)
+    val decoded = try {
+      regionDecoder.decodeRegion(Rect(left, top, left + cw, top + ch), BitmapFactory.Options().apply { inSampleSize = sample })
+        ?: throw IllegalStateException("Could not decode the captured image")
+    } finally {
+      regionDecoder.recycle()
+    }
+    val longEdge = maxOf(decoded.width, decoded.height)
+    val scale = if (longEdge > STILL_MAX_LONG_EDGE) STILL_MAX_LONG_EDGE.toFloat() / longEdge else 1f
+    val matrix = Matrix().apply {
+      if (scale < 1f) postScale(scale, scale)
+      if (rotation != 0) postRotate(rotation.toFloat())
+    }
+    val visible = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
     val out = ByteArrayOutputStream()
     visible.compress(Bitmap.CompressFormat.JPEG, (quality * 100).toInt().coerceIn(1, 100), out)
     val data = out.toByteArray()

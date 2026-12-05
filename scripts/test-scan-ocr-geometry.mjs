@@ -163,7 +163,18 @@ await test('tracked native FRAME-SCANNER contract (v42 CR): CameraX preview + Im
   for (const field of ['"rotation" to rotation', '"bufferWidth" to bufferWidth', '"bufferHeight" to bufferHeight', '"cropRect" to mapOf']) assert.ok(view.includes(field), field);
   assert.match(view, /val crop = Rect\(proxy\.cropRect\)/);
   assert.match(view, /crop = Rect\(image\.cropRect\)/, 'the still uses the view-port crop of its own capture');
-  assert.match(view, /Bitmap\.createBitmap\(decoded, left, top, cw, ch, matrix, true\)/, 'still cropped to the visible rect and rotated upright');
+  // 2026-12-05: only the view-port rect is decoded (subsampled), then scaled + rotated upright.
+  assert.match(view, /regionDecoder\.decodeRegion\(Rect\(left, top, left \+ cw, top \+ ch\)/, 'still cropped to the visible rect');
+  assert.match(view, /Bitmap\.createBitmap\(decoded, 0, 0, decoded\.width, decoded\.height, matrix, true\)/, 'still rotated upright');
+  // 2026-12-05 (v52 "recognition worse than manual"): largest 4:3 still, quality mode, focus
+  // + metering on the scan frame first (bounded), long edge capped, OOM settles the capture.
+  assert.match(view, /ResolutionStrategy\.HIGHEST_AVAILABLE_STRATEGY/);
+  assert.match(view, /CAPTURE_MODE_MAXIMIZE_QUALITY/);
+  assert.match(view, /startFocusAndMetering\(action\)/);
+  assert.match(view, /postDelayed\(\{ fire\(\) \}, FOCUS_WAIT_MS\)/);
+  assert.match(view, /shoot\.compareAndSet\(false, true\)/, 'exactly one still per request');
+  assert.match(view, /const val STILL_MAX_LONG_EDGE = 3072/);
+  assert.match(view, /catch \(e: Throwable\)/);
   // v44: preview frames → a luminance grid for the card-region detector; no text reader
   // on preview frames (the card number is read from the one still only)
   assert.ok(view.includes('"luma" to mapOf("width" to grid.width, "height" to grid.height, "data" to grid.data.toList())'));
@@ -179,7 +190,7 @@ await test('tracked native FRAME-SCANNER contract (v42 CR): CameraX preview + Im
   assert.match(view, /\} finally \{\s*image\.close\(\)\s*\}/, 'ImageProxy closed on every path');
   assert.match(view, /ioExecutor\.execute \{ process\(pending, data, rotation, visible, quality, base64\) \}/, 'JPEG work not on the cancellable scope');
   assert.match(view, /if \(!pending\.resolve\(result\)\) pending\.file\?\.delete\(\)/, 'a file for a released capture is deleted');
-  assert.match(view, /catch \(e: Exception\) \{\s*pending\.file\?\.delete\(\)\s*pending\.reject\(/);
+  assert.match(view, /catch \(e: Throwable\) \{\s*\/\/[^\n]*\n\s*pending\.file\?\.delete\(\)\s*pending\.reject\(/, 'a failed still (incl. OutOfMemoryError) deletes its file and settles');
   assert.match(view, /override fun onError\(exception: ImageCaptureException\) \{\s*pending\.reject\(/);
   // deterministic release
   const release = view.slice(view.indexOf('fun release()'));

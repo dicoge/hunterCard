@@ -188,8 +188,12 @@ export const CARD_REGION_TOKEN = 'card-region';
 export const CARD_REGION_AUTO_CAPTURE: AutoCaptureOptions = {
   maxIdleProbes: Number.POSITIVE_INFINITY,
   frameRegion: { x: 0, y: 0, width: 1, height: 1 },
-  maxMove: 0.03,
-  maxSizeChange: 0.15,
+  // 2026-12-05: the luma grid has ~29 cells across the crop on a phone, so one cell is
+  // ~3.4 % of the crop — the old 3 % tolerance was smaller than one cell and normal
+  // handheld jitter (a 1-cell flicker of the box) never counted as "held still". Two
+  // cells of movement and 20 % size change are allowed; a real move is still larger.
+  maxMove: 0.07,
+  maxSizeChange: 0.2,
 };
 
 /** Minimum time between two probes; a probe also never starts while one is running. */

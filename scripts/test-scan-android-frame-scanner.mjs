@@ -297,7 +297,7 @@ try {
     await emit(frame('hBP01-010'), 2);
     await settle(0);
     assert.equal(stills(), 1, 'one still');
-    assert.deepEqual(fs_.stillCalls[0], { quality: 0.7, base64: true }, 'the normal recognition still');
+    assert.deepEqual(fs_.stillCalls[0], { quality: 0.85, base64: true }, 'the normal recognition still at FRAME_STILL_JPEG_QUALITY (2026-12-05)');
     assert.equal(bodies.length, 1, 'one request');
     assert.ok(byTestId('scan-match-best'), 'preview shown');
     assert.equal(useScanQuotaStore.getState().getRemaining(), remaining, 'no charge before 加入');
