@@ -69,7 +69,7 @@ await test('real navigator: results page, edit hSD10-008 → hBP01-001, keyboard
   const stack = navRef.getRootState().routes.map((r) => r.name);
   assert.equal(stack.filter((n) => n === 'SearchResults').length, 1, 'updated in place, no extra screen');
 });
-await test('real navigator: the magnifier in the field submits the edited query', async () => {
+await test('real navigator: the 搜尋 button in the field submits the edited query', async () => {
   await typeInto(q('search-results-input'), 'hSD10-008');
   await click(q('search-results-submit'));
   await settle();
@@ -81,6 +81,105 @@ await test('an empty or blank draft does not change the query', async () => {
   await click(q('search-results-submit'));
   await settle();
   assert.equal(navRef.getCurrentRoute()?.params?.query, 'hSD10-008');
+  assert.ok(shows('綺綺羅羅薇薇'));
+});
+
+// 2026-12-05 PR #301 release-APK QA round 2 (head 41912e70, b04/b05/b08/b10): while typing,
+// the soft keyboard covers the bottom tab bar; the taps aimed at 搜尋 landed on the keyboard
+// (its emoji panel opened) and the app never saw them. The field now ends in a labelled 搜尋
+// button in the top app bar, on the same handler as the keyboard key. Each check below edits
+// the query REPEATEDLY on one mounted results page, not just once.
+const EXPECT = {
+  'hSD10-008': { count: '1', has: '綺綺羅羅薇薇' },
+  'hBP01-001': { count: '1', has: '天音彼方' },
+  hCS02: { count: '7', has: '兔田佩克拉' },
+};
+const SEQUENCE = ['hBP01-001', 'hCS02', 'hSD10-008', 'hBP01-001', 'hCS02', 'hSD10-008'];
+const countText = () => q('search-results-count')?.textContent ?? '';
+const rootStack = () => navRef.getRootState().routes.map((r) => r.name);
+async function expectShowing(query, label) {
+  assert.equal(navRef.getCurrentRoute()?.name, 'SearchResults', `${label}: still on the results page`);
+  assert.equal(navRef.getCurrentRoute()?.params?.query, query, `${label}: route query`);
+  assert.ok(countText().includes(EXPECT[query].count), `${label}: count "${countText()}" for ${query}`);
+  assert.ok(shows(EXPECT[query].has), `${label}: ${EXPECT[query].has} shown`);
+  for (const [other, e] of Object.entries(EXPECT)) {
+    if (other !== query && e.has !== EXPECT[query].has) assert.ok(!shows(e.has), `${label}: stale ${e.has} (${other}) still shown`);
+  }
+  assert.deepEqual(rootStack(), ['MainDrawer', 'SearchResults'], `${label}: updated in place`);
+  assert.equal(q('search-results-input').value, query, `${label}: field keeps the submitted text`);
+}
+const { Keyboard } = await import('react-native');
+let dismissCalls = 0;
+const realDismiss = Keyboard.dismiss;
+Keyboard.dismiss = (...a) => { dismissCalls += 1; return realDismiss?.(...a); };
+
+await test('the 搜尋 button is a labelled button INSIDE the field in the top app bar, not a tab', async () => {
+  const btn = q('search-results-submit');
+  assert.ok(btn, 'button rendered');
+  assert.equal(btn.getAttribute('role'), 'button');
+  assert.equal(btn.getAttribute('aria-label'), '搜尋');
+  assert.equal(btn.textContent, '搜尋', 'visible label, not an icon');
+  assert.ok(btn.closest('[data-testid="search-results-search-field"]'), 'inside the search field');
+  assert.ok(!btn.closest('[data-testid="shell-bottom-tab-bar"]'), 'not part of the bottom tab bar');
+  const glyph = q('search-results-field-glyph');
+  assert.ok(glyph && !glyph.closest('[role="button"]'), 'the magnifier is decorative only');
+});
+await test(`搜尋 button: ${SEQUENCE.length} consecutive edits on one page, each one updates`, async () => {
+  for (const [i, next] of SEQUENCE.entries()) {
+    const before = dismissCalls;
+    await typeInto(q('search-results-input'), next);
+    await click(q('search-results-submit'));
+    await settle();
+    await expectShowing(next, `button #${i + 1} → ${next}`);
+    assert.equal(dismissCalls, before + 1, `button #${i + 1}: keyboard closed so the results are visible`);
+  }
+});
+await test(`keyboard search key: ${SEQUENCE.length} consecutive edits on one page, each one updates`, async () => {
+  for (const [i, next] of SEQUENCE.entries()) {
+    await typeInto(q('search-results-input'), next);
+    await pressEnter(q('search-results-input'));
+    await settle();
+    await expectShowing(next, `keyboard #${i + 1} → ${next}`);
+  }
+});
+await test(`搜尋 tab (keyboard closed): ${SEQUENCE.length} consecutive edits on one page, each one updates`, async () => {
+  const tab = () => document.querySelector('[data-testid="search-results-shell"] [data-testid="shell-bottom-tab-search"]');
+  for (const [i, next] of SEQUENCE.entries()) {
+    await typeInto(q('search-results-input'), next);
+    await click(tab());
+    await settle();
+    await expectShowing(next, `tab #${i + 1} → ${next}`);
+  }
+});
+await test('mixed: button, keyboard, button, keyboard, button — every edit updates', async () => {
+  const steps = [['button', 'hBP01-001'], ['keyboard', 'hCS02'], ['button', 'hSD10-008'], ['keyboard', 'hBP01-001'], ['button', 'hCS02']];
+  for (const [i, [how, next]] of steps.entries()) {
+    await typeInto(q('search-results-input'), next);
+    if (how === 'button') await click(q('search-results-submit'));
+    else await pressEnter(q('search-results-input'));
+    await settle();
+    await expectShowing(next, `mixed #${i + 1} ${how} → ${next}`);
+  }
+});
+await test('negative: 搜尋 button with an unchanged or blank draft keeps the page and results', async () => {
+  await click(q('search-results-submit'));
+  await settle();
+  await expectShowing('hCS02', 'unchanged draft');
+  await typeInto(q('search-results-input'), '  ');
+  await click(q('search-results-submit'));
+  await settle();
+  assert.equal(navRef.getCurrentRoute()?.params?.query, 'hCS02', 'blank draft does not search');
+  assert.ok(countText().includes('7') && shows('兔田佩克拉'), 'results unchanged');
+  assert.deepEqual(rootStack(), ['MainDrawer', 'SearchResults']);
+  await typeInto(q('search-results-input'), 'hCS02');
+});
+await test('source contract: keyboard key, 搜尋 button and edited 搜尋 tab call the SAME submitDraft', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../src/screens/SearchResultsScreen.tsx', import.meta.url), 'utf8');
+  assert.match(src, /onSubmitEditing=\{submitDraft\}/, 'keyboard key → submitDraft');
+  assert.match(src, /<TouchableOpacity\s+onPress=\{submitDraft\}[\s\S]{0,400}?testID="search-results-submit"/, '搜尋 button → submitDraft');
+  assert.match(src, /if \(next && next !== query\.trim\(\)\) submitDraft\(\);/, 'edited 搜尋 tab → submitDraft');
+  assert.match(src, /const submitDraft = useCallback\(\(\) => \{\s*const next = queryDraft\.trim\(\);\s*if \(!next\) return;\s*Keyboard\.dismiss\(\);/, 'one handler closes the keyboard');
 });
 // 2026-12-05 PR #301 release-APK QA: the pink 搜尋 pressed after editing is the ACTIVE 搜尋
 // tab of the results page's bottom bar, not the magnifier. Real navigator, real tab element,

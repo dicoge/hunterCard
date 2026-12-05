@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, Keyboard } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { COLORS, convertPrice } from '../constants';
 import { useSettingsStore } from '../store/settingsStore';
@@ -323,9 +323,12 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // results on Android): the new query is set on THIS route in place, so the search effect
   // below re-runs for it. navigate() to the same route name was not a reliable update on
   // the native stack. A route without setParams (tests, old navigators) still navigates.
+  // One handler for the keyboard's search key, the 搜尋 button in the field and the 搜尋 tab.
+  // It closes the keyboard so the new results are visible.
   const submitDraft = useCallback(() => {
     const next = queryDraft.trim();
     if (!next) return;
+    Keyboard.dismiss();
     if (typeof navigation?.setParams === 'function') navigation.setParams({ query: next });
     else navigation.navigate('SearchResults', { query: next });
   }, [queryDraft, navigation]);
@@ -395,15 +398,10 @@ export default function SearchResultsScreen({ route, navigation }: any) {
         ),
         center: (
           <View style={shellStyles.searchField} testID="search-results-search-field">
-            <TouchableOpacity
-              onPress={submitDraft}
-              accessibilityRole="button"
-              accessibilityLabel={t('search_title' as Parameters<typeof t>[0])}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 6 }}
-              testID="search-results-submit"
-            >
+            {/* Decorative: the explicit 搜尋 button at the end of the field submits. */}
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="search-results-field-glyph">
               <SearchGlyph color={PALETTE.textMuted} size={16} />
-            </TouchableOpacity>
+            </View>
             <TextInput
               value={queryDraft}
               onChangeText={setQueryDraft}
@@ -417,6 +415,22 @@ export default function SearchResultsScreen({ route, navigation }: any) {
               accessibilityLabel={t('search_title' as Parameters<typeof t>[0])}
               testID="search-results-input"
             />
+            {/* 2026-12-05 (PR #301 release-APK QA, head 41912e70): while typing, the soft
+                keyboard covers the bottom tab bar, so taps aimed at the 搜尋 tab hit the
+                keyboard (its emoji key) and never reach the app; the 16px magnifier read as
+                an icon. This labelled button sits in the top app bar, which the keyboard
+                never covers, and runs the SAME handler as the keyboard's search key. */}
+            <TouchableOpacity
+              onPress={submitDraft}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel={t('common_search' as Parameters<typeof t>[0])}
+              hitSlop={{ top: 7, bottom: 7, left: 6, right: 6 }}
+              style={shellStyles.submitButton}
+              testID="search-results-submit"
+            >
+              <Text style={shellStyles.submitButtonText}>{t('common_search' as Parameters<typeof t>[0])}</Text>
+            </TouchableOpacity>
           </View>
         ),
         actions: [
@@ -959,7 +973,25 @@ const shellStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    paddingHorizontal: SPACING.lg,
+    paddingLeft: SPACING.lg,
+    // The submit button sits 3px inside the field's right edge.
+    paddingRight: 3,
+  },
+  // Explicit submit (accent pill). 30 tall inside the 38 field; hitSlop 7+7 → 44 touch height.
+  submitButton: {
+    height: 30,
+    minWidth: 52,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.md - 3,
+    backgroundColor: PALETTE.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitButtonText: {
+    color: SEMANTIC.onBrand,
+    fontWeight: '700',
+    fontSize: 13.5,
+    fontFamily: Platform.OS === 'web' ? FONTS.body : undefined,
   },
   searchInput: {
     flex: 1,
