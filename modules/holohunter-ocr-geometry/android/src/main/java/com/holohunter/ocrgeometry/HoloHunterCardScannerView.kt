@@ -247,9 +247,11 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
               // 2026-12-05 (v52 user report: recognition worse than a manual photo): the
               // still was 1600×1200 MINIMIZE_LATENCY, cropped to the tall view port — the
               // card in the scan frame was ~640 px wide and its printed number ~18 px tall.
-              // The still now uses the camera's largest 4:3 output and the quality mode;
+              // The still now uses a large 4:3 output (≤ ~12 MP) and the quality mode;
               // writeVisibleUpright caps the long edge at STILL_MAX_LONG_EDGE.
-              .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+              // Review 2026-12-05 (P1): the largest 4:3 output up to ~12 MP (4032×3024) —
+              // 50–200 MP sensors are not asked for their full-size JPEG.
+              .setResolutionStrategy(ResolutionStrategy(Size(4032, 3024), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
               .build()
           )
           .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
@@ -403,6 +405,7 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
         var bytes: ByteArray? = null
         var rotation = 0
         var crop: Rect? = null
+        var copyFailure: Throwable? = null
         try {
           if (!released && !pending.isSettled) {
             val buffer = image.planes[0].buffer
@@ -410,13 +413,22 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
             rotation = image.imageInfo.rotationDegrees
             crop = Rect(image.cropRect)
           }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+          // Review 2026-12-05 (P1): copying a high-resolution JPEG can throw OutOfMemoryError
+          // here, on the main thread, before process(); it must settle the capture, not crash.
           bytes = null
+          copyFailure = e
         } finally {
           image.close()
         }
         val data = bytes
         val visible = crop
+        val failure = copyFailure
+        if (failure != null) {
+          pending.reject("E_CAPTURE_FAILED", failure.message ?: "Capture failed", failure)
+          pendingCaptures.remove(pending)
+          return
+        }
         if (data == null || visible == null) {
           pending.reject("E_CAMERA_RELEASED", "The camera was closed", null)
           pendingCaptures.remove(pending)
@@ -481,23 +493,29 @@ class HoloHunterCardScannerView(context: Context, appContext: AppContext) : Expo
       if (scale < 1f) postScale(scale, scale)
       if (rotation != 0) postRotate(rotation.toFloat())
     }
-    val visible = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-    val out = ByteArrayOutputStream()
-    visible.compress(Bitmap.CompressFormat.JPEG, (quality * 100).toInt().coerceIn(1, 100), out)
-    val data = out.toByteArray()
-    val dir = File(context.cacheDir, "HoloHunterScan").apply { mkdirs() }
-    val file = File(dir, "${UUID.randomUUID()}.jpg")
-    pending.file = file
-    FileOutputStream(file).use { it.write(data) }
-    val result = mutableMapOf<String, Any>(
-      "uri" to "file://${file.absolutePath}",
-      "width" to visible.width,
-      "height" to visible.height
-    )
-    if (base64) result["base64"] = Base64.encodeToString(data, Base64.NO_WRAP)
-    if (visible !== decoded) visible.recycle()
-    decoded.recycle()
-    return result
+    var visible: Bitmap? = null
+    try {
+      val upright = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+      visible = upright
+      val out = ByteArrayOutputStream()
+      upright.compress(Bitmap.CompressFormat.JPEG, (quality * 100).toInt().coerceIn(1, 100), out)
+      val data = out.toByteArray()
+      val dir = File(context.cacheDir, "HoloHunterScan").apply { mkdirs() }
+      val file = File(dir, "${UUID.randomUUID()}.jpg")
+      pending.file = file
+      FileOutputStream(file).use { it.write(data) }
+      val result = mutableMapOf<String, Any>(
+        "uri" to "file://${file.absolutePath}",
+        "width" to upright.width,
+        "height" to upright.height
+      )
+      if (base64) result["base64"] = Base64.encodeToString(data, Base64.NO_WRAP)
+      return result
+    } finally {
+      // Review 2026-12-05: large bitmaps are released on every path, not left to the GC.
+      if (visible != null && visible !== decoded) visible.recycle()
+      decoded.recycle()
+    }
   }
 
   fun release() {

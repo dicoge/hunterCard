@@ -247,6 +247,9 @@ export function detectCardRegion(grid: LumaGrid, crop: GridRect, frame: GridRect
       const sd = n > 0 ? Math.sqrt(Math.max(0, sum2 / n - (sum / n) ** 2)) : 0;
       if (sd < MIN_FACE_SD) return { status: 'shape' };
     }
+    // The true box (it may pass 0..1 by the tolerance above). Not clipped: clipping a card
+    // that slides out past the crop edge would shrink its apparent movement. The auto-capture
+    // machine accepts the same margin (CARD_REGION_AUTO_CAPTURE.frameRegion).
     return {
       status: 'card',
       box: { x: (c.x0 - crop.x) / crop.width, y: (c.y0 - crop.y) / crop.height, width: bw / crop.width, height: bh / crop.height },

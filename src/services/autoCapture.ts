@@ -185,9 +185,14 @@ export function createAutoCaptureMachine(options: AutoCaptureOptions = {}): Auto
  * is not removing the card.
  */
 export const CARD_REGION_TOKEN = 'card-region';
+/** Margin (share of the crop) a detected card box may pass the crop by — matches cardRegionDetector. */
+export const CARD_REGION_MARGIN = 0.035;
 export const CARD_REGION_AUTO_CAPTURE: AutoCaptureOptions = {
   maxIdleProbes: Number.POSITIVE_INFINITY,
-  frameRegion: { x: 0, y: 0, width: 1, height: 1 },
+  // 2026-12-05 (review P2): the detector accepts a card whose core passes the crop by up to
+  // 3 % (+ the grid's one-cell border growth); the same margin is allowed here, or a card a
+  // little larger than the guide is reported as a card and then never triggers.
+  frameRegion: { x: -CARD_REGION_MARGIN, y: -CARD_REGION_MARGIN, width: 1 + 2 * CARD_REGION_MARGIN, height: 1 + 2 * CARD_REGION_MARGIN },
   // 2026-12-05: the luma grid has ~29 cells across the crop on a phone, so one cell is
   // ~3.4 % of the crop — the old 3 % tolerance was smaller than one cell and normal
   // handheld jitter (a 1-cell flicker of the box) never counted as "held still". Two

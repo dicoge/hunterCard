@@ -147,6 +147,36 @@ test('an OPEN outline (three sides, nothing enclosed) is not a card', () => {
     const arm = { x: palm.x + palm.w * 0.25, y: palm.y + palm.h, w: palm.w * 0.5, h: PH };
     assert.notEqual(phone([], [palm, arm]).status, 'card');
   });
+  // Review 2026-12-05 (P2): the detector verdict alone is not enough — every accepted case
+  // must actually TRIGGER through the production auto-capture machine, and every rejected
+  // case must never trigger, over several identical frames.
+  const triggersOn = (frames) => {
+    const m = createAutoCaptureMachine(CARD_REGION_AUTO_CAPTURE);
+    for (let i = 0; i < frames.length; i += 1) {
+      const r = frames[i];
+      if (r.status === 'card') {
+        for (const v of [r.box.x, r.box.y, r.box.x + r.box.width, r.box.y + r.box.height]) assert.ok(v >= -0.035 && v <= 1.035, `box within the accepted margin (${v})`);
+      }
+      if (m.onProbe(r.status === 'card' ? [{ token: CARD_REGION_TOKEN, box: r.box }] : []) === 'trigger') return i + 1;
+    }
+    return 0;
+  };
+  const still = (r) => [r, r, r, r];
+  test('phone chain: detector → auto machine TRIGGERS on the 2nd frame for 0.85 / 1.0 / 1.06 × the guide, held by the sides and from below', () => {
+    for (const scale of [0.85, 1.0, 1.06]) assert.equal(triggersOn(still(phone([cardAt(scale)]))), 2, `scale ${scale}`);
+    const c = cardAt(0.9);
+    assert.equal(triggersOn(still(phone([c], [{ x: 0, y: c.y + c.h * 0.35, w: c.x + c.w * 0.08, h: c.h * 0.2 }, { x: c.x + c.w * 0.92, y: c.y + c.h * 0.4, w: PW, h: c.h * 0.2 }]))), 2, 'held by the sides');
+    assert.equal(triggersOn(still(phone([c], [{ x: c.x + c.w * 0.3, y: c.y + c.h * 0.85, w: c.w * 0.45, h: PH }]))), 2, 'held from below');
+  });
+  test('phone chain: cut off by the view, a second card in view, a palm alone, and a sliding card NEVER trigger', () => {
+    assert.equal(triggersOn(still(phone([cardAt(0.9, -0.2)]))), 0, 'cut off');
+    const c = cardAt(0.7, 0, -0.12);
+    assert.equal(triggersOn(still(phone([c, { x: c.x, y: PH - c.h * 0.5, w: c.w, h: c.h }]))), 0, 'second card');
+    const palm = { x: PF.x + PF.width * 0.1, y: PF.y + PF.height * 0.1, w: PF.width * 0.8, h: PF.height * 0.75 };
+    assert.equal(triggersOn(still(phone([], [palm, { x: palm.x + palm.w * 0.25, y: palm.y + palm.h, w: palm.w * 0.5, h: PH }]))), 0, 'palm');
+    assert.equal(triggersOn([0, 1, 2, 3].map((i) => phone([cardAt(0.8, -0.1 + i * 0.1 * (i % 2 ? 1 : -1))]))), 0, 'sliding');
+    assert.equal(triggersOn(still(phone([]))), 0, 'empty table');
+  });
   test('phone: handheld jitter of ±1.5 % of the frame still counts as held still (trigger on the 2nd frame)', () => {
     const m = createAutoCaptureMachine(CARD_REGION_AUTO_CAPTURE);
     let at = -1;

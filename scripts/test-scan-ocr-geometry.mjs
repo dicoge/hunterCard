@@ -168,7 +168,14 @@ await test('tracked native FRAME-SCANNER contract (v42 CR): CameraX preview + Im
   assert.match(view, /Bitmap\.createBitmap\(decoded, 0, 0, decoded\.width, decoded\.height, matrix, true\)/, 'still rotated upright');
   // 2026-12-05 (v52 "recognition worse than manual"): largest 4:3 still, quality mode, focus
   // + metering on the scan frame first (bounded), long edge capped, OOM settles the capture.
-  assert.match(view, /ResolutionStrategy\.HIGHEST_AVAILABLE_STRATEGY/);
+  assert.match(view, /ResolutionStrategy\(Size\(4032, 3024\), ResolutionStrategy\.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER\)/, 'a large still, capped at ~12 MP (review P1)');
+  assert.ok(!/HIGHEST_AVAILABLE_STRATEGY/.test(view), 'never the full-size output of a 50–200 MP sensor');
+  // Review 2026-12-05 (P1): the JPEG copy on the main thread settles the capture on ANY
+  // Throwable (OutOfMemoryError included) and still closes the ImageProxy; bitmaps are
+  // recycled in finally.
+  assert.match(view, /bytes = ByteArray\(buffer\.remaining\(\)\)[\s\S]{0,200}\} catch \(e: Throwable\) \{[\s\S]{0,260}copyFailure = e\s*\} finally \{\s*image\.close\(\)/);
+  assert.match(view, /if \(failure != null\) \{\s*pending\.reject\("E_CAPTURE_FAILED"[^\n]*\n\s*pendingCaptures\.remove\(pending\)\s*return/);
+  assert.match(view, /\} finally \{[^}]*if \(visible != null && visible !== decoded\) visible\.recycle\(\)\s*decoded\.recycle\(\)/);
   assert.match(view, /CAPTURE_MODE_MAXIMIZE_QUALITY/);
   assert.match(view, /startFocusAndMetering\(action\)/);
   assert.match(view, /postDelayed\(\{ fire\(\) \}, FOCUS_WAIT_MS\)/);
