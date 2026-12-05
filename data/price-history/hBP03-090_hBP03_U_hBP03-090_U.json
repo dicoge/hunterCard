@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP03-090_hBP03_U_hBP03-090_U",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-090_hBP03_U_hBP03-090_U",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:45.702Z",
+  "lastUpdated": "2026-12-05T14:05:45.928Z",
   "nameZh": "能說出Hololive嗎？"
 }

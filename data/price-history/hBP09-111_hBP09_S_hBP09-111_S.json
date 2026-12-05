@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP09-111_hBP09_S_hBP09-111_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-111_hBP09_S_hBP09-111_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:17.027Z",
+  "lastUpdated": "2026-12-05T14:05:46.102Z",
   "nameZh": "Pemaloe"
 }

@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP06-033_hBP06_R_hBP06-033_R",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-033_hBP06_R_hBP06-033_R",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-04T14:11:56.505Z",
+  "lastUpdated": "2026-12-05T14:05:46.014Z",
   "nameZh": "儒烏風亭螺鈿"
 }

@@ -186,8 +186,16 @@
       "currency": "JPY",
       "cardId": "hSD02-006_hEB01_SR_hSD02-006_SR_02",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD02-006_hEB01_SR_hSD02-006_SR_02",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:19.393Z",
+  "lastUpdated": "2026-12-05T14:05:46.111Z",
   "nameZh": "百鬼綾目"
 }

@@ -202,8 +202,16 @@
       "currency": "JPY",
       "cardId": "hBP08-097_hBP08_C_hBP08-097_C",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-05",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-097_hBP08_C_hBP08-097_C",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-04T14:12:08.411Z",
+  "lastUpdated": "2026-12-05T14:05:46.068Z",
   "nameZh": "富裕巧克的漢堡排"
 }
