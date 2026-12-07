@@ -23,6 +23,10 @@ export const FRAME_ANALYSIS_INTERVAL_MS = 700;
 /** v43: no streaming preview within this time → the camera start counts as failed (retry /
  *  manual camera are offered). Only surfaces the failure; it never captures anything. */
 export const FRAME_SCANNER_STARTUP_TIMEOUT_MS = 8000;
+/** 2026-12-05: JPEG quality of the frame scanner's still (native caps its long edge at
+ *  3072 px, HoloHunterCardScannerView.STILL_MAX_LONG_EDGE). The recognition crop and the
+ *  context photo are re-encoded from it, so it must not be the weak link. */
+export const FRAME_STILL_JPEG_QUALITY = 0.85;
 
 export { visibleUprightRect, frameCropInFrame, type FrameTextEvent } from '../utils/frameGeometry';
 

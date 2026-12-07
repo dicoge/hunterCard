@@ -14,7 +14,9 @@ import type { NativeCropPlan } from '../utils/scanFrame';
 
 /** Long edge of the context photo; the crop keeps up to CROP_LONG_EDGE. */
 export const CONTEXT_LONG_EDGE = 1280;
-export const CROP_LONG_EDGE = 1600;
+// 2026-12-05: 2048 (was 1600) so the larger frame-scanner still keeps its detail in the
+// scan-area crop the model reads the card number from; one crop stays well under the 2.5 MB limit.
+export const CROP_LONG_EDGE = 2048;
 
 export interface CapturedPhoto {
   uri: string;
@@ -64,11 +66,6 @@ export async function prepareNativeScanImages(
 ): Promise<NativeScanImages> {
   const original: NativeScanImages = { base64: photo.base64 ?? null, cropBase64: null };
   const log = deps.log ?? ((msg: string) => console.warn(`[nativeScanCapture] ${msg}`));
-  if (!plan.ok) {
-    log(`crop skipped: ${plan.reason}`);
-    return { ...original, cropSkipped: plan.reason };
-  }
-
   let mod: ManipulatorModuleLike | null = null;
   try {
     mod = (deps.requireImpl ?? DEFAULT_REQUIRE)('expo-image-manipulator') as ManipulatorModuleLike;
@@ -76,6 +73,23 @@ export async function prepareNativeScanImages(
     mod = null;
   }
   const manipulate = mod?.ImageManipulator?.manipulate;
+  if (!plan.ok) {
+    log(`crop skipped: ${plan.reason}`);
+    // 2026-12-05 (review): the Android still is now up to 3072 px; without a crop the whole
+    // photo is the only image, so it is scaled to CROP_LONG_EDGE first (never above the
+    // 2.5 MB upload limit). No manipulator / a failure keeps the original bytes as before.
+    const fullResize = resizeFor(photo.width ?? 0, photo.height ?? 0, CROP_LONG_EDGE);
+    if (fullResize && typeof manipulate === 'function') {
+      try {
+        const scaled = await (await manipulate.call(mod!.ImageManipulator, photo.uri).resize(fullResize).renderAsync())
+          .saveAsync({ base64: true, compress: 0.85, format: mod?.SaveFormat?.JPEG ?? 'jpeg' });
+        if (typeof scaled?.base64 === 'string' && scaled.base64) return { base64: scaled.base64, cropBase64: null, cropSkipped: plan.reason };
+      } catch {
+        // keep the original below
+      }
+    }
+    return { ...original, cropSkipped: plan.reason };
+  }
   if (typeof manipulate !== 'function') {
     log('crop skipped: manipulator_unavailable');
     return { ...original, cropSkipped: 'manipulator_unavailable' };

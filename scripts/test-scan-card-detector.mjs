@@ -90,6 +90,110 @@ test('held-out shape: a dark card with only a closed white border (card-shaped, 
 test('an OPEN outline (three sides, nothing enclosed) is not a card', () => {
   assert.notEqual(detect(outlineRgba(['top', 'left', 'right'])).status, 'card');
 });
+
+// 2026-12-05 (v52 user report: the automatic scan still needs the shutter). PHONE geometry:
+// the preview fills a 390×844 portrait view and the scan frame is the guide the app draws
+// (defaultScanFrameRect), so the crop spans ~97 % of the 30-cell-wide luma grid. Synthetic
+// scenes (flat colours, labelled): what a held card / a card a little larger than the guide
+// looks like to the detector. Not a device test.
+{
+  const { defaultScanFrameRect } = await import('../src/utils/scanFrame.ts');
+  const { createAutoCaptureMachine, CARD_REGION_AUTO_CAPTURE, CARD_REGION_TOKEN } = await import('../src/services/autoCapture.ts');
+  const PW = 390, PH = 844, PF = defaultScanFrameRect({ width: PW, height: PH }, {});
+  const SKIN = [214, 170, 140];
+  const phone = (cards, hands = [], bg) => {
+    const rgba = sceneRgba(PW, PH, cards, bg);
+    for (const h of hands) {
+      for (let y = Math.max(0, Math.round(h.y)); y < Math.min(PH, Math.round(h.y + h.h)); y += 1) {
+        for (let x = Math.max(0, Math.round(h.x)); x < Math.min(PW, Math.round(h.x + h.w)); x += 1) {
+          const i = (y * PW + x) * 4; rgba[i] = SKIN[0]; rgba[i + 1] = SKIN[1]; rgba[i + 2] = SKIN[2];
+        }
+      }
+    }
+    return detect(frameFromRgba(rgba, PW, PH), PF);
+  };
+  const cardAt = (scale, dx = 0, dy = 0) => {
+    const w = PF.width * scale, h = PF.height * scale;
+    // A PRINTED face (light face, darker art band): a held card must show print — every one
+    // of the 1398 official card images has a face luminance spread ≥ 15 (threshold 10).
+    return { x: PF.x + PF.width / 2 - w / 2 + dx * PF.width, y: PF.y + PF.height / 2 - h / 2 + dy * PF.height, w, h, color: [230, 225, 215] };
+  };
+  test('phone: a card held by its sides (fingers reaching the view edge) → card', () => {
+    const c = cardAt(0.9);
+    const r = phone([c], [{ x: 0, y: c.y + c.h * 0.35, w: c.x + c.w * 0.08, h: c.h * 0.2 }, { x: c.x + c.w * 0.92, y: c.y + c.h * 0.4, w: PW, h: c.h * 0.2 }]);
+    assert.equal(r.status, 'card');
+  });
+  test('phone: a card held from below (thumb + hand to the bottom edge) → card', () => {
+    const c = cardAt(0.9);
+    assert.equal(phone([c], [{ x: c.x + c.w * 0.3, y: c.y + c.h * 0.85, w: c.w * 0.45, h: PH }]).status, 'card');
+  });
+  test('phone: a card 6 % larger than the guide → card; one clearly past the view edge → outside', () => {
+    assert.equal(phone([cardAt(1.06)]).status, 'card');
+    assert.equal(phone([cardAt(0.9, -0.2)]).status, 'outside');
+  });
+  test('phone: a hand alone (no card) is never a card', () => {
+    assert.notEqual(phone([], [{ x: 120, y: 300, w: 150, h: PH }]).status, 'card');
+  });
+  test('phone: two held cards are still ambiguous', () => {
+    assert.equal(phone([cardAt(0.45, -0.25), cardAt(0.45, 0.25)].map((c) => ({ ...c, h: c.w * 1.4 }))).status !== 'card', true);
+  });
+  test('phone (review): a card plus a second card half in view below is ambiguous, not a card', () => {
+    const c = cardAt(0.7, 0, -0.12);
+    const second = { x: c.x, y: PH - c.h * 0.5, w: c.w, h: c.h };
+    assert.notEqual(phone([c, second]).status, 'card');
+  });
+  test('phone (review): a palm with a forearm to the bottom edge and no card is not a card', () => {
+    const palm = { x: PF.x + PF.width * 0.1, y: PF.y + PF.height * 0.1, w: PF.width * 0.8, h: PF.height * 0.75 };
+    const arm = { x: palm.x + palm.w * 0.25, y: palm.y + palm.h, w: palm.w * 0.5, h: PH };
+    assert.notEqual(phone([], [palm, arm]).status, 'card');
+  });
+  // Review 2026-12-05 (P2): the detector verdict alone is not enough — every accepted case
+  // must actually TRIGGER through the production auto-capture machine, and every rejected
+  // case must never trigger, over several identical frames.
+  const triggersOn = (frames) => {
+    const m = createAutoCaptureMachine(CARD_REGION_AUTO_CAPTURE);
+    for (let i = 0; i < frames.length; i += 1) {
+      const r = frames[i];
+      if (r.status === 'card') {
+        for (const v of [r.box.x, r.box.y, r.box.x + r.box.width, r.box.y + r.box.height]) assert.ok(v >= -0.035 && v <= 1.035, `box within the accepted margin (${v})`);
+      }
+      if (m.onProbe(r.status === 'card' ? [{ token: CARD_REGION_TOKEN, box: r.box }] : []) === 'trigger') return i + 1;
+    }
+    return 0;
+  };
+  const still = (r) => [r, r, r, r];
+  test('phone chain: detector → auto machine TRIGGERS on the 2nd frame for 0.85 / 1.0 / 1.06 × the guide, held by the sides and from below', () => {
+    for (const scale of [0.85, 1.0, 1.06]) assert.equal(triggersOn(still(phone([cardAt(scale)]))), 2, `scale ${scale}`);
+    const c = cardAt(0.9);
+    assert.equal(triggersOn(still(phone([c], [{ x: 0, y: c.y + c.h * 0.35, w: c.x + c.w * 0.08, h: c.h * 0.2 }, { x: c.x + c.w * 0.92, y: c.y + c.h * 0.4, w: PW, h: c.h * 0.2 }]))), 2, 'held by the sides');
+    assert.equal(triggersOn(still(phone([c], [{ x: c.x + c.w * 0.3, y: c.y + c.h * 0.85, w: c.w * 0.45, h: PH }]))), 2, 'held from below');
+  });
+  test('phone chain: cut off by the view, a second card in view, a palm alone, and a sliding card NEVER trigger', () => {
+    assert.equal(triggersOn(still(phone([cardAt(0.9, -0.2)]))), 0, 'cut off');
+    const c = cardAt(0.7, 0, -0.12);
+    assert.equal(triggersOn(still(phone([c, { x: c.x, y: PH - c.h * 0.5, w: c.w, h: c.h }]))), 0, 'second card');
+    const palm = { x: PF.x + PF.width * 0.1, y: PF.y + PF.height * 0.1, w: PF.width * 0.8, h: PF.height * 0.75 };
+    assert.equal(triggersOn(still(phone([], [palm, { x: palm.x + palm.w * 0.25, y: palm.y + palm.h, w: palm.w * 0.5, h: PH }]))), 0, 'palm');
+    assert.equal(triggersOn([0, 1, 2, 3].map((i) => phone([cardAt(0.8, -0.1 + i * 0.1 * (i % 2 ? 1 : -1))]))), 0, 'sliding');
+    assert.equal(triggersOn(still(phone([]))), 0, 'empty table');
+  });
+  test('phone: handheld jitter of ±1.5 % of the frame still counts as held still (trigger on the 2nd frame)', () => {
+    const m = createAutoCaptureMachine(CARD_REGION_AUTO_CAPTURE);
+    let at = -1;
+    for (let i = 0; i < 6 && at < 0; i += 1) {
+      const r = phone([cardAt(0.9, (i % 2 ? 1 : -1) * 0.015, (i % 3 ? -0.0075 : 0.015))]);
+      if (m.onProbe(r.status === 'card' ? [{ token: CARD_REGION_TOKEN, box: r.box }] : []) === 'trigger') at = i;
+    }
+    assert.equal(at, 1);
+  });
+  test('phone: a card still sliding across the frame (≥10 % per frame) never triggers', () => {
+    const m = createAutoCaptureMachine(CARD_REGION_AUTO_CAPTURE);
+    for (let i = 0; i < 4; i += 1) {
+      const r = phone([cardAt(0.8, -0.08 + i * 0.1 * (i % 2 ? 1 : -1))]);
+      assert.equal(m.onProbe(r.status === 'card' ? [{ token: CARD_REGION_TOKEN, box: r.box }] : []), 'none');
+    }
+  });
+}
 void F;
 
 if ((process.exitCode ?? 0) === 0) console.log(`\n✅ scan-card-detector: ${passed} checks passed`);

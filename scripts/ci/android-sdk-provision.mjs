@@ -98,6 +98,9 @@ export const PINNED_PRS = Object.freeze({
   // 2026-12-01 (owner approval): PR #295 (colourless icon mapping, catalog-update spec,
   // Torecolo honest client identification) — same pin shape, same two packages, same terms proof.
   295: 'fix/official-colorless-null-icon',
+  // 2026-12-05 (owner approval via confirmation card): PR #301 (scan auto-capture, still
+  // quality, results-page re-search) — same pin shape, same two packages, same terms proof.
+  301: 'fix/scan-auto-capture-recognition',
 });
 const pinnedNumberForBranch = (ref) => {
   for (const [n, b] of Object.entries(PINNED_PRS)) if (b === ref) return Number(n);

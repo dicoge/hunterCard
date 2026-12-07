@@ -244,7 +244,10 @@ await test('missing module / native failure / refused plan → original photo on
   const a = await prepareNativeScanImages(SHOT, plan, { requireImpl: () => { throw new Error('no module'); }, log: (m) => msgs.push(m) });
   const b = await prepareNativeScanImages(SHOT, plan, { requireImpl: fakeManipulator([], { fail: true }), log: (m) => msgs.push(m) });
   const c = await prepareNativeScanImages(SHOT, { ok: false, reason: 'orientation_mismatch' }, { requireImpl: fakeManipulator([]), log: (m) => msgs.push(m) });
-  for (const r of [a, b, c]) { assert.equal(r.base64, 'ORIGINALB64'); assert.equal(r.cropBase64, null); }
+  for (const r of [a, b]) { assert.equal(r.base64, 'ORIGINALB64'); assert.equal(r.cropBase64, null); }
+  // 2026-12-05: a refused plan with a working manipulator sends the whole photo scaled to
+  // CROP_LONG_EDGE (the larger Android still must stay under the upload limit), still no crop.
+  assert.equal(c.base64, 'FULLB64'); assert.equal(c.cropBase64, null);
   assert.deepEqual([a.cropSkipped, b.cropSkipped, c.cropSkipped], ['manipulator_unavailable', 'manipulator_failed', 'orientation_mismatch']);
   assert.ok(msgs.every((m) => !m.includes('file://') && !m.includes('B64')), 'logs carry no uri / image data');
 });

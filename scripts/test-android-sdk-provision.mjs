@@ -577,6 +577,7 @@ try {
       291: 'fix/web-desktop-no-bottom-nav-20261130',
       293: 'fix/ent07-own-promo-retention',
       295: 'fix/official-colorless-null-icon',
+      301: 'fix/scan-auto-capture-recognition',
     });
     const pinnedEnv = (sdkRoot, number, branch, over = {}, prOver = {}, topOver = {}) => {
       const f = path.join(tmp(`pr${number}-event`), 'event.json');
@@ -595,7 +596,7 @@ try {
     const runPinned = (root, number, branch, over, prOver, topOver, runInstaller) => provision({
       env: pinnedEnv(root, number, branch, over, prOver, topOver), platform: 'linux', sdkRoot: root, policy: POLICY,
       transport: transportOf(metadata()), runInstaller, log: quiet });
-    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130'], [295, 'fix/official-colorless-null-icon']]) {
+    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130'], [295, 'fix/official-colorless-null-icon'], [301, 'fix/scan-auto-capture-recognition']]) {
       const ok = sdk(); const okInst = installer(ok);
       const r = await runPinned(ok, number, branch, {}, {}, {}, okInst);
       assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], `PR #${number} installs exactly the two packages`);
@@ -751,7 +752,8 @@ try {
     const PR293_IF = PR288_IF.replace('number == 288', 'number == 293').replace("'fix/price-hints-20261110'", "'fix/ent07-own-promo-retention'");
     const PR291_IF = PR288_IF.replace('number == 288', 'number == 291').replace("'fix/price-hints-20261110'", "'fix/web-desktop-no-bottom-nav-20261130'");
     const PR295_IF = PR288_IF.replace('number == 288', 'number == 295').replace("'fix/price-hints-20261110'", "'fix/official-colorless-null-icon'");
-    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${PR295_IF}) || (${MAIN_IF}) }}`;
+    const PR301_IF = PR288_IF.replace('number == 288', 'number == 301').replace("'fix/price-hints-20261110'", "'fix/scan-auto-capture-recognition'");
+    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${PR295_IF}) || (${PR301_IF}) || (${MAIN_IF}) }}`;
     const DEBUG_IF = `\${{ ${MAIN_IF} }}`;
     const DEPLOY_IF = "github.event_name == 'workflow_dispatch' && inputs.deploy_production && needs.preflight.result == 'success' && needs.validate.result == 'success' && needs['release-apk-postpackage-guard'].result == 'success'";
     const RUN = 'set -euo pipefail\nnode scripts/ci/android-sdk-provision.mjs';
