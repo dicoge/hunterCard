@@ -47,8 +47,10 @@ export default function ScanTopBar({
 }: ScanTopBarProps) {
   const { t } = useTranslation();
   const topInset = useScanTopInset();
+  const insets = useSafeAreaInsets();
+  const sidePadding = LAYOUT.safeMobile - 11;
   return (
-    <View style={[styles.row, { paddingTop: topInset }]} testID={testID}>
+    <View style={[styles.row, { paddingTop: topInset, paddingLeft: sidePadding + (insets.left ?? 0), paddingRight: sidePadding + (insets.right ?? 0) }]} testID={testID}>
       <TouchableOpacity
         style={styles.touch}
         onPress={onClose}

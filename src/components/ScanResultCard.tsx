@@ -15,15 +15,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
-  Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, convertPrice, CURRENCIES } from '../constants';
 import { FEATURES } from '../config/releaseFlags';
 import { CardInfo } from '../services/cardRecognition';
 import { useTranslation } from '../i18n';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export interface ScanResultCardProps {
   /** The recognized card info */
@@ -55,6 +53,7 @@ export default function ScanResultCard({
   top,
 }: ScanResultCardProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const slideAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -151,6 +150,7 @@ export default function ScanResultCard({
     <Animated.View
       style={[
         styles.container,
+        { left: 16 + (insets.left ?? 0), right: 16 + (insets.right ?? 0) },
         top !== undefined && { top },
         {
           transform: [{

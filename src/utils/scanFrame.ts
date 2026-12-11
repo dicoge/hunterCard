@@ -24,7 +24,12 @@ export const MIN_FRAME_WIDTH = 160;
 /** Crop margin around the frame, so a card held slightly off-centre keeps its edges. */
 export const CROP_PAD = { padXRatio: 0.06, padYRatio: 0.04 } as const;
 
-export interface Insets { top?: number; bottom?: number }
+export interface Insets { top?: number; bottom?: number; left?: number; right?: number }
+
+/** Short landscape windows need the viewfinder and controls side by side. */
+export function isCompactScanLayout(viewport: Size): boolean {
+  return viewport.width >= 600 && viewport.width > viewport.height && viewport.height < 600;
+}
 
 /** Used when the runtime reports no usable viewport yet (0 / NaN on a first web render). */
 export const FALLBACK_VIEWPORT: Size = { width: 390, height: 844 };
@@ -33,9 +38,15 @@ export function computeScanFrameSize(rawViewport: Size, insets: Insets = {}): Si
   // An unmeasured viewport must not collapse the frame to 0×0 (nothing to aim at, and the
   // web ROI would be empty); size it for a typical phone until real dimensions arrive.
   const viewport = rawViewport.width > 0 && rawViewport.height > 0 ? rawViewport : FALLBACK_VIEWPORT;
+  const usableWidth = Math.max(0, viewport.width - (insets.left ?? 0) - (insets.right ?? 0));
+  if (isCompactScanLayout(viewport)) {
+    const availableHeight = Math.max(0, viewport.height - (insets.top ?? 0) - (insets.bottom ?? 0) - FRAME_RESERVED.top - 16);
+    const width = Math.min(usableWidth / 2 * FRAME_MAX_WIDTH_RATIO, MAX_FRAME_WIDTH, availableHeight / CARD_ASPECT);
+    return { width: Math.round(width), height: Math.round(width * CARD_ASPECT) };
+  }
   const availableHeight = viewport.height - (insets.top ?? 0) - (insets.bottom ?? 0)
     - FRAME_RESERVED.top - FRAME_RESERVED.bottom;
-  const byWidth = Math.min(viewport.width * FRAME_MAX_WIDTH_RATIO, MAX_FRAME_WIDTH);
+  const byWidth = Math.min(usableWidth * FRAME_MAX_WIDTH_RATIO, MAX_FRAME_WIDTH);
   const byHeight = availableHeight / CARD_ASPECT;
   let width = Math.min(byWidth, byHeight);
   if (width < MIN_FRAME_WIDTH) {
@@ -53,9 +64,15 @@ export function defaultScanFrameRect(rawViewport: Size, insets: Insets = {}): Re
   const viewport = rawViewport.width > 0 && rawViewport.height > 0 ? rawViewport : FALLBACK_VIEWPORT;
   const size = computeScanFrameSize(viewport, insets);
   const top = (insets.top ?? 0) + FRAME_RESERVED.top;
+  const left = insets.left ?? 0;
+  const usableWidth = Math.max(0, viewport.width - left - (insets.right ?? 0));
+  if (isCompactScanLayout(viewport)) {
+    const free = viewport.height - (insets.bottom ?? 0) - top;
+    return { x: Math.round(left + (usableWidth / 2 - size.width) / 2), y: Math.round(top + Math.max(0, (free - size.height) / 2)), ...size };
+  }
   const free = viewport.height - (insets.bottom ?? 0) - FRAME_RESERVED.bottom - top;
   return {
-    x: Math.round((viewport.width - size.width) / 2),
+    x: Math.round(left + (usableWidth - size.width) / 2),
     y: Math.round(top + Math.max(0, (free - size.height) / 2)),
     ...size,
   };

@@ -72,7 +72,19 @@
       ],
       "expo-notifications",
       "expo-apple-authentication",
-      "./plugins/withReleaseApkSizeOptim"
+      "./plugins/withReleaseApkSizeOptim",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# Expo Modules SDK 54 record reflection compatibility (upstream expo/expo#51206).\n-keep @interface expo.modules.kotlin.records.Field { *; }"
+          }
+        }
+      ],
+      "./plugins/withAndroidAdaptiveManifest",
+      "./plugins/withAndroidR8Optimize"
     ],
     "extra": {
       "eas": {

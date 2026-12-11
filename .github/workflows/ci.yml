@@ -123,6 +123,9 @@ jobs:
       - name: Verify release APK size + content guards (DIC-1266)
         run: npm run test:release-apk-size-optim
 
+      - name: Verify AAB artifact inspector offline
+        run: python3 -B scripts/test-test-aab-verifier.py
+
       - name: Verify effective generated Gradle from real prebuild (DIC-1266 CR blocker 1/2)
         run: npm run test:release-apk-prebuild-effective
 
@@ -820,8 +823,10 @@ jobs:
       # main, each pinned by number, branch, base and repositories and re-checked by the helper
       # (PINNED_PRS). Same two packages, same terms proof; nothing else changes.
       # 2026-12-01 (owner approval): plus EXACTLY same-repo PR #295 (fix/official-colorless-null-icon) into main, same shape.
-      - name: Provision exactly NDK 27.1.12297006 + CMake 3.22.1 (PR 284 branch, daily bot/scrape/YYYY-MM-DD into main, PR 288/293/291/295 into main, or push to main only; terms pre-verified; nothing accepted)
-        if: ${{ (github.event_name == 'pull_request' && github.head_ref == 'fix/last-known-price-20261107' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'bot/scrape/') && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 288 && github.head_ref == 'fix/price-hints-20261110' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 293 && github.head_ref == 'fix/ent07-own-promo-retention' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 291 && github.head_ref == 'fix/web-desktop-no-bottom-nav-20261130' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 295 && github.head_ref == 'fix/official-colorless-null-icon' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+      # 2026-12-11: PR #303 (Android Play quality) uses the same exact packages and
+      # already-accepted terms proof, pinned to its same-repo head, number and main base.
+      - name: Provision exactly NDK 27.1.12297006 + CMake 3.22.1 (PR 284 branch, daily bot/scrape/YYYY-MM-DD into main, PR 288/293/291/295/303 into main, or push to main only; terms pre-verified; nothing accepted)
+        if: ${{ (github.event_name == 'pull_request' && github.head_ref == 'fix/last-known-price-20261107' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'bot/scrape/') && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 288 && github.head_ref == 'fix/price-hints-20261110' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 293 && github.head_ref == 'fix/ent07-own-promo-retention' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 291 && github.head_ref == 'fix/web-desktop-no-bottom-nav-20261130' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 295 && github.head_ref == 'fix/official-colorless-null-icon' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 303 && github.head_ref == 'fix/android-play-quality-20261211' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         run: |
           set -euo pipefail
           node scripts/ci/android-sdk-provision.mjs
@@ -862,6 +867,63 @@ jobs:
           name: production-apk-release
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: warn
+
+      # PR #303 only: actual production-profile AAB QA, without EAS upload
+      # credentials, remote version increment or store submission. The debug-key
+      # artifact must NEVER be used as a Play release. Keep the reviewed
+      # production EAS ref guard and SDK provisioning/license policy unchanged.
+      - name: Build production-profile test AAB (not store-signed)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 303 && github.head_ref == 'fix/android-play-quality-20261211' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          EAS_BUILD_PROFILE: production
+          EAS_BUILD_PLATFORM: android
+          EXPO_PUBLIC_STORE_MVP: '1'
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: dic1266-postpackage-guard-placeholder
+          _JAVA_OPTIONS: "-Xmx4g -Dfile.encoding=UTF-8"
+        run: |
+          set -euo pipefail
+          npx expo prebuild --platform android --no-install --clean
+          node scripts/ci/android-sdk-guard.mjs --profile release --sdk-root "$ANDROID_HOME"
+          cd android
+          chmod +x gradlew
+          ./gradlew app:bundleRelease -Pandroid.builder.sdkDownload=false --no-daemon --console=plain --stacktrace
+
+      - name: Inspect and validate production-profile test bundle
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 303 && github.head_ref == 'fix/android-play-quality-20261211' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          set -euo pipefail
+          QA_DIR="$RUNNER_TEMP/holohunter-aab-qa"
+          mkdir -p "$QA_DIR/bin" "$QA_DIR/report"
+          # Official Google bundletool release, immutable GitHub asset digest.
+          curl --fail --location --retry 3 --proto '=https' -o "$QA_DIR/bin/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          printf '%s  %s\n' 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29' "$QA_DIR/bin/bundletool.jar" | sha256sum -c -
+          printf '%s\n' '#!/usr/bin/env bash' 'exec java -jar "$(dirname "$0")/bundletool.jar" "$@"' > "$QA_DIR/bin/bundletool"
+          chmod +x "$QA_DIR/bin/bundletool"
+          export PATH="$QA_DIR/bin:$PATH"
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          MAPPING=android/app/build/outputs/mapping/release/mapping.txt
+          bundletool validate --bundle="$AAB"
+          bundletool dump manifest --bundle="$AAB" --module=base > "$QA_DIR/report/AndroidManifest.xml"
+          bundletool dump config --bundle="$AAB" > "$QA_DIR/report/BundleConfig.txt"
+          bash scripts/ci/play-artifact-permissions-verify.sh --profile store-mvp "$AAB"
+          python3 scripts/ci/verify-test-aab.py "$AAB" "$QA_DIR/report/AndroidManifest.xml" "$QA_DIR/report/BundleConfig.txt" "$MAPPING" | tee "$QA_DIR/report/verification.json"
+          # Generate a debug-signed installable APK from the actual AAB. The
+          # Expo debug key is a public test key, never the Play upload key.
+          bundletool build-apks --bundle="$AAB" --output="$QA_DIR/test.apks" --mode=universal --ks=android/app/debug.keystore --ks-pass=pass:android --ks-key-alias=androiddebugkey --key-pass=pass:android
+          unzip -p "$QA_DIR/test.apks" universal.apk > "$QA_DIR/report/holohunter-test-universal.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$QA_DIR/report/holohunter-test-universal.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$QA_DIR/report/holohunter-test-universal.apk" > "$QA_DIR/report/test-apk-signer.txt"
+          cp "$AAB" "$QA_DIR/report/holohunter-test.aab"
+          printf '%s\n' 'TEST ONLY — no Play upload key; fallback versionCode, placeholder Google client ID. Do not submit to Google Play.' "CI checkout: $(git rev-parse HEAD)" > "$QA_DIR/report/TEST-ONLY.txt"
+
+      - name: Upload verified production-profile test artifacts
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 303 && github.head_ref == 'fix/android-play-quality-20261211' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: holohunter-production-profile-TEST-ONLY
+          path: ${{ runner.temp }}/holohunter-aab-qa/report
+          if-no-files-found: error
+          retention-days: 7
 
   # DIC-1430 Actions registry recovery — the registered-CI trampoline.
   #

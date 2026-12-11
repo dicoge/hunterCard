@@ -416,8 +416,13 @@ function jsxBlock(source, tag) {
 }
 
 await test('ScanScreen wires pickFromGallery into ScanOverlay via onGallery (native CameraView leg)', () => {
-  const block = jsxBlock(scanScreenSource, 'CameraView');
-  assert.ok(block, 'ScanScreen must render a <CameraView> JSX element');
+  const nativeStart = scanScreenSource.indexOf('<CameraView\n');
+  const end = scanScreenSource.indexOf('{/* Floating result card */}', nativeStart);
+  assert.ok(nativeStart >= 0 && end > nativeStart, 'ScanScreen must render a native CameraView');
+  const block = scanScreenSource.slice(nativeStart, end);
+  assert.match(block, /<CameraView[\s\S]*?onMountError=\{handleMountError\}\s*\/>[\s\S]*?<View style=\{StyleSheet\.absoluteFill\} pointerEvents="box-none">[\s\S]*?<ScanOverlay/, 'native CameraView must be self-closing with a sibling overlay');
+  assert.doesNotMatch(block, /<\/CameraView>/);
+  assert.match(scanScreenSource, /mediaTypes:\s*\['images'\]/, 'gallery uses the current MediaType API');
   assert.match(
     block,
     /onGallery=\{pickFromGallery\}/,

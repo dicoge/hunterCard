@@ -181,6 +181,8 @@ try {
     assert.equal(SCAN_RUNTIME, 'native');
     assert.ok(byTestId('native-camera-fixture'), 'CameraView fixture rendered');
     assert.ok(byTestId('scan-frame'), 'native ScanOverlay frame rendered');
+    assert.ok(!byTestId('native-camera-fixture').contains(byTestId('scan-frame')), 'camera overlay must be a sibling, not a CameraView child');
+    assert.ok(byTestId('scan-camera-box').contains(byTestId('scan-gallery-action')), 'gallery action remains reachable in the camera box');
     assert.equal(document.querySelector('video'), null, 'no web camera');
   });
 
@@ -249,6 +251,8 @@ try {
     for (let i = 0; i < 30 && bodies.length === before; i++) await tick(10);
     await tick(80);
     assert.equal(bodies.length, before + 1, 'gallery pick uploaded once');
+    assert.deepEqual(globalThis.__nativePickerOptions.mediaTypes, ['images'], 'uses nondeprecated MediaType array');
+    assert.equal(globalThis.__nativePickerOptions.base64, true, 'native picker returns image bytes');
     const entries = useScanDiagnosticsStore.getState().entries;
     assertNoMatchEntry(entries.at(-1), 'gallery');
     assert.equal(entries.length, 2, 'one entry per scan');

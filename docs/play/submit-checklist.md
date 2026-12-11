@@ -1,7 +1,20 @@
 # Play Console submit checklist
 
-Run top to bottom. Nothing here can be done by an agent without the owner's Play Console
-session — the account-level steps in part A are the gate on everything else.
+Use the current Play Console and EAS build records as the source of truth. The account setup and original closed-testing procedure below are historical; completing them does not prove a particular production release is published.
+
+## Release update gate (Google Play requirements, February 15, 2027)
+
+- [ ] Start from the reviewed source SHA that includes the prior shipped scanner/search fixes; do not regress a previously accepted release by building from an older branch. Check the remote versionCode and Play App Bundle Explorer before assigning the next versionCode.
+- [ ] `npm ci`, TypeScript, CI, `npm run test:release-apk-prebuild-effective`, `npm run test:play-manifest`, and `npm run test:privacy-disclosure` pass. The prebuild gate verifies that the store AAB has R8/minification and resource shrinking enabled, uses `proguard-android-optimize.txt`, retains all Play ABIs, and removes the Android portrait lock. Do not use a DEBUG-ONLY APK as release evidence.
+- [ ] Build a signed release AAB with the production profile **without automatic submission**. Verify SHA, package, signer, target SDK, 16 KB support, merged permissions and manifest; keep the R8 mapping file with the release.
+- [ ] Run Android tooling's `android analyze <bundle>.aab` and compare to Play Console App Bundle Explorer. For an app with over 10 MB uncompressed DEX, verify each applicable optimization, shrinking and obfuscation score is at least 25%. An Expo property or smaller APK alone is not proof of this. Do not weaken valuable native-module keep rules without testing the release artifact.
+- [ ] Release-build real-device QA: Google login, logout, account deletion, manual shutter, held-card auto scan (no double upload), gallery import, search and re-search, collection/deck, cold start and background/foreground transitions. Test Android 15/16 gesture and three-button navigation, cutouts, tablets/foldables, short landscape and resized windows, including camera overlay and image-crop mapping. Check both MainActivity and the merged ML Kit barcode activity on the signed artifact.
+- [ ] Review Android Vitals rolling P90 RSS/swap and bitmap metrics by RAM tier; profile repeated image captures and backgrounding on a real device until there is sufficient telemetry. Missing metrics are unknown, not a pass. Review remaining deprecated API warnings in the actual bundle; SDK-managed native modules can require a separate tested Expo upgrade.
+- [ ] Only after these gates, the owner's explicit release decision, and any applicable review approval, submit/promote the exact tested AAB. Never withdraw an existing review or release a replacement merely to clear a warning.
+
+References: [December 9, 2026 Google Play announcement](https://support.google.com/googleplay/android-developer/answer/19029379), [DEX optimization](https://developer.android.com/google/play/vitals/code-optimization), [memory thresholds](https://support.google.com/googleplay/android-developer/answer/18852573), [Android 16 adaptive layouts](https://developer.android.com/about/versions/16/behavior-changes-16).
+
+## Original first-upload checklist
 
 ## A. Account prerequisites — OWNER ONLY
 
@@ -39,9 +52,7 @@ old API origin that got build 6 rejected.
       `credentialsSource: remote`, `autoIncrement: true`.
 - [ ] Confirm the build finished and produced a `.aab`.
 
-Remote versionCode was **6** at the time of writing (`eas build:version:get --platform
-android`), so `autoIncrement` yields **7** on the next production build — the minimum the
-issue requires.
+The first-upload checklist originally recorded versionCode 6; that value is historical. Use the current Play/EAS records and a new versionCode greater than every uploaded build.
 
 ## C. Verify the artifact before uploading
 
@@ -51,7 +62,7 @@ Static verification, all runnable locally:
       passes. Requires `bundletool` for an `.aab` (`brew install bundletool`). The Play AAB
       is the store-mvp profile; the same script accepts `--profile full` for internal APKs.
 - [ ] Package name is `com.dicoge.holohunter`.
-- [ ] versionCode ≥ 7, versionName `1.0.0`.
+- [ ] versionCode greater than every prior uploaded build; confirm the intended versionName.
 - [ ] targetSdk 36, minSdk 24.
 - [ ] Signed with the EAS-managed **release** key, not a debug key.
 - [ ] No occurrence of the old `holocard-hunter.vercel.app` origin on any executable path
@@ -99,10 +110,9 @@ Copy and assets in `store-listing.md`; graphics in `store-listing/`.
 - [ ] Opt-in URL distributed; every tester confirmed opted in.
 - [ ] Date the twelfth tester opted in recorded — the 14-day clock starts there.
 
-**Do not roll out to Production.** Out of scope, and not reversible in the way a closed
-track is.
+This section is for closed testing only. Production rollout is a separate, explicit decision after the release update gate above.
 
-## Automated submission — currently not possible
+## Automated submission
 
 `eas.json` has a `submit` section pointing at `./google-service-account.json`, which does
 not exist in this repo and must never be committed. Automated submission additionally
@@ -112,8 +122,7 @@ part A to be complete, so **the first submission has to be manual regardless**.
 To enable `eas submit` later: create a service account in Google Cloud for the Play
 Console project, grant it release permissions in Play Console → Users and permissions,
 download the JSON key, store it as an EAS secret rather than a file in the repo, and point
-`serviceAccountKeyPath` or the equivalent secret at it. Also correct the `submit.production`
-Android `track`, which currently reads `internal`.
+`serviceAccountKeyPath` or the equivalent secret at it. The current production submit profile targets `production` and `completed`; do not invoke it as a test.
 
 The iOS `submit.production` block still contains placeholder values
 (`YOUR_APPLE_ID@example.com`, `YOUR_ASC_APP_ID`, `YOUR_APPLE_TEAM_ID`). Out of scope here;
@@ -121,8 +130,4 @@ noted so it is not mistaken for a working configuration.
 
 ## Honest status
 
-At the time of writing, **nothing has been submitted to Google Play**. No Play Console
-session, no owner credentials, no verified developer identity and no service account key
-were available, and the release artifact cannot be built until PR #162 merges. Everything
-in parts A and F requires the owner. Treat this document as the runbook, not as a record
-of work already done.
+This document is a runbook, not a release-status record. The live Play Console, EAS build records and release-specific QA evidence determine the actual status.

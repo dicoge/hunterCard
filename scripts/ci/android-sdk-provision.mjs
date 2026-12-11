@@ -98,6 +98,8 @@ export const PINNED_PRS = Object.freeze({
   // 2026-12-01 (owner approval): PR #295 (colourless icon mapping, catalog-update spec,
   // Torecolo honest client identification) — same pin shape, same two packages, same terms proof.
   295: 'fix/official-colorless-null-icon',
+  // 2026-12-11: Android Play quality PR #303, same exact packages and existing terms proof.
+  303: 'fix/android-play-quality-20261211',
 });
 const pinnedNumberForBranch = (ref) => {
   for (const [n, b] of Object.entries(PINNED_PRS)) if (b === ref) return Number(n);

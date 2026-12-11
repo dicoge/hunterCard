@@ -570,13 +570,14 @@ try {
     ok(`same-repo bot/scrape/YYYY-MM-DD (real dates) → main installs the same two packages under the unchanged terms proof; ${BAD_REFS.length} malformed refs rejected by the family; 3 terms STOPs; ${cases.length} other refs / bases / forks / head mismatches / events refused; daily ref not a push grant; PR 284 path unchanged`);
   }
 
-  console.log('── PR #293 / #291 (2026-11-30 owner approval): same pin shape as #288 ──');
+  console.log('── PR #293 / #291 / #295 / #303: same pin shape as #288 ──');
   {
     assert.deepEqual({ ...PINNED_PRS }, {
       288: 'fix/price-hints-20261110',
       291: 'fix/web-desktop-no-bottom-nav-20261130',
       293: 'fix/ent07-own-promo-retention',
       295: 'fix/official-colorless-null-icon',
+      303: 'fix/android-play-quality-20261211',
     });
     const pinnedEnv = (sdkRoot, number, branch, over = {}, prOver = {}, topOver = {}) => {
       const f = path.join(tmp(`pr${number}-event`), 'event.json');
@@ -595,7 +596,7 @@ try {
     const runPinned = (root, number, branch, over, prOver, topOver, runInstaller) => provision({
       env: pinnedEnv(root, number, branch, over, prOver, topOver), platform: 'linux', sdkRoot: root, policy: POLICY,
       transport: transportOf(metadata()), runInstaller, log: quiet });
-    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130'], [295, 'fix/official-colorless-null-icon']]) {
+    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130'], [295, 'fix/official-colorless-null-icon'], [303, 'fix/android-play-quality-20261211']]) {
       const ok = sdk(); const okInst = installer(ok);
       const r = await runPinned(ok, number, branch, {}, {}, {}, okInst);
       assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], `PR #${number} installs exactly the two packages`);
@@ -751,7 +752,8 @@ try {
     const PR293_IF = PR288_IF.replace('number == 288', 'number == 293').replace("'fix/price-hints-20261110'", "'fix/ent07-own-promo-retention'");
     const PR291_IF = PR288_IF.replace('number == 288', 'number == 291').replace("'fix/price-hints-20261110'", "'fix/web-desktop-no-bottom-nav-20261130'");
     const PR295_IF = PR288_IF.replace('number == 288', 'number == 295').replace("'fix/price-hints-20261110'", "'fix/official-colorless-null-icon'");
-    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${PR295_IF}) || (${MAIN_IF}) }}`;
+    const PR303_IF = PR288_IF.replace('number == 288', 'number == 303').replace("'fix/price-hints-20261110'", "'fix/android-play-quality-20261211'");
+    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${PR295_IF}) || (${PR303_IF}) || (${MAIN_IF}) }}`;
     const DEBUG_IF = `\${{ ${MAIN_IF} }}`;
     const DEPLOY_IF = "github.event_name == 'workflow_dispatch' && inputs.deploy_production && needs.preflight.result == 'success' && needs.validate.result == 'success' && needs['release-apk-postpackage-guard'].result == 'success'";
     const RUN = 'set -euo pipefail\nnode scripts/ci/android-sdk-provision.mjs';
@@ -839,6 +841,8 @@ try {
       'ci pr288 base repo unchecked': [rep(' && github.event.pull_request.base.repo.full_name == github.repository', ''), debug, /ci\.yml: provisioning condition/],
       'ci pr288 fork allowed': [rep('github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository', 'github.event.pull_request.base.repo.full_name == github.repository'), debug, /ci\.yml: provisioning condition/],
       'ci pr288 pull_request_target': [rep("(github.event_name == 'pull_request' && github.event.pull_request.number == 288", "(github.event_name == 'pull_request_target' && github.event.pull_request.number == 288"), debug, /ci\.yml: provisioning condition/],
+      'ci pr303 number changed': [rep('github.event.pull_request.number == 303', 'github.event.pull_request.number == 304'), debug, /ci\.yml: provisioning condition/],
+      'ci pr303 branch generalized': [rep("github.head_ref == 'fix/android-play-quality-20261211'", "startsWith(github.head_ref, 'fix/')"), debug, /ci\.yml: provisioning condition/],
       'ci push any branch': [rep(" && github.ref == 'refs/heads/main') }}", ') }}'), debug, /ci\.yml: provisioning condition/],
       'ci dispatch added': [rep("github.ref == 'refs/heads/main') }}", "github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}"), debug, /ci\.yml: provisioning condition/],
       'ci argument added': [rep(runLine, '          node scripts/ci/android-sdk-provision.mjs https://evil.example/repo.xml\n'), debug, /fixed no-argument helper/],
