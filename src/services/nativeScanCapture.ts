@@ -105,7 +105,8 @@ export async function prepareNativeScanImages(
       cropUri: typeof cropped.uri === 'string' && cropped.uri ? cropped.uri : null,
     };
   } catch (e: any) {
-    log(`crop skipped: manipulator_failed (${e?.name || 'Error'})`);
+    const code = typeof e?.code === 'string' && /^ERR_[A-Z0-9_]{1,64}$/.test(e.code) ? e.code : 'UNKNOWN';
+    log(`crop skipped: manipulator_failed (${e?.name || 'Error'}; ${code})`);
     return { ...original, cropSkipped: 'manipulator_failed' };
   }
 }

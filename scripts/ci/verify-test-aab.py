@@ -46,6 +46,7 @@ def inspect(aab, manifest, config, mapping):
     require("PAGE_ALIGNMENT_16K" in config.read_text(), "bundle config missing 16 KiB page alignment")
     content = mapping.read_text()
     require("# compiler: R8" in content and re.search(r"(?m)^\S.* -> \S+:$", content), "nonempty R8 mapping missing")
+    require(re.search(r"(?m)^expo\.modules\.kotlin\.records\.Field -> expo\.modules\.kotlin\.records\.Field:$", content), "Expo Record Field annotation renamed or absent; image picker and manipulator reflection unsafe")
     with zipfile.ZipFile(aab) as z:
         names = z.namelist()
         dex = [i for i in z.infolist() if re.fullmatch(r"base/dex/classes(?:\d+)?\.dex", i.filename)]

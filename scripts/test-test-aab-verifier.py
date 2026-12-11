@@ -19,7 +19,7 @@ def elf(align):
     struct.pack_into("<Q", data, 112, align)
     return data
 
-def fixture(root, orientation="", align=16384, omit="", config="PAGE_ALIGNMENT_16K", mapping="# compiler: R8\ncom.example.Class -> a:\n"):
+def fixture(root, orientation="", align=16384, omit="", config="PAGE_ALIGNMENT_16K", mapping="# compiler: R8\ncom.example.Class -> a:\nexpo.modules.kotlin.records.Field -> expo.modules.kotlin.records.Field:\n"):
     bundle, manifest, cfg, r8 = [root / n for n in ["test.aab", "manifest.xml", "config.txt", "mapping.txt"]]
     manifest.write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dicoge.holohunter" android:versionCode="21"><uses-sdk android:targetSdkVersion="36"/><application><activity android:name=".MainActivity" {orientation}/><activity android:name="{verifier.BARCODE}"/></application></manifest>')
     cfg.write_text(config)
@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
         ({"omit": "x86"}, "ABI set"),
         ({"config": "PAGE_ALIGNMENT_4K"}, "16 KiB"),
         ({"mapping": "not an R8 mapping"}, "R8 mapping"),
+        ({"mapping": "# compiler: R8\nexpo.modules.kotlin.records.Field -> x.y:\n"}, "Record Field annotation"),
     ]:
         try:
             verifier.inspect(*fixture(root, **kwargs))
@@ -47,4 +48,4 @@ with tempfile.TemporaryDirectory() as temp:
             assert reason in str(error), str(error)
         else:
             raise AssertionError(f"verifier accepted incorrect fixture: {kwargs}")
-print("AAB verifier: 6 checks passed")
+print("AAB verifier: 7 checks passed")

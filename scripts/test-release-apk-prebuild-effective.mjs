@@ -224,6 +224,9 @@ check('production AAB prebuild enables R8 minify and resource shrinking', () => 
   assert.match(gradle, /getDefaultProguardFile\(['"]proguard-android-optimize\.txt['"]\)/);
   assert.doesNotMatch(gradle, /getDefaultProguardFile\(['"]proguard-android\.txt['"]\)/);
   assert.match(readIfExists('android/build.gradle'), /com\.android\.tools\.build:gradle:8\.11\.2/);
+  // Expo Modules core 3.0.30 reflects on this annotation when decoding options.
+  // Upstream expo/expo#51206 confirmed renaming it breaks optimized release image picker.
+  assert.match(readIfExists('android/app/proguard-rules.pro'), /-keep @interface expo\.modules\.kotlin\.records\.Field \{ \*; \}/);
 });
 
 check('Android manifest removes fixed portrait on MainActivity and overrides the barcode delegate attribute only', () => {

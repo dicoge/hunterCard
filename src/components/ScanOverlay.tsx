@@ -505,13 +505,15 @@ const styles = StyleSheet.create({
   compactTips: { display: 'none' },
   compactControls: { paddingHorizontal: 12, maxWidth: 340, marginTop: 4 },
   autoEnableBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
     marginBottom: 10,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 20,
     backgroundColor: COLORS.primary,
   },
-  autoEnableText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  autoEnableText: { color: '#14141F', fontSize: 14, fontWeight: '700' },
   // Pen Hint title (node RrYjs): 14/600 white.
   hintText: {
     color: '#FFFFFF',
@@ -556,6 +558,10 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   modeSeg: {
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 999,
     paddingHorizontal: 13,
     paddingVertical: 6,
@@ -564,7 +570,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.12)',
   },
   modeSegText: {
-    color: '#9A9AB8',
+    color: '#C6C6DE',
     fontSize: 11.5,
     fontWeight: '500',
   },
@@ -578,7 +584,7 @@ const styles = StyleSheet.create({
     width: 52,
   },
   sideControlLabel: {
-    color: '#9A9AB8',
+    color: '#C6C6DE',
     fontSize: 10.5,
   },
   sessionCountText: {
@@ -647,13 +653,15 @@ const resultStyles = StyleSheet.create({
     marginBottom: 10,
   },
   retryButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     backgroundColor: '#fff',
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 16,
   },
   retryText: {
-    color: '#FF5252',
+    color: '#B91C1C',
     fontSize: 14,
     fontWeight: '600',
   },

@@ -1277,7 +1277,7 @@ export default function ScanScreen({ navigation }: any) {
       let result: ImagePicker.ImagePickerResult;
       try {
         result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          mediaTypes: ['images'],
           allowsEditing: true,
           quality: 0.7,
           // Native uploads these bytes; on web the picker already yields a data URL.
@@ -1297,7 +1297,8 @@ export default function ScanScreen({ navigation }: any) {
       }
     } catch (error: any) {
       if (!job.isCurrent()) return;
-      console.error(`Gallery OCR Error: ${error?.name || 'Error'}`);
+      const code = typeof error?.code === 'string' && /^ERR_[A-Z0-9_]{1,64}$/.test(error.code) ? error.code : 'UNKNOWN';
+      console.error(`Gallery OCR Error: ${error?.name || 'Error'} (${code})`);
       setIsProcessingOCR(false);
       setIsScanning(false);
       setScanError(t('scan_image_failed'));
@@ -1897,7 +1898,7 @@ export default function ScanScreen({ navigation }: any) {
         <CameraView
           key={`camera-${scannerKey}`}
           ref={cameraRef}
-          style={styles.camera}
+          style={StyleSheet.absoluteFill}
           facing={facing}
           // v42 (Android 41 "一直閃"): expo-camera paints the whole view white on every
           // capture unless animateShutter is false — with a silent probe every ~1.3 s that
@@ -1910,7 +1911,10 @@ export default function ScanScreen({ navigation }: any) {
           pictureSize={nativePictureSize}
           onCameraReady={handleCameraReady}
           onMountError={handleMountError}
-        >
+        />
+        {/* Expo CameraView does not support children. Keep touchable overlays in a
+            sibling layer, as on the native frame scanner path. */}
+        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <ScanOverlay
             scanLineAnim={scanLineAnim}
             pulseAnim={pulseAnim}
@@ -1936,7 +1940,7 @@ export default function ScanScreen({ navigation }: any) {
             onClose={handleClose}
             onRetry={retryNativeCamera}
           />
-        </CameraView>
+        </View>
         </View>
         )
       )}
@@ -2655,13 +2659,15 @@ const resultStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   retryButton: {
+    minHeight: 48,
+    justifyContent: 'center',
     backgroundColor: '#fff',
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 16,
   },
   retryText: {
-    color: '#FF5252',
+    color: '#B91C1C',
     fontSize: 14,
     fontWeight: '600',
   },
