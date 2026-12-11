@@ -72,7 +72,18 @@
       ],
       "expo-notifications",
       "expo-apple-authentication",
-      "./plugins/withReleaseApkSizeOptim"
+      "./plugins/withReleaseApkSizeOptim",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      "./plugins/withAndroidAdaptiveManifest",
+      "./plugins/withAndroidR8Optimize"
     ],
     "extra": {
       "eas": {

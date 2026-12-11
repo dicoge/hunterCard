@@ -40,12 +40,13 @@ import {
   LayoutChangeEvent,
 } from 'react-native';
 import { COLORS } from '../constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PALETTE } from '../theme/tokensV2';
 import { useTranslation } from '../i18n';
 import { useScanSessionStore } from '../stores/scanSessionStore';
 import ScanTopBar, { useScanTopInset } from './ScanTopBar';
 
-import { computeScanFrameSize } from '../utils/scanFrame';
+import { computeScanFrameSize, FRAME_RESERVED, isCompactScanLayout } from '../utils/scanFrame';
 // Scan frame: a PORTRAIT card window at the real 63:88 card ratio, sized per viewport
 // by computeScanFrameSize (Pen docs/pen-scan/holohunter-scan-best-match.pen, A USowC /
 // F i51Hi). v37 capped it at min(0.64 × width, 280px). The same function sizes the web
@@ -131,7 +132,9 @@ export default function ScanOverlay({
   // The frame leaves room for the status-bar inset the top bar now clears, so the bar
   // can never sit on the frame; the native crop measures the frame itself either way.
   const topInset = useScanTopInset();
-  const frame = computeScanFrameSize({ width: viewport.width, height: viewport.height }, { top: topInset });
+  const insets = useSafeAreaInsets();
+  const compact = isCompactScanLayout(viewport);
+  const frame = computeScanFrameSize(viewport, { top: topInset, bottom: insets.bottom, left: insets.left, right: insets.right });
   // Real session size for the Pen AQf9b count box — read straight from the
   // store so the badge can never drift from the actual session.
   const sessionCount = useScanSessionStore((s) => s.cardCount);
@@ -189,9 +192,9 @@ export default function ScanOverlay({
           been moved to "native"` FATAL EXCEPTION mqt_v_native — reproduced
           by DIC-1294 on API-36 emulator. Two-node split preserves the
           full pulse UX AND fixes the crash. */}
-      <View style={styles.overlay}>
-        <View style={styles.overlayTop} />
-        <View style={styles.scanAreaContainer}>
+      <View style={[styles.overlay, { paddingLeft: insets.left ?? 0, paddingRight: insets.right ?? 0 }, compact && { flexDirection: 'row', paddingTop: topInset + FRAME_RESERVED.top, paddingBottom: insets.bottom ?? 0 }]}>
+        {!compact && <View style={styles.overlayTop} />}
+        <View style={[styles.scanAreaContainer, compact && styles.compactFrame]}>
           <View style={styles.overlaySide} />
           <Animated.View
             style={[
@@ -250,7 +253,7 @@ export default function ScanOverlay({
           </Animated.View>
           <View style={styles.overlaySide} />
         </View>
-        <View style={styles.overlayBottom}>
+        <View style={[styles.overlayBottom, { paddingBottom: insets.bottom ?? 0 }, compact && styles.compactBottom]}>
           <Text style={styles.hintText} testID="scan-hint">
             {autoScanActive
               ? t(autoScanNeedsConsent ? 'scan_auto_needs_consent' : autoScanPaused ? 'scan_auto_paused' : 'scan_frame_auto')
@@ -267,7 +270,7 @@ export default function ScanOverlay({
             </TouchableOpacity>
           ) : null}
           {/* Pen Tips row (node Cc84X): three pill chips */}
-          <View style={styles.tipsRow} testID="scan-tips-row">
+          <View style={[styles.tipsRow, compact && styles.compactTips]} testID="scan-tips-row">
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_number')}</Text></View>
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_glare')}</Text></View>
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_flat')}</Text></View>
@@ -306,7 +309,7 @@ export default function ScanOverlay({
           ) : null}
 
           {/* Shutter row (Pen BUFW2): 相簿 LEFT · shutter CENTER · 估值清單 RIGHT. */}
-          <View style={styles.controls} testID="scan-primary-controls">
+          <View style={[styles.controls, compact && styles.compactControls]} testID="scan-primary-controls">
             {/* Gallery — labeled side box (Pen TOYLP). Rendered unconditionally
                 so the Android APK has a reachable gallery scan path
                 (DIC-1336); any inability to fulfil the picker is the
@@ -497,6 +500,10 @@ const styles = StyleSheet.create({
     paddingTop: 30,
     alignItems: 'center',
   },
+  compactFrame: { flex: 1, alignItems: 'center' },
+  compactBottom: { flex: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 0, paddingHorizontal: 8 },
+  compactTips: { display: 'none' },
+  compactControls: { paddingHorizontal: 12, maxWidth: 340, marginTop: 4 },
   autoEnableBtn: {
     marginBottom: 10,
     paddingHorizontal: 18,

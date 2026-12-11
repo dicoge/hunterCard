@@ -5,18 +5,18 @@ import {
   StyleSheet, 
   TouchableOpacity, 
   Animated,
-  Dimensions,
+  useWindowDimensions,
   Alert,
   Platform,
   Linking,
   ScrollView,
   TextInput,
   Modal,
-  SafeAreaView,
   LayoutChangeEvent,
   BackHandler,
   AppState,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import WebCamera, { WebCameraHandle } from '../components/WebCamera';
 import CameraPermissionDeniedView from '../components/CameraPermissionDeniedView';
@@ -89,8 +89,6 @@ const SCAN_COOLDOWN_MS = 3000; // Don't re-scan same card within 3s
 //  < MIN_CANDIDATE     → low: guidance + weak candidates, steer to re-shoot / manual
 const CONFIDENCE_AUTO_ADD = 0.85;
 const CONFIDENCE_MIN_CANDIDATE = 0.55;
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 /**
  * DIC-1409 CR fix — the EXACT native pre-camera surface ScanScreen ships
@@ -184,6 +182,10 @@ type RetryPayload =
 
 export default function ScanScreen({ navigation }: any) {
   const { t } = useTranslation();
+  const viewport = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const topInset = useScanTopInset();
+  const scanInsets = { top: topInset, bottom: insets.bottom, left: insets.left, right: insets.right };
   // iOS web 不用 expo-camera 權限系統（避免 getUserMedia 手勢鏈中斷）
   // DIC-1301 CR fix: also destructure the third element — expo-camera's
   // silent GETTER (get-without-prompting). Passed to
@@ -196,7 +198,7 @@ export default function ScanScreen({ navigation }: any) {
   const [webCameraStarted, setWebCameraStarted] = useState(false);
   // Everything this screen layers over the camera starts below the top bar, so the ✕
   // stays reachable while the camera initialises and after a card was added.
-  const belowTopBar = { top: useScanTopInset() + SCAN_TOP_BAR_HEIGHT };
+  const belowTopBar = { top: topInset + SCAN_TOP_BAR_HEIGHT };
   // Web 相簿上傳模式：相機無法使用（權限卡住/裝置無鏡頭）時的 fallback，不掛載 WebCamera
   const [webGalleryMode, setWebGalleryMode] = useState(false);
   // Card scanning always uses the rear camera; the flip control was removed from
@@ -672,6 +674,25 @@ export default function ScanScreen({ navigation }: any) {
     return () => borderAnimation.stop();
   }, [borderAnim]);
 
+  // CameraX binds its ViewPort once per native view. A resized/rotated window
+  // needs a fresh binding, not a crop computed against the previous viewport.
+  // Retire old frame/probe/still work before the remount (no stale result/charge).
+  const previousViewport = useRef({ width: viewport.width, height: viewport.height });
+  useEffect(() => {
+    const previous = previousViewport.current;
+    if (previous.width === viewport.width && previous.height === viewport.height) return;
+    previousViewport.current = { width: viewport.width, height: viewport.height };
+    scanAreaViewportRef.current = null;
+    resetAutoScan();
+    if (isWeb || !permission?.granted || !lifecycle.isFocused()) return;
+    invalidateProbes();
+    if (lifecycle.cancel()) resetScanUi();
+    frameGeometryRef.current = null;
+    setIsCameraReady(false);
+    setCameraError(null);
+    setScannerKey(k => k + 1);
+  }, [viewport.width, viewport.height]);
+
   // Auto-scan rAF loop (web only) — detects card in frame and auto-triggers OCR
   useEffect(() => {
     // Web frame-stability loop; native uses the probe loop below.
@@ -684,14 +705,14 @@ export default function ScanScreen({ navigation }: any) {
     if (serviceFailure) return;
 
     let mounted = true;
-    const scanArea = scanAreaViewportRef.current
-      ?? defaultScanFrameRect({ width: SCREEN_WIDTH, height: SCREEN_HEIGHT });
 
     const loop = () => {
       if (!mounted) return;
 
       const video = document.querySelector('video');
       if (video && video.readyState >= 2) {
+        // onLayout/rotation may change the frame while the loop is running.
+        const scanArea = scanAreaViewportRef.current ?? defaultScanFrameRect(viewport, scanInsets);
         const result = analyzeFrameWithStability(video, scanArea);
         if (!result.isStable) webNeedMotionRef.current = false;
         // Gate auto-scan through the same role/quota check as manual scan so an
@@ -716,7 +737,7 @@ export default function ScanScreen({ navigation }: any) {
         cancelAnimationFrame(autoScanRef.current);
       }
     };
-  }, [isCameraReady, autoScanActive, isScanning, isProcessingOCR, candidateSelector.visible, resultCard.visible, matchSheet, serviceFailure]);
+  }, [isCameraReady, autoScanActive, isScanning, isProcessingOCR, candidateSelector.visible, resultCard.visible, matchSheet, serviceFailure, viewport.width, viewport.height, topInset, insets.bottom, insets.left, insets.right]);
 
   // Native automatic capture (v41, src/services/autoCapture): a silent low-res probe,
   // cropped to the frame and read ON THE DEVICE; only a card number held still in the
@@ -944,16 +965,16 @@ export default function ScanScreen({ navigation }: any) {
     const videoRect = video.getBoundingClientRect();
     // Same frame geometry as the overlay; the measured rect wins once onLayout ran.
     const fallbackFrame = defaultScanFrameRect({
-      width: videoRect.width || SCREEN_WIDTH,
-      height: videoRect.height || SCREEN_HEIGHT,
-    });
+      width: videoRect.width || viewport.width,
+      height: videoRect.height || viewport.height,
+    }, scanInsets);
     const overlayRect = scanAreaViewportRef.current || {
       ...fallbackFrame,
       x: videoRect.left + fallbackFrame.x,
       y: videoRect.top + fallbackFrame.y,
     };
     const crop = mapViewportRectToSource(
-      { x: videoRect.left, y: videoRect.top, width: videoRect.width || SCREEN_WIDTH, height: videoRect.height || SCREEN_HEIGHT },
+      { x: videoRect.left, y: videoRect.top, width: videoRect.width || viewport.width, height: videoRect.height || viewport.height },
       { width: video.videoWidth, height: video.videoHeight },
       overlayRect,
       CROP_PAD,
@@ -2702,7 +2723,8 @@ const modalStyles = StyleSheet.create({
     backgroundColor: COLORS.background,
     borderRadius: 16,
     padding: 24,
-    width: SCREEN_WIDTH * 0.85,
+    width: '85%',
+    maxWidth: 520,
     alignItems: 'center',
   },
   modalTitle: {

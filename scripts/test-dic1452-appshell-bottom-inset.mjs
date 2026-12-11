@@ -74,10 +74,13 @@ async function renderShell({ platform, insets, bottomTabBar = TABS, scrollable =
     }, React.createElement(Text, null, 'row'))));
     await flush();
     const bottomStack = container.querySelector('[data-testid="shell-root-bottom"]');
+    const shell = container.querySelector('[data-testid="shell-root"]');
     const content = container.querySelector('[data-testid="shell-content"]');
     return {
       bottomStack,
       content,
+      rootPaddingLeft: dom.window.getComputedStyle(shell).paddingLeft,
+      rootPaddingRight: dom.window.getComputedStyle(shell).paddingRight,
       bottomStackPaddingBottom: bottomStack
         ? dom.window.getComputedStyle(bottomStack).paddingBottom
         : null,
@@ -103,6 +106,12 @@ async function test(name, fn) {
 console.log('── DIC-1452 · AppShell bottom stack inset fallback ──');
 
 assert.equal(LAYOUT.safeMobile, 20, 'fallback constant under test is the Pen 20px safe margin');
+
+await test('native landscape shell protects both horizontal cutouts', async () => {
+  const result = await renderShell({ platform: 'android', insets: { top: 24, bottom: 20, left: 47, right: 32 } });
+  assert.equal(result.rootPaddingLeft, '47px');
+  assert.equal(result.rootPaddingRight, '32px');
+});
 
 await test('native + reported bottom inset 0: tabbed bottom stack reserves LAYOUT.safeMobile (20px)', async () => {
   const { bottomStack, bottomStackPaddingBottom } = await renderShell({
