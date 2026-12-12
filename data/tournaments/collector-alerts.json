@@ -1,4 +1,23 @@
 {
-  "generatedAt": "2026-10-29T07:20:00.000Z",
-  "alerts": []
+  "generatedAt": "2026-12-01T09:10:51.348Z",
+  "alerts": [
+    {
+      "level": "error",
+      "message": "A newer official deck-showcase column was published (2026-11-20T18:05:00); discovery stub written to data/tournaments/sources/discovered-2026-11-20.json — fill in the events[] array and re-run.",
+      "discovered": "2026-11-20T18:05:00",
+      "known": "2026-10-23T17:49:27",
+      "stub": "data/tournaments/sources/discovered-2026-11-20.json",
+      "stubWrote": true
+    },
+    {
+      "level": "info",
+      "message": "Result tweet 2086361278742978976 resolves (date unknown)",
+      "file": "2026-08-extreamer-cup-tokai-2.json"
+    },
+    {
+      "level": "info",
+      "message": "Result tweet 2086358733987410177 resolves (date unknown)",
+      "file": "2026-08-extreamer-cup-tokai-2.json"
+    }
+  ]
 }
