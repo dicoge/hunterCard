@@ -425,10 +425,14 @@ export function addDiscoveredOfficialSeriesNames(meta, displayNames) {
 }
 
 function main() {
-  const result = syncOfficialCatalogToDatabase({ allowExplicitPendingLocalization: true });
+  // Fail before writing the database if its companion series index is invalid.
   const seriesPath = path.join(path.dirname(dbPath), 'series-names.json');
   const currentSeries = readJson(seriesPath);
+  if (!currentSeries || typeof currentSeries !== 'object' || Array.isArray(currentSeries)) {
+    throw new Error('invalid data/series-names.json: expected a product-name map');
+  }
   const nextSeries = addDiscoveredOfficialSeriesNames(readJson(path.join(officialDir, '_meta.json')), currentSeries);
+  const result = syncOfficialCatalogToDatabase({ allowExplicitPendingLocalization: true });
   if (Object.keys(nextSeries).length !== Object.keys(currentSeries).length) {
     writeJsonAtomic(seriesPath, Object.fromEntries(Object.entries(nextSeries).sort(([a], [b]) => a.localeCompare(b))));
   }
