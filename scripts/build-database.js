@@ -2890,10 +2890,25 @@ async function buildDatabase() {
     else delete card.sellQuoteRetained;
   }
 
+  // Seed the same source-backed display fields that the official sync ships
+  // BEFORE addZhNames checks for missing names. The key, original name, card
+  // number, and exact image must all come from the verified official printing;
+  // a price-only row, invented ID or sibling image cannot opt into pending.
+  const canMarkOfficialPending = (id, card) => {
+    const source = Object.hasOwn(officialCards, id) ? officialCards[id] : null;
+    return source && card.cardNumber === source.cardNumber &&
+      card.name === source.name && card.officialImage === source.officialImage &&
+      typeof source.officialImage === 'string' &&
+      source.officialImage.startsWith('https://hololive-official-cardgame.com/wp-content/images/cardlist/');
+  };
+  for (const [id, card] of Object.entries(database.cards)) {
+    if (canMarkOfficialPending(id, card)) database.cards[id] = withOfficialLocalizationStatus(card);
+  }
+
   // Write database.json
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(database, null, 2)}\n`, 'utf-8');
 
-  // Add Chinese names to cards
+  // Add controlled Chinese names; a newly reviewed name replaces its label.
   await addZhNames(OUTPUT_PATH);
 
   // addZhNames only writes nameZh to the file, not the in-memory `database`
@@ -2906,8 +2921,7 @@ async function buildDatabase() {
       }
       // A price refresh must not drop pending-card visibility or leave stale
       // markers when the new reviewed name/skills have just been attached.
-      if (card.sourceProduct && typeof card.officialImage === 'string' &&
-          card.officialImage.startsWith('https://hololive-official-cardgame.com/wp-content/images/cardlist/')) {
+      if (canMarkOfficialPending(cardId, card)) {
         database.cards[cardId] = withOfficialLocalizationStatus(card);
       }
     }
