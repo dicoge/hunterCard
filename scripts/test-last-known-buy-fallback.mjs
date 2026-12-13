@@ -85,6 +85,7 @@ function makeSandbox(cacheTs) {
   json('character-names-zh.json', { 'ベスティア・ゼータ': '貝絲緹亞·澤塔', 'かなたそ': '天音彼方' });
   json('effects-jp.json', {});
   json('effects-zh.json', {});
+  json('series-names.json', { hBP07: 'Fixture 7', hBP09: 'Fixture 9' });
   json('official/_meta.json', { seriesStats: [{ code: 'hBP07', expectedCount: 2, ingestedCount: 2 }, { code: 'hBP09', expectedCount: 1, ingestedCount: 1 }] });
   json('official/hBP07.json', [HR, C]);
   json('official/hBP09.json', [U]);
@@ -163,6 +164,24 @@ const sandboxes = [];
 try {
   const runStartSec = Math.floor(Date.now() / 1000) - 60;
   const CACHE_TS = new Date((runStartSec - 3 * 3600) * 1000).toISOString(); // 3h before run start
+
+  {
+    const sb = makeSandbox(CACHE_TS);
+    sandboxes.push(sb);
+    const db = path.join(sb, 'data/database.json');
+    const before = fs.readFileSync(db, 'utf8');
+    const seriesFile = path.join(sb, 'data/series-names.json');
+    for (const invalid of [null, '[]']) {
+      if (invalid === null) fs.rmSync(seriesFile);
+      else fs.writeFileSync(seriesFile, invalid);
+      const failed = spawnSync(process.execPath, ['scripts/sync-official-catalog-to-database.mjs'], { cwd: sb, encoding: 'utf8' });
+      assert.notEqual(failed.status, 0);
+      assert.match(failed.stderr, /series-names\.json/);
+      assert.equal(fs.readFileSync(db, 'utf8'), before);
+      assert.equal(fs.existsSync(path.join(sb, 'data/price-rejections.json')), false);
+    }
+    check('invalid series-name dependency stops before touching the catalog and price audit');
+  }
 
   // ── 2. real path: sync CLI → the exact extracted buy step ──
   {

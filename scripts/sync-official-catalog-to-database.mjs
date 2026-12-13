@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import { pendingOfficialName, withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -76,11 +77,12 @@ function decodeNameZhCandidate(input = '') {
     .replace(/&gt;/g, '>');
 }
 
-function resolveNameZh(name, previousNameZh, translationMap) {
+function resolveNameZh(name, previousNameZh, translationMap, cardNumber) {
   // Own-property-only, non-empty-string resolution (DIC-1417): a preserved or
   // translated nameZh must be a real string — never an inherited prototype
   // object — so untranslated rows stay fail-closed (`''` trips `!nameZh`).
-  if (typeof previousNameZh === 'string' && previousNameZh.trim()) return previousNameZh;
+  if (typeof previousNameZh === 'string' && previousNameZh.trim() &&
+      previousNameZh !== pendingOfficialName(cardNumber)) return previousNameZh;
   const nameKey = String(name || '');
   for (const candidate of [nameKey, decodeNameZhCandidate(nameKey)]) {
     if (!Object.hasOwn(translationMap, candidate)) continue;
@@ -216,6 +218,7 @@ export function syncOfficialCatalogToDatabase({
   effectsJpPath: jpEffectsPath = effectsJpPath,
   effectsZhPath: zhEffectsPath = effectsZhPath,
   buyPricesDirectory = process.env.HUNTERCARD_BUY_PRICES_DIR || null,
+  allowExplicitPendingLocalization = false,
 } = {}) {
   const db = readJson(databasePath);
   const imagesDirectory = path.join(path.dirname(databasePath), 'images');
@@ -290,8 +293,9 @@ export function syncOfficialCatalogToDatabase({
         // DIC-1415: brand-new printings have no previous row to preserve nameZh
         // from — resolve a controlled Traditional-Chinese name or stay
         // fail-closed so the Validate gate still refuses incomplete names.
-        nameZh: resolveNameZh(card.name, previous.nameZh, zhNames),
+        nameZh: resolveNameZh(card.name, previous.nameZh, zhNames, card.cardNumber),
       };
+      if (allowExplicitPendingLocalization) db.cards[id] = withOfficialLocalizationStatus(db.cards[id]);
       for (const key of ['skillsJp', 'skillsZh', 'nameZh', 'ytStats']) {
         if (db.cards[id][key] == null) delete db.cards[id][key];
       }
@@ -405,8 +409,33 @@ export function syncOfficialCatalogToDatabase({
   };
 }
 
+// Seed names for newly discovered products from the same validated official
+// metadata as the cards. Preserve existing reviewed display labels.
+export function addDiscoveredOfficialSeriesNames(meta, displayNames) {
+  const next = { ...displayNames };
+  for (const { code, name } of meta.seriesStats ?? []) {
+    if (typeof code !== 'string' || !/^h[A-Za-z]{1,4}\d{0,3}$/.test(code) ||
+        typeof name !== 'string' || !name.trim() || Object.hasOwn(next, code)) continue;
+    const source = name.trim().replace(/^【[^】]*】/u, '').trim();
+    const booster = source.match(/^ブースターパック「(.+)」$/u) || source.match(/^ブースターパック\s+(.+)$/u);
+    const label = booster ? booster[1] : source;
+    if (label) next[code] = label;
+  }
+  return next;
+}
+
 function main() {
-  const result = syncOfficialCatalogToDatabase();
+  // Fail before writing the database if its companion series index is invalid.
+  const seriesPath = path.join(path.dirname(dbPath), 'series-names.json');
+  const currentSeries = readJson(seriesPath);
+  if (!currentSeries || typeof currentSeries !== 'object' || Array.isArray(currentSeries)) {
+    throw new Error('invalid data/series-names.json: expected a product-name map');
+  }
+  const nextSeries = addDiscoveredOfficialSeriesNames(readJson(path.join(officialDir, '_meta.json')), currentSeries);
+  const result = syncOfficialCatalogToDatabase({ allowExplicitPendingLocalization: true });
+  if (Object.keys(nextSeries).length !== Object.keys(currentSeries).length) {
+    writeJsonAtomic(seriesPath, Object.fromEntries(Object.entries(nextSeries).sort(([a], [b]) => a.localeCompare(b))));
+  }
   console.log(`✓ synced ${result.upserted} official sourceProduct printings into data/database.json (totalCards=${result.totalCards}; preservedSell=${result.sellPreserved}; pruned=${result.pruned}; ytStatsBroadcast=${result.ytStatsBroadcast})`);
   console.log(`[buyPriceHistory] Carried ${result.buyPriceHistory.observations} observations onto ${result.buyPriceHistory.cards} rebuilt printings (identity mismatches refused: ${result.buyPriceHistory.skippedIdentityMismatch})`);
 }

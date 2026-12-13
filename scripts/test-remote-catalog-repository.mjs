@@ -20,6 +20,7 @@ import crypto from 'node:crypto';
 import { createCatalogRepository } from '../src/services/catalog/catalogRepository.ts';
 import { PRODUCTION_ORIGIN } from '../src/config/apiOrigin.ts';
 import { buildNativeCatalogRelease } from './lib/native-catalog-publish.mjs';
+import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 
 const MANIFEST_URL = `${PRODUCTION_ORIGIN}/data/catalog/manifest.json`;
 const sha256 = async (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
@@ -471,6 +472,36 @@ await test('the publisher\'s real output is accepted by the client contract (san
   assert.ok(!('priceHistory' in c) && !('buyPrice' in c) && !('_rawPricesArchive' in c), 'published asset is sanitized');
   assert.equal(repo.getSnapshot().dataObservedAt, OBS_A);
   assert.equal(repo.getSnapshot().publishedAt, '2026-11-06T10:00:00.000Z');
+});
+
+await test('an installed client accepts a source-backed pending card, then receives its reviewed effects without reinstalling', async () => {
+  const { repo, net, clock } = setup();
+  const id = 'hBP99-003_hBP99';
+  const source = { ...card(id, 'hBP99'), skillsJp: { abilityText: 'テキスト' } };
+  delete source.sellPrice;
+  source.prices = [];
+  const pending = withOfficialLocalizationStatus(source);
+  const attach = (canonical, now) => {
+    const release = buildNativeCatalogRelease({ canonical, seriesNames: NAMES_A, now: new Date(now) });
+    net.routes.set(MANIFEST_URL, () => resp(200, JSON.stringify(release.manifest)));
+    for (const asset of release.assets) net.routes.set(`${PRODUCTION_ORIGIN}/${asset.rel}`, () => resp(200, asset.text));
+  };
+  assert.equal((await repo.loadSnapshot()).database.cards[id], undefined);
+  attach(catalogDb(OBS_A, [pending]), '2026-11-03');
+  assert.equal((await repo.refresh()).status, 'updated');
+  const installed = (await repo.loadSnapshot()).database.cards[id];
+  assert.equal(installed.cardNumber, 'hBP99-003');
+  assert.equal(installed.skillsJp.abilityText, 'テキスト');
+  assert.match(installed.skillsZh.abilityText, /待審校/);
+  assert.equal(installed.sellPrice, undefined);
+  clock.t += 60_001;
+  const reviewed = withOfficialLocalizationStatus({ ...pending, nameZh: '測試卡', skillsZh: { abilityText: '已審校效果' } });
+  attach(catalogDb(OBS_B, [reviewed]), '2026-11-06');
+  assert.equal((await repo.refresh()).status, 'updated');
+  const updated = (await repo.loadSnapshot()).database.cards[id];
+  assert.equal(updated.nameZh, '測試卡');
+  assert.equal(updated.skillsZh.abilityText, '已審校效果');
+  assert.equal(updated.localizationPending, undefined);
 });
 
 await test('a throwing change listener does not break the commit', async () => {
