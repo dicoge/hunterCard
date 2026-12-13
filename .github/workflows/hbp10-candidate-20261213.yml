@@ -1,0 +1,54 @@
+name: Generate verified hBP10 candidate
+on:
+  push:
+    branches: ['ops/hbp10-candidate-20261213']
+    paths: ['.github/workflows/hbp10-candidate-20261213.yml']
+permissions:
+  contents: write
+jobs:
+  generate:
+    if: github.repository == 'dicoge/hunterCard' && github.ref == 'refs/heads/ops/hbp10-candidate-20261213'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8817f13ad9b8e04affa62b11cd2358782d6e4dcc
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4 - 22'
+      - name: Reproduce official catalog data on the exact repair commit
+        run: |
+          set -euo pipefail
+          node scripts/scrape-official-cards.js --check-production=https://holohunter.dicoge.com/data/database.json --report-production-lag
+          node scripts/enrich-official-effects.mjs
+          node scripts/sync-official-catalog-to-database.mjs
+          node scripts/merge-buy-prices.js
+          node scripts/generate-native-database.mjs
+          node scripts/verify-official-catalog-completeness.mjs
+          node scripts/verify-deployment-data.mjs
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const json=(file)=>JSON.parse(readFileSync(file,'utf8'));
+          const meta=json('data/official/_meta.json');
+          const h=meta.seriesStats.find(s=>s.code==='hBP10');
+          assert(h && h.ingestedCount >= 112 && h.missingCount === 0);
+          assert.equal(h.ingestedCount,h.expectedCount);
+          assert.equal(json('data/official/hBP10.json').length,h.ingestedCount);
+          assert.equal(json('data/database.json').lastUpdated,json('public/data/database.json').lastUpdated);
+          console.log('Verified hBP10 rows:',h.ingestedCount);
+          NODE
+      - name: Save only validated data on an isolated branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8817f13ad9b8e04affa62b11cd2358782d6e4dcc
+          git add -- data/official/ data/series-names.json data/effects-jp.json data/effects-zh.json data/database.json data/price-rejections.json public/data/database.json docs/audits/official-catalog-audit.json docs/audits/official-production-lag-state.json
+          git diff --cached --quiet && { echo 'No data candidate'; exit 1; }
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: refresh verified official catalog and hBP10'
+          gh auth setup-git --hostname github.com
+          git push origin HEAD:refs/heads/ops/hbp10-verified-20261213
+          git rev-parse HEAD
