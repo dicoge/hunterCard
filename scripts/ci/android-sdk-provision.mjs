@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 /**
  * android-sdk-provision.mjs — install EXACTLY `ndk;27.1.12297006` and `cmake;3.22.1` on an
- * ephemeral GitHub-hosted Linux runner for the PR #284 branch or an ordinary push to main of this
- * repository (ci.yml / build-android.yml only; 2026-11-10 follow-up), ONLY after proving from the
- * official repository metadata that these packages are bound to terms the repository already
- * evidences and the runner has already accepted (2026-11-08; owner-approved for these two
- * packages on ephemeral CI only).
+ * ephemeral GitHub-hosted Linux runner. For same-repository PRs into main/staging and the
+ * existing main push workflows, use only the two approved packages, and only when the
+ * pinned official metadata proves their terms were already accepted by the runner.
  *
  * It never accepts terms: no `--licenses`, no `yes`, stdin closed (a licence prompt reads EOF and
  * the install is refused), no write / removal / rewrite under licenses/ (state snapshotted before
@@ -14,15 +12,9 @@
  * own step and re-validates every package.xml, tool and licence binding before Gradle.
  *
  * Pre-install checks (any failure → exit 2, nothing installed):
- *   - context: Linux, GITHUB_ACTIONS=true, RUNNER_ENVIRONMENT=github-hosted, and EITHER a
- *     pull_request event from THIS repository on branch fix/last-known-price-20261107 (or, PR #287
- *     repair R2, a daily data branch matching exactly bot/scrape/YYYY-MM-DD with a real date, same
- *     repository, base main — env head == event head; or, 2026-11-11, exactly PR #288 from
- *     fix/price-hints-20261110 into main: number 288 in GITHUB_REF and the event, same-repo head
- *     and base), OR a push
- *     event to refs/heads/main of THIS repository (no head ref, not a fork) whose workflow is
- *     ci.yml or build-android.yml at refs/heads/main. Any other event (workflow_dispatch, schedule,
- *     pull_request_target, …), ref, tag, branch, fork or workflow is refused;
+ *   - context: a GitHub-hosted Linux runner, normal ci.yml packaging on a same-repository
+ *     PR into main/staging (verified event, head/base, number and merge ref), or one of
+ *     the original two push-to-main workflows. No forks, pull_request_target, or dispatch;
  *   - SDK root: the hosted runner's fixed path, a real directory (no symlink), env (if set) equal
  *     to it; sdkmanager, licenses/, ndk/, cmake/ resolve inside it;
  *   - metadata: the one pinned official URL over HTTPS, host pinned, no redirect, size capped;
@@ -57,53 +49,9 @@ export const METADATA_URL = 'https://dl.google.com/android/repository/repository
 export const METADATA_HOST = 'dl.google.com';
 export const METADATA_MAX_BYTES = 32 * 1024 * 1024;
 export const HOSTED_SDK_ROOT = '/usr/local/lib/android/sdk';
-export const ALLOWED_BRANCH = 'fix/last-known-price-20261107';
-/**
- * 2026-11-10 (PR #287 repair R2; standing owner CI exception for these SAME two packages): the
- * daily data handoff family `bot/scrape/YYYY-MM-DD` that local-scrape-and-push.sh pushes
- * (`${ISOLATED_BRANCH_PREFIX}/$(date +%Y-%m-%d)`). Anchored, whole-ref match of a REAL calendar date
- * (2020–2099); same repository; base must be main. Not a prefix grant: `bot/scrape/x`,
- * `bot/scrape/2026-11-10-x`, `bot/scrape/2026-02-30`, forks, other bases are refused. This is the
- * recurring daily CI root cause only — no other package, term, workflow or access is added.
- */
-export const DAILY_DATA_BRANCH_RE = /^bot\/scrape\/(20[2-9]\d)-(\d{2})-(\d{2})$/;
-export function isDailyDataBranch(ref) {
-  const m = typeof ref === 'string' ? DAILY_DATA_BRANCH_RE.exec(ref) : null;
-  if (!m) return false;
-  const [y, mo, d] = m.slice(1).map(Number);
-  const dt = new Date(Date.UTC(y, mo - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
-}
-/**
- * 2026-11-11 (PR #288, user-prioritised corrected test build; standing owner CI exception for these
- * SAME two packages, no new term): EXACTLY the same-repository pull request #288 from
- * `fix/price-hints-20261110` into main. All of the following must hold, in env AND in the event
- * payload: head ref == this branch, PR number == 288 (`GITHUB_REF` refs/pull/288/merge, event
- * `number` and `pull_request.number`), base main of this repository, head repository == this
- * repository. Any other branch / number / base / repo / fork / event is refused.
- */
-export const PR288_BRANCH = 'fix/price-hints-20261110';
-export const PR288_NUMBER = 288;
-/**
- * 2026-11-30 (owner approval, 21:49 Taipei): the SAME standing exception, for exactly two more
- * same-repository pull requests into main, each pinned by number AND branch exactly like #288:
- *   - PR #293 `fix/ent07-own-promo-retention` (ent07 last-known price retention + daily data)
- *   - PR #291 `fix/web-desktop-no-bottom-nav-20261130` (web desktop navigation)
- * Same two packages, same terms proof; no other branch, number, base, repository or event.
- */
-export const PINNED_PRS = Object.freeze({
-  [PR288_NUMBER]: PR288_BRANCH,
-  293: 'fix/ent07-own-promo-retention',
-  291: 'fix/web-desktop-no-bottom-nav-20261130',
-  // 2026-12-01 (owner approval): PR #295 (colourless icon mapping, catalog-update spec,
-  // Torecolo honest client identification) — same pin shape, same two packages, same terms proof.
-  295: 'fix/official-colorless-null-icon',
-});
-const pinnedNumberForBranch = (ref) => {
-  for (const [n, b] of Object.entries(PINNED_PRS)) if (b === ref) return Number(n);
-  return null;
-};
-const isAllowedPrBranch = (ref) => ref === ALLOWED_BRANCH || pinnedNumberForBranch(ref) !== null || isDailyDataBranch(ref);
+const REPOSITORY = 'dicoge/huntercard';
+const PR_BASES = new Set(['main', 'staging']);
+const ownRepo = (name) => typeof name === 'string' && name.toLowerCase() === REPOSITORY;
 export const ALLOWED_PUSH_REF = 'refs/heads/main';
 /** The only workflows (on main) whose push run may provision (2026-11-10 follow-up). */
 export const ALLOWED_PUSH_WORKFLOWS = Object.freeze(['.github/workflows/ci.yml', '.github/workflows/build-android.yml']);
@@ -119,22 +67,13 @@ export function assertContext({ env, platform, readFile = (f) => fs.readFileSync
   if (env.RUNNER_ENVIRONMENT !== 'github-hosted') refuse(`RUNNER_ENVIRONMENT=${env.RUNNER_ENVIRONMENT}: only an ephemeral GitHub-hosted runner`);
   if (env.RUNNER_OS !== 'Linux') refuse(`RUNNER_OS=${env.RUNNER_OS}`);
   const ev = env.GITHUB_EVENT_NAME;
-  if (ev !== 'pull_request' && ev !== 'push') refuse(`event ${ev}: pull_request (PR 284 branch) or push to main only`);
-  if (ev === 'pull_request' && !isAllowedPrBranch(env.GITHUB_HEAD_REF)) refuse(`branch ${env.GITHUB_HEAD_REF}: only ${ALLOWED_BRANCH} or bot/scrape/YYYY-MM-DD (or ${PR288_BRANCH} as PR #${PR288_NUMBER})`);
-  if (ev === 'pull_request' && isDailyDataBranch(env.GITHUB_HEAD_REF) && env.GITHUB_BASE_REF !== 'main') {
-    refuse(`base ${env.GITHUB_BASE_REF}: a daily data branch may provision only for a pull request into main`);
-  }
-  const pinnedNumber = ev === 'pull_request' ? pinnedNumberForBranch(env.GITHUB_HEAD_REF) : null;
-  if (pinnedNumber !== null) {
-    const branch = env.GITHUB_HEAD_REF;
-    const mergeRef = `refs/pull/${pinnedNumber}/merge`;
-    if (env.GITHUB_BASE_REF !== 'main') refuse(`base ${env.GITHUB_BASE_REF}: ${branch} may provision only as PR #${pinnedNumber} into main`);
-    if (env.GITHUB_REF !== mergeRef) refuse(`ref ${env.GITHUB_REF}: ${branch} may provision only as PR #${pinnedNumber} (${mergeRef})`);
-  }
+  if (ev !== 'pull_request' && ev !== 'push') refuse(`event ${ev}: normal same-repository pull_request or push to main only`);
+  const repo = env.GITHUB_REPOSITORY;
+  if (!ownRepo(repo)) refuse('only the HoloHunter repository may provision');
   if (ev === 'push') {
     if (env.GITHUB_REF !== ALLOWED_PUSH_REF) refuse(`push ref ${env.GITHUB_REF}: only ${ALLOWED_PUSH_REF}`);
     if (env.GITHUB_HEAD_REF) refuse('push event must not carry a head ref');
-    if (!ALLOWED_PUSH_WORKFLOWS.some((w) => env.GITHUB_WORKFLOW_REF === `${env.GITHUB_REPOSITORY}/${w}@${ALLOWED_PUSH_REF}`)) {
+    if (!ALLOWED_PUSH_WORKFLOWS.some((w) => env.GITHUB_WORKFLOW_REF === `${repo}/${w}@${ALLOWED_PUSH_REF}`)) {
       refuse(`workflow ${env.GITHUB_WORKFLOW_REF}: only ci.yml / build-android.yml on main`);
     }
   }
@@ -145,24 +84,28 @@ export function assertContext({ env, platform, readFile = (f) => fs.readFileSync
     refuse('GITHUB_EVENT_PATH unreadable');
   }
   if (ev === 'pull_request') {
-    const head = event?.pull_request?.head;
-    if (!head || !isAllowedPrBranch(head.ref) || head.ref !== env.GITHUB_HEAD_REF || head.repo?.full_name !== env.GITHUB_REPOSITORY) {
-      refuse('pull request head is not this repository\'s allowed branch (fork or other branch)');
+    const pr = event?.pull_request;
+    const { head, base } = pr ?? {};
+    if (!ownRepo(event?.repository?.full_name) || event.repository.fork === true ||
+        !ownRepo(head?.repo?.full_name) || head.repo.fork === true ||
+        !ownRepo(base?.repo?.full_name) || base.repo.fork === true) {
+      refuse('pull request must have this repository as event, head and base (no forks)');
     }
-    const base = event?.pull_request?.base;
-    if (isDailyDataBranch(head.ref) && (base?.ref !== 'main' || base?.ref !== env.GITHUB_BASE_REF || base?.repo?.full_name !== env.GITHUB_REPOSITORY)) {
-      refuse('pull request base is not this repository\'s main for the daily data branch');
+    if (!head.ref || head.ref !== env.GITHUB_HEAD_REF || base.ref !== env.GITHUB_BASE_REF || !PR_BASES.has(base.ref)) {
+      refuse('pull request head/base must match the event and target main or staging');
     }
-    const headPinned = pinnedNumberForBranch(head.ref);
-    if (headPinned !== null) {
-      const pr = event.pull_request;
-      if (pr.number !== headPinned || event.number !== headPinned
-          || base?.ref !== 'main' || base?.ref !== env.GITHUB_BASE_REF || base?.repo?.full_name !== env.GITHUB_REPOSITORY) {
-        refuse(`pull request is not this repository's PR #${headPinned} from ${head.ref} into main`);
-      }
+    const number = pr.number;
+    const mergeRef = `refs/pull/${number}/merge`;
+    if (!Number.isSafeInteger(number) || number <= 0 || event.number !== number || env.GITHUB_REF !== mergeRef) {
+      refuse('pull request number must match the event and merge ref');
     }
-  } else if (event?.ref !== ALLOWED_PUSH_REF || event?.repository?.full_name !== env.GITHUB_REPOSITORY || event?.repository?.fork === true) {
-    refuse('push event is not this repository\'s main');
+    const refs = [mergeRef, `refs/heads/${base.ref}`];
+    if (env.GITHUB_JOB !== 'release-apk-postpackage-guard' ||
+        !refs.some((ref) => env.GITHUB_WORKFLOW_REF === `${repo}/.github/workflows/ci.yml@${ref}`)) {
+      refuse('pull request provisioning is only permitted in the ci.yml packaging job');
+    }
+  } else if (event?.ref !== ALLOWED_PUSH_REF || !ownRepo(event?.repository?.full_name) || event?.repository?.fork === true) {
+    refuse("push event is not this repository's main");
   }
 }
 
