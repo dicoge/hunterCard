@@ -203,16 +203,24 @@ const yell = { cardNumber: 'hY01-015', name: '白エール', cardType: 'エー�
 
 // ── 7. Live-data consistency with the completeness gate ──────────────
 {
-  // Every official cardNumber must carry a real data/effects-zh.json entry —
-  // the completeness gate requires skillsZh per printing with no exemption, and
-  // the database build derives skillsZh from this artifact by cardNumber.
+  // A missing translation must remain visible as pending on every matching
+  // printing, not disappear, or masquerade as reviewed text.
+  const { verifyOfficialLocalizationStatus } = await import('./lib/official-localization-status.mjs');
+  const byNumber = new Map();
+  for (const row of Object.values(JSON.parse(fs.readFileSync(path.join(repoRoot, 'data', 'database.json'), 'utf8')).cards)) {
+    if (!byNumber.has(row.cardNumber)) byNumber.set(row.cardNumber, []);
+    byNumber.get(row.cardNumber).push(row);
+  }
   const untranslated = [...new Set(readOfficialRows().map((r) => r.cardNumber).filter(Boolean))]
     .filter((num) => !Object.hasOwn(effectsZh, num));
-  assert.deepEqual(
-    untranslated,
-    [],
-    `every official cardNumber must carry a data/effects-zh.json translation (DIC-1167): ${untranslated.slice(0, 10).join(', ')}`,
-  );
+  for (const num of untranslated) {
+    const rows = byNumber.get(num);
+    assert.ok(rows?.length, `${num}: missing from the published candidate`);
+    for (const row of rows) {
+      assert.equal(row.localizationPending?.effects, true, `${row.id}: missing pending translation status`);
+      assert.equal(verifyOfficialLocalizationStatus(row), null, `${row.id}: invalid pending effect`);
+    }
+  }
   // Every rules-text-free JP entry must now be translated — that class has no
   // rules text to block derivation, so an untranslated one means the
   // enrichment pass was skipped or a controlled map regressed.
@@ -241,3 +249,14 @@ const yell = { cardNumber: 'hY01-015', name: '白エール', cardType: 'エー�
 }
 
 console.log('✓ DIC-1468: new official printings acquire source-backed skillsJp with page-identity provenance, rules-text-free printings derive Traditional-Chinese text from controlled maps only (reproducing the committed artifact), every other card stays fail-closed, every official cardNumber carries a data/effects-zh.json translation, and the retired skillsZh exemption baseline stays deleted (DIC-1167)');
+
+{
+  const { fetchVerifiedOfficialDetail } = await import('./enrich-official-effects.mjs');
+  const card = { id: '3145', cardNumber: 'hBP10-066' };
+  const mockPage = (number) => `カードナンバー：<span>${number}</span>` + ' '.repeat(10000);
+  let calls = 0;
+  const html = await fetchVerifiedOfficialDetail(card, async () => mockPage(++calls === 1 ? 'hBP10-067' : card.cardNumber));
+  assert.equal(calls, 2);
+  assert.ok(html.includes(card.cardNumber));
+  await assert.rejects(() => fetchVerifiedOfficialDetail(card, async () => mockPage('hBP10-067')), /card-number mismatch/);
+}

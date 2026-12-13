@@ -24,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCompletenessGate } from './verify-official-catalog-completeness.mjs';
+import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMG = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hZZ99/hZZ99-001_OUR.png';
@@ -133,6 +134,36 @@ function makeFixture(mutate = () => {}) {
   assert.throws(() => runCompletenessGate(noNameZh), /missing nameZh/);
   const noSkillsJp = makeFixture((f) => { delete f.db.cards.a.skillsJp; });
   assert.throws(() => runCompletenessGate(noSkillsJp), /missing skillsJp/);
+}
+
+// New printings can publish only with visible, source-backed pending text.
+{
+  function pending(row) {
+    const { nameZh, skillsZh, ...withoutTranslation } = row;
+    return withOfficialLocalizationStatus(withoutTranslation);
+  }
+  const ready = makeFixture((f) => { f.db.cards.b = pending(f.db.cards.b); });
+  assert.match(runCompletenessGate(ready), /1 explicitly pending translations/);
+  for (const corrupt of [
+    (row) => { delete row.skillsJp; },
+    (row) => { delete row.localizationPending; },
+    (row) => { row.nameZh = 'テスト'; },
+    (row) => { row.skillsZh.abilityText = '未審校的任意規則'; },
+  ]) {
+    const invalid = makeFixture((f) => {
+      f.db.cards.b = pending(f.db.cards.b);
+      corrupt(f.db.cards.b);
+    });
+    assert.throws(() => runCompletenessGate(invalid), /official-row completeness/);
+  }
+  const resolved = withOfficialLocalizationStatus({
+    ...pending({ cardNumber: 'hZZ99-001', skillsJp: { abilityText: 'テキスト' } }),
+    nameZh: '測試',
+    skillsZh: { abilityText: '審校後的規則' },
+  });
+  assert.equal(resolved.localizationPending, undefined);
+  assert.equal(resolved.nameZh, '測試');
+  assert.equal(resolved.skillsZh.abilityText, '審校後的規則');
 }
 
 // ── 5. The shipped repo really left the incident state ───────────────

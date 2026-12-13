@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { verifyOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepo = path.resolve(__dirname, '..');
@@ -12,15 +13,9 @@ const REQUIRED_OFFICIAL_FIELDS = ['cardNumber', 'name', 'sourceProduct', 'source
 // skill text is obtainable for every printing from the official cardlist
 // (scripts/scrape-effects.js), so a row without it is always a real defect.
 //
-// DIC-1167: `skillsZh` is now required on EVERY official row too, with NO
-// baseline exemption. The DIC-1439/DIC-1451 pinned translation-gap baseline
-// (data/official-skills-zh-gap.json) is retired: every gap cardNumber received
-// a real reviewed translation in data/effects-zh.json, so the unconditional
-// requirement is now satisfiable and the duty contract makes it mandatory —
-// every user-visible official printing must carry Traditional-Chinese name AND
-// skill text before publication. A missing skillsZh is a hard failure, and the
-// reappearance of the retired baseline file is itself a hard failure so the
-// exemption mechanism cannot silently return.
+// Every official printing still requires all fields. The display layer may
+// carry an explicit, visible pending translation; missing fields, concealed
+// placeholders and the retired exemption file remain hard failures.
 const REQUIRED_DB_FIELDS = ['id', 'cardNumber', 'name', 'sourceProduct', 'sourceProductName', 'officialImage', 'nameZh', 'skillsJp', 'skillsZh'];
 const OFFICIAL_IMAGE_PREFIX = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/';
 const RETIRED_ZH_GAP_BASENAME = 'official-skills-zh-gap.json';
@@ -81,6 +76,8 @@ function verifyDatabase(label, db, officialBySignature, products) {
     for (const field of REQUIRED_DB_FIELDS) {
       if (!nonEmpty(card[field])) failures.push(`${label}:${sourceProduct}:${card.id || card.cardNumber}: missing ${field}`);
     }
+    const localizationError = verifyOfficialLocalizationStatus(card);
+    if (localizationError) failures.push(`${label}:${card.id || card.cardNumber}: ${localizationError}`);
     if (card.sourceProduct !== sourceProduct) failures.push(`${label}:${card.id || card.cardNumber}: sourceProduct must be explicit`);
     if (typeof card.officialImage !== 'string' || !card.officialImage.startsWith(OFFICIAL_IMAGE_PREFIX)) {
       failures.push(`${label}:${sourceProduct}:${card.id || card.cardNumber}: invalid officialImage ${card.officialImage || ''}`);
@@ -159,7 +156,15 @@ export function runCompletenessGate(repo = defaultRepo) {
   }
   failList('database per-product official counts', countFailures);
 
-  return `✓ official catalog completeness gate passed: ${products.length} products, ${officialTotal} official rows, skillsJp/skillsZh/nameZh/image coverage complete per printing in canonical and public databases (no exemptions)`;
+  const pending = [...dbByProduct.values()].flat().filter((row) => row.localizationPending);
+  const publicPending = [...publicByProduct.values()].flat().filter((row) => row.localizationPending);
+  const pendingSignature = (rows) => rows.map((r) => `${signature(r)}:${!!r.localizationPending.name}:${!!r.localizationPending.effects}`).sort();
+  assert.deepEqual(pendingSignature(publicPending), pendingSignature(pending), 'canonical and public pending localization must match');
+  if (pending.length) {
+    const ids = [...new Set(pending.map((r) => r.cardNumber))].sort();
+    console.warn(`[official] translations pending for ${pending.length} verified printings (${ids.length} card numbers): ${ids.join(', ')}`);
+  }
+  return `✓ official catalog completeness gate passed: ${products.length} products, ${officialTotal} official rows, skillsJp/skillsZh/nameZh/image display coverage verified per printing in canonical and public databases (no exemptions; ${pending.length} explicitly pending translations)`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

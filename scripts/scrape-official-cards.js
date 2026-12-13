@@ -328,6 +328,7 @@ async function main() {
   const onlyArg = argValue('--only');
   const only = onlyArg ? new Set(onlyArg.split(',').map((s) => s.trim()).filter(Boolean)) : null;
   const productionUrl = argValue('--check-production');
+  const recovery = process.argv.includes('--report-production-lag');
 
   const discovered = await discoverExpansions();
   const expansions = only ? discovered.filter((e) => only.has(e.code)) : discovered;
@@ -379,10 +380,19 @@ async function main() {
   const auditPath = path.join(AUDIT_DIR, 'official-catalog-audit.json');
   fs.writeFileSync(auditPath, `${JSON.stringify(auditReport, null, 2)}\n`, 'utf8');
 
-  const productionMissing = await checkProductionLag(meta, productionUrl);
+  let productionMissing;
+  try {
+    productionMissing = await checkProductionLag(meta, productionUrl);
+  } catch (err) {
+    if (!recovery) throw err;
+    console.warn(`[official] production comparison unavailable; upstream validation still required: ${err.message}`);
+    productionMissing = [];
+  }
   if (productionMissing.length) {
     fs.writeFileSync(path.join(AUDIT_DIR, 'official-production-lag.json'), `${JSON.stringify({ generatedAt: new Date().toISOString(), missing: productionMissing }, null, 2)}\n`, 'utf8');
-    throw new Error(`official expansion(s) missing from production after 24h: ${productionMissing.map((m) => m.code).join(', ')}`);
+    const message = `official expansion(s) missing from production beyond lag threshold: ${productionMissing.map((m) => m.code).join(', ')}`;
+    if (!recovery) throw new Error(message);
+    console.warn(`[official] ${message}; continuing the recovery candidate`);
   }
 
   if (hasFailure) throw new Error(`official catalog audit failed; see ${path.relative(REPO, auditPath)}`);

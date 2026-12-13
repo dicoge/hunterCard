@@ -88,6 +88,28 @@ export function cardNumberDeclaredOnPage(html, cardNumber) {
   return match[1] === cardNumber;
 }
 
+/** Retry transient wrong/empty payloads from the official detail endpoint;
+ * never return mismatched text, including after the final attempt. */
+export async function fetchVerifiedOfficialDetail(card, fetchDetail = fetchUrlOnce, attempts = 3) {
+  if (typeof card?.id !== 'string' || !/^\d+$/.test(card.id)) throw new Error('invalid official detail id');
+  const url = `${BASE_URL}${card.id}`;
+  let reason = 'empty page';
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const html = await fetchDetail(url);
+      if (!html || html.length < MIN_PAGE_BYTES) reason = 'empty page';
+      else if (!cardNumberDeclaredOnPage(html, card.cardNumber)) reason = 'card-number mismatch';
+      else return html;
+    } catch (error) {
+      reason = error.message;
+    }
+    if (attempt + 1 < attempts && fetchDetail === fetchUrlOnce) {
+      await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_MS));
+    }
+  }
+  throw new Error(`${card.cardNumber}: detail page ${url}: ${reason}`);
+}
+
 /** Null-prototype JSON map load (DIC-1417), `{}`-shaped default when absent. */
 export function loadJsonMap(file) {
   if (!fs.existsSync(file)) return Object.create(null);
@@ -171,6 +193,8 @@ function fetchUrl(url, retries = MAX_RETRIES) {
   });
 }
 
+const fetchUrlOnce = (url) => fetchUrl(url, 0);
+
 async function main() {
   const deriveOnly = process.argv.includes('--derive-only');
   console.log('=== official catalog effects enrichment (DIC-1468) ===');
@@ -193,32 +217,18 @@ async function main() {
     console.log(`[jp] acquiring ${todo.length} missing cardNumber(s) from the official cardlist`);
     for (let i = 0; i < todo.length; i++) {
       const card = todo[i];
-      const url = `${BASE_URL}${card.id}`;
+
       process.stdout.write(`  [${i + 1}/${todo.length}] ${card.cardNumber} ${card.name} ... `);
       try {
-        const html = await fetchUrl(url);
-        if (!html || html.length < MIN_PAGE_BYTES) {
-          process.stdout.write('FAIL (empty page)\n');
-          failures.push(`${card.cardNumber}: detail page ${url} returned ${html ? html.length : 0} bytes`);
-        } else if (!cardNumberDeclaredOnPage(html, card.cardNumber)) {
-          // Cross-printing guard: never accept skills from a page that does
-          // not declare the cardNumber we asked for.
-          process.stdout.write('FAIL (card-number mismatch)\n');
-          failures.push(`${card.cardNumber}: detail page ${url} does not declare cardNumber ${card.cardNumber}`);
-        } else {
-          const parsed = parseCardPage(html, card);
-          if (parsed.cardNumber !== card.cardNumber) {
-            process.stdout.write('FAIL (parsed identity drift)\n');
-            failures.push(`${card.cardNumber}: parsed entry claims ${parsed.cardNumber}`);
-          } else {
-            effectsJp[card.cardNumber] = parsed;
-            acquired++;
-            process.stdout.write('OK\n');
-          }
-        }
+        const html = await fetchVerifiedOfficialDetail(card);
+        const parsed = parseCardPage(html, card);
+        if (parsed.cardNumber !== card.cardNumber) throw new Error('parsed identity drift');
+        effectsJp[card.cardNumber] = parsed;
+        acquired++;
+        process.stdout.write('OK\n');
       } catch (err) {
         process.stdout.write(`FAIL (${err.message})\n`);
-        failures.push(`${card.cardNumber}: ${err.message}`);
+        failures.push(err.message);
       }
       if (i < todo.length - 1) await new Promise((r) => setTimeout(r, RATE_LIMIT_MS));
     }
@@ -235,13 +245,9 @@ async function main() {
   } else {
     console.log('[zh] no rules-text-free cardNumber needed derivation');
   }
-  console.log(`[zh] ${skipped.length} cardNumber(s) stay fail-closed (rules text present or unresolved controlled term)`);
+  console.log(`[zh] ${skipped.length} cardNumber(s) require translation review (rules text present or unresolved controlled term)`);
   if (skipped.length) {
-    // DIC-1167: there is no exemption baseline any more. A rules-text card
-    // without a reviewed data/effects-zh.json translation will fail
-    // verify-official-catalog-completeness.mjs, so say it here where the
-    // pipeline operator can see the acquisition duty explicitly.
-    console.log('[zh] fail-closed cardNumbers need a reviewed data/effects-zh.json translation before the completeness gate will pass (DIC-1167: no baseline exemption exists)');
+    console.log('[zh] source-verified new cards may show a pending label; write reviewed effects to data/effects-zh.json to replace the label');
   }
 
   if (failures.length) {

@@ -17,6 +17,7 @@ import https from 'https';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { addZhNames } from './add-zh-names.js';
+import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 import { computeGrowthDeltas } from './lib/yt-growth.js';
 import { canonicalVariantKey, normalizeRarityCode } from './lib/variant-key.js';
 import { isCanonicalCardNumber, canonicalizeCardNumber, CANONICAL_CARD_NUMBER_RE } from './lib/card-number.js';
@@ -2902,6 +2903,12 @@ async function buildDatabase() {
     for (const [cardId, card] of Object.entries(database.cards)) {
       if (withZh.cards?.[cardId]?.nameZh !== undefined) {
         card.nameZh = withZh.cards[cardId].nameZh;
+      }
+      // A price refresh must not drop pending-card visibility or leave stale
+      // markers when the new reviewed name/skills have just been attached.
+      if (card.sourceProduct && typeof card.officialImage === 'string' &&
+          card.officialImage.startsWith('https://hololive-official-cardgame.com/wp-content/images/cardlist/')) {
+        database.cards[cardId] = withOfficialLocalizationStatus(card);
       }
     }
   } catch (err) {
