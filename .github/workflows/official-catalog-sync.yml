@@ -32,6 +32,7 @@ env:
   # longer part of this set and must never be committed again.)
   SYNC_PATHS: >-
     data/official/
+    data/series-names.json
     data/effects-jp.json
     data/effects-zh.json
     data/database.json

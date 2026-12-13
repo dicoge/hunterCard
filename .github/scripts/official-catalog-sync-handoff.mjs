@@ -50,6 +50,7 @@ import process from 'node:process';
 // committed again — skillsZh is required per printing with no exemption.)
 export const SYNC_PATHS = Object.freeze([
   'data/official/',
+  'data/series-names.json',
   'data/effects-jp.json',
   'data/effects-zh.json',
   'data/database.json',

@@ -409,8 +409,29 @@ export function syncOfficialCatalogToDatabase({
   };
 }
 
+// Seed names for newly discovered products from the same validated official
+// metadata as the cards. Preserve existing reviewed display labels.
+export function addDiscoveredOfficialSeriesNames(meta, displayNames) {
+  const next = { ...displayNames };
+  for (const { code, name } of meta.seriesStats ?? []) {
+    if (typeof code !== 'string' || !/^h[A-Za-z]{1,4}\d{0,3}$/.test(code) ||
+        typeof name !== 'string' || !name.trim() || Object.hasOwn(next, code)) continue;
+    const source = name.trim().replace(/^【[^】]*】/u, '').trim();
+    const booster = source.match(/^ブースターパック「(.+)」$/u) || source.match(/^ブースターパック\s+(.+)$/u);
+    const label = booster ? booster[1] : source;
+    if (label) next[code] = label;
+  }
+  return next;
+}
+
 function main() {
   const result = syncOfficialCatalogToDatabase({ allowExplicitPendingLocalization: true });
+  const seriesPath = path.join(path.dirname(dbPath), 'series-names.json');
+  const currentSeries = readJson(seriesPath);
+  const nextSeries = addDiscoveredOfficialSeriesNames(readJson(path.join(officialDir, '_meta.json')), currentSeries);
+  if (Object.keys(nextSeries).length !== Object.keys(currentSeries).length) {
+    writeJsonAtomic(seriesPath, Object.fromEntries(Object.entries(nextSeries).sort(([a], [b]) => a.localeCompare(b))));
+  }
   console.log(`✓ synced ${result.upserted} official sourceProduct printings into data/database.json (totalCards=${result.totalCards}; preservedSell=${result.sellPreserved}; pruned=${result.pruned}; ytStatsBroadcast=${result.ytStatsBroadcast})`);
   console.log(`[buyPriceHistory] Carried ${result.buyPriceHistory.observations} observations onto ${result.buyPriceHistory.cards} rebuilt printings (identity mismatches refused: ${result.buyPriceHistory.skippedIdentityMismatch})`);
 }

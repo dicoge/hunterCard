@@ -102,6 +102,16 @@ assert.ok(auditHEB01, 'audit must include hEB01');
 assert.strictEqual(auditHEB01.expectedCount, 214);
 assert.strictEqual(auditHEB01.ingestedCount, 214);
 assert.strictEqual(auditHEB01.missingCount, 0);
+{
+  const { addDiscoveredOfficialSeriesNames } = await import('./sync-official-catalog-to-database.mjs');
+  const result = addDiscoveredOfficialSeriesNames({ seriesStats: [
+    { code: 'hBP99', name: 'ブースターパック 新パック' },
+    { code: 'hBP01', name: 'Do not overwrite' },
+    { code: '__proto__', name: 'Not a product' },
+  ] }, { hBP01: '原有名稱' });
+  assert.deepEqual(result, { hBP01: '原有名稱', hBP99: '新パック' });
+}
+
 const missingNameZh = Object.values(db.cards || {}).filter((c) => !c.nameZh);
 assert.deepStrictEqual(missingNameZh.map((c) => `${c.id}:${c.name}`), [], 'database must fail closed instead of shipping empty Traditional-Chinese names');
 
