@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { restoreBuyPriceHistory, sanitizeBuyPriceHistory } from './lib/preserve-market-fields.js';
 import { readBuySourceEntries } from './lib/buy-source-cache.js';
 import { normalizeCardNumber } from './lib/variant-key.js';
+import { pendingOfficialName } from './lib/official-localization-status.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -131,6 +132,19 @@ console.log(`  ✓ mutation sensitivity: ${Object.keys(mutations).length}/${Obje
     db.cards[delistedId].buyPriceHistory = { [OLD]: 222 };
     fs.writeFileSync(dbPath, `${JSON.stringify(db, null, 2)}\n`);
 
+    // Force a controlled name to be unavailable in this fixture even after
+    // today's real pending translations have all been reviewed.
+    const mapPath = path.join(sandbox, 'data/character-names-zh.json');
+    const nameMap = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+    const shouldBecomePending = Object.values(db.cards).find(c =>
+      c.id.includes(c.cardNumber + '_' + c.sourceProduct + '_') &&
+      c.sourceProduct === 'hBP01' && c.skillsJp && !c.name.includes('&') &&
+      c.officialImage?.startsWith('https://hololive-official-cardgame.com/wp-content/images/cardlist/') &&
+      nameMap[c.name] === c.nameZh && typeof c.nameZh === 'string');
+    assert.ok(shouldBecomePending, 'fixture needs an exact official printing with a controlled name');
+    delete nameMap[shouldBecomePending.name];
+    fs.writeFileSync(mapPath, JSON.stringify(nameMap));
+
     const fixture = path.join(sandbox, 'yuyu-fixture.json');
     fs.writeFileSync(fixture, JSON.stringify({ prices: {}, totalCards: 0, seriesWithPrices: 0, pricingUnavailable: true }));
     const build = spawnSync(process.execPath, ['scripts/build-database.js'], {
@@ -143,6 +157,11 @@ console.log(`  ✓ mutation sensitivity: ${Object.keys(mutations).length}/${Obje
     assert.match(build.stdout, /\[buyPriceHistory\] Carried [1-9]\d* observations/, 'build must log the carry-over');
 
     const built = JSON.parse(fs.readFileSync(dbPath, 'utf8')).cards;
+    const pending = built[shouldBecomePending.id];
+    assert.equal(pending?.nameZh, pendingOfficialName(shouldBecomePending.cardNumber));
+    assert.equal(pending?.localizationPending?.name, true);
+    assert.equal(pending?.officialImage, shouldBecomePending.officialImage);
+    assert.deepEqual(pending?.skillsJp, shouldBecomePending.skillsJp);
     assert.equal(built[listedId].buyPriceHistory?.[OLD], 111, 'rebuild keeps listed printing history');
     assert.equal(built[listedId].buyPrice, undefined, 'rebuild does not restore the stale buyPrice claim');
     assert.equal(built[delistedId].buyPriceHistory?.[OLD], 222, 'rebuild keeps unlisted printing history');

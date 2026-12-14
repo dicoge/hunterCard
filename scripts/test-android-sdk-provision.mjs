@@ -19,14 +19,8 @@
  *   main push (2026-11-10): push to refs/heads/main of this repository from ci.yml / build-android.yml
  *             only; other refs / tags / forks / dispatch / schedule / other workflows refused; the
  *             terms proof is unchanged (unknown / unaccepted terms STOP before the installer).
- *   daily data family (2026-11-10, PR #287 R2): same-repo bot/scrape/YYYY-MM-DD (anchored, real
- *             calendar date) → main only; malformed / invalid-date / prefix / suffix refs, other or
- *             mismatched base, forks, env/event head mismatch, pull_request_target / dispatch /
- *             schedule refused; a daily ref is no push grant; PR 284 and push paths unchanged.
- *   PR #288 (2026-11-11): exactly same-repo fix/price-hints-20261110 → main as PR 288
- *             (refs/pull/288/merge + event numbers); wrong branch / base / repository / fork /
- *             PR number / missing identity / event refused; terms STOPs kept; no push grant;
- *             the PR 284 / daily / push-main paths still install.
+ *   same-repo PRs into main/staging: feature, official bot and daily branches work;
+ *             mismatched event/ref, fork, other workflows/jobs and new terms stop.
  *   normalization (2026-11-08): the official AOSP TrimStringAdapter port against hand-derived
  *             vectors (Java ASCII \s / trim, NBSP, VT, U+2028, tabs, lone vs paragraph LF) with
  *             wrong-port mutants; formatted text → same canonical hash accepted, while wording /
@@ -45,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { createHash } from 'node:crypto';
 import {
-  provision, validateMetadata, httpsTransport, ProvisionRefusal, PACKAGES, METADATA_URL, ALLOWED_BRANCH, isDailyDataBranch, PR288_BRANCH, PR288_NUMBER, PINNED_PRS,
+  provision, validateMetadata, httpsTransport, ProvisionRefusal, PACKAGES, METADATA_URL,
   officialTrimStringAdapter, officialLicenseText,
 } from './ci/android-sdk-provision.mjs';
 
@@ -74,48 +68,30 @@ function sdk({ accepted = ABC_SHA1, tools = 'Pkg.Revision=22.0\nPkg.Path=cmdline
   if (accepted != null) write(path.join(root, 'licenses/android-sdk-license'), `\n${accepted}`);
   return root;
 }
-function eventFile(over = {}) {
+const SAME_REPO = { full_name: 'dicoge/hunterCard', fork: false };
+const DEFAULT_HEAD = 'fix/last-known-price-20261107';
+function eventFile(prOver = {}, topOver = {}, branch = DEFAULT_HEAD, base = 'main', number = 284) {
   const f = path.join(tmp('event'), 'event.json');
-  write(f, JSON.stringify({ pull_request: { head: { ref: ALLOWED_BRANCH, repo: { full_name: 'dicoge/holohunter' }, ...over } } }));
+  write(f, JSON.stringify({ repository: SAME_REPO, number, pull_request: {
+    number, head: { ref: branch, repo: SAME_REPO }, base: { ref: base, repo: SAME_REPO }, ...prOver,
+  }, ...topOver }));
   return f;
 }
 function pushEventFile(over = {}) {
   const f = path.join(tmp('push-event'), 'event.json');
-  write(f, JSON.stringify({ ref: 'refs/heads/main', repository: { full_name: 'dicoge/holohunter', fork: false }, ...over }));
+  write(f, JSON.stringify({ ref: 'refs/heads/main', repository: SAME_REPO, ...over }));
   return f;
 }
-/** A push to main of this repository from ci.yml (the post-merge context of CI 42802314758). */
 function pushEnv(sdkRoot, over = {}) {
   return env(sdkRoot, { GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main', GITHUB_HEAD_REF: '',
-    GITHUB_WORKFLOW_REF: 'dicoge/holohunter/.github/workflows/ci.yml@refs/heads/main', GITHUB_EVENT_PATH: pushEventFile(), ...over });
-}
-/** PR #287 repair R2: a pull_request from a same-repo daily data branch bot/scrape/YYYY-MM-DD into main. */
-const DATA_BRANCH = 'bot/scrape/2026-11-10';
-function dataPrEnv(sdkRoot, over = {}, eventOver = {}, baseRef = 'main', branch = DATA_BRANCH) {
-  const f = path.join(tmp('data-pr-event'), 'event.json');
-  write(f, JSON.stringify({ pull_request: { head: { ref: branch, repo: { full_name: 'dicoge/holohunter' } },
-    base: { ref: baseRef, repo: { full_name: 'dicoge/holohunter' } }, ...eventOver } }));
-  return env(sdkRoot, { GITHUB_HEAD_REF: branch, GITHUB_BASE_REF: 'main', GITHUB_EVENT_PATH: f, ...over });
-}
-/** 2026-11-11: the exact same-repo PR #288 (fix/price-hints-20261110 → main) context. */
-function pr288Env(sdkRoot, over = {}, prOver = {}, topOver = {}) {
-  const f = path.join(tmp('pr288-event'), 'event.json');
-  write(f, JSON.stringify({
-    number: PR288_NUMBER,
-    pull_request: {
-      number: PR288_NUMBER,
-      head: { ref: PR288_BRANCH, repo: { full_name: 'dicoge/holohunter' } },
-      base: { ref: 'main', repo: { full_name: 'dicoge/holohunter' } },
-      ...prOver,
-    },
-    ...topOver,
-  }));
-  return env(sdkRoot, { GITHUB_HEAD_REF: PR288_BRANCH, GITHUB_BASE_REF: 'main', GITHUB_REF: 'refs/pull/288/merge', GITHUB_EVENT_PATH: f, ...over });
+    GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/ci.yml@refs/heads/main', GITHUB_EVENT_PATH: pushEventFile(), ...over });
 }
 function env(sdkRoot, over = {}) {
   return {
     GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', RUNNER_OS: 'Linux', GITHUB_EVENT_NAME: 'pull_request',
-    GITHUB_HEAD_REF: ALLOWED_BRANCH, GITHUB_REPOSITORY: 'dicoge/holohunter', GITHUB_EVENT_PATH: eventFile(),
+    GITHUB_HEAD_REF: DEFAULT_HEAD, GITHUB_BASE_REF: 'main', GITHUB_REF: 'refs/pull/284/merge',
+    GITHUB_JOB: 'release-apk-postpackage-guard', GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/ci.yml@refs/pull/284/merge',
+    GITHUB_REPOSITORY: SAME_REPO.full_name, GITHUB_EVENT_PATH: eventFile(),
     ANDROID_SDK_ROOT: sdkRoot, ANDROID_HOME: sdkRoot, PATH: '/usr/bin:/bin', JAVA_HOME: '/opt/java',
     GITHUB_TOKEN: 'must-not-reach-installer', ...over,
   };
@@ -405,10 +381,10 @@ try {
     await refusesAsync(run(root, { env: { GITHUB_ACTIONS: undefined } }), /not running in GitHub Actions/);
     await refusesAsync(run(root, { env: { RUNNER_ENVIRONMENT: 'self-hosted' } }), /only an ephemeral GitHub-hosted runner/);
     await refusesAsync(run(root, { env: { RUNNER_OS: 'macOS' } }), /RUNNER_OS=macOS/);
-    await refusesAsync(run(root, { env: { GITHUB_EVENT_NAME: 'push' } }), /push ref undefined: only refs\/heads\/main/);
-    await refusesAsync(run(root, { env: { GITHUB_EVENT_NAME: 'workflow_dispatch' } }), /pull_request \(PR 284 branch\) or push to main only/);
-    await refusesAsync(run(root, { env: { GITHUB_HEAD_REF: 'main' } }), /only fix\/last-known-price-20261107/);
-    await refusesAsync(run(root, { env: { GITHUB_EVENT_PATH: eventFile({ repo: { full_name: 'someone/fork' } }) } }), /fork or other branch/);
+    await refusesAsync(run(root, { env: { GITHUB_EVENT_NAME: 'push', GITHUB_REF: undefined } }), /push ref undefined: only refs\/heads\/main/);
+    await refusesAsync(run(root, { env: { GITHUB_EVENT_NAME: 'workflow_dispatch' } }), /pull_request or push to main only/);
+    await refusesAsync(run(root, { env: { GITHUB_HEAD_REF: 'main' } }), /head\/base must match/);
+    await refusesAsync(run(root, { env: { GITHUB_EVENT_PATH: eventFile({ head: { ref: DEFAULT_HEAD, repo: { full_name: 'someone/fork' } } }) } }), /no forks/);
     await refusesAsync(run(root, { env: { GITHUB_EVENT_PATH: path.join(root, 'nope.json') } }), /GITHUB_EVENT_PATH unreadable/);
     await refusesAsync(run(root, { env: { ANDROID_HOME: '/opt/other-sdk' } }), /differs from the fixed SDK root/);
     const link = path.join(tmp('link'), 'sdk');
@@ -442,7 +418,7 @@ try {
       const inst = installer(root);
       const t = transportOf(metadata());
       const before = snapshotOf(root);
-      const r = await runPush(root, { GITHUB_WORKFLOW_REF: `dicoge/holohunter/.github/workflows/${wf}@refs/heads/main` }, { transport: t, runInstaller: inst });
+      const r = await runPush(root, { GITHUB_WORKFLOW_REF: `dicoge/hunterCard/.github/workflows/${wf}@refs/heads/main` }, { transport: t, runInstaller: inst });
       assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], wf);
       assert.deepEqual(inst.calls[0].args, [`--sdk_root=${root}`, '--channel=0', '--install', 'ndk;27.1.12297006', 'cmake;3.22.1'], 'exact packages, no --licenses');
       assert.deepEqual(t.calls, [METADATA_URL], 'one fetch of the pinned official URL');
@@ -472,13 +448,13 @@ try {
       [{ GITHUB_REF: 'refs/tags/v1.0.0' }, /only refs\/heads\/main/],
       [{ GITHUB_REF: undefined }, /only refs\/heads\/main/],
       [{ GITHUB_HEAD_REF: 'fix/last-known-price-20261107' }, /must not carry a head ref/],
-      [{ GITHUB_WORKFLOW_REF: 'dicoge/holohunter/.github/workflows/eas-build.yml@refs/heads/main' }, /only ci\.yml \/ build-android\.yml on main/],
-      [{ GITHUB_WORKFLOW_REF: 'dicoge/holohunter/.github/workflows/ci.yml@refs/heads/staging' }, /only ci\.yml \/ build-android\.yml on main/],
+      [{ GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/eas-build.yml@refs/heads/main' }, /only ci\.yml \/ build-android\.yml on main/],
+      [{ GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/ci.yml@refs/heads/staging' }, /only ci\.yml \/ build-android\.yml on main/],
       [{ GITHUB_WORKFLOW_REF: 'someone/fork/.github/workflows/ci.yml@refs/heads/main' }, /only ci\.yml \/ build-android\.yml on main/],
       [{ GITHUB_WORKFLOW_REF: undefined }, /only ci\.yml \/ build-android\.yml on main/],
       [{ GITHUB_EVENT_PATH: pushEventFile({ ref: 'refs/heads/other' }) }, /not this repository's main/],
       [{ GITHUB_EVENT_PATH: pushEventFile({ repository: { full_name: 'someone/fork' } }) }, /not this repository's main/],
-      [{ GITHUB_EVENT_PATH: pushEventFile({ repository: { full_name: 'dicoge/holohunter', fork: true } }) }, /not this repository's main/],
+      [{ GITHUB_EVENT_PATH: pushEventFile({ repository: { full_name: 'dicoge/hunterCard', fork: true } }) }, /not this repository's main/],
       [{ GITHUB_EVENT_NAME: 'workflow_dispatch' }, /push to main only/],
       [{ GITHUB_EVENT_NAME: 'schedule' }, /push to main only/],
       [{ GITHUB_EVENT_NAME: 'pull_request_target' }, /push to main only/],
@@ -489,224 +465,48 @@ try {
     ok(`push to main from ci.yml / build-android.yml installs exactly the two packages under the unchanged terms proof; 4 terms STOPs; ${cases.length} broadened contexts refused`);
   }
 
-  console.log('── daily data branch family (same-repo bot/scrape/YYYY-MM-DD → main only): same terms proof, nothing else generalized ──');
+  console.log('── Same-repository PRs into main/staging, exact packages and terms ──');
   {
-    // anchored whole-ref family of REAL calendar dates; everything else is refused
-    for (const ref of ['bot/scrape/2026-11-10', 'bot/scrape/2026-12-31', 'bot/scrape/2027-01-01', 'bot/scrape/2028-02-29']) {
-      assert.equal(isDailyDataBranch(ref), true, ref);
-    }
-    const BAD_REFS = [
-      'bot/scrape/2026-13-01', 'bot/scrape/2026-00-10', 'bot/scrape/2026-11-00', 'bot/scrape/2026-11-31', 'bot/scrape/2026-02-30',
-      'bot/scrape/2027-02-29', 'bot/scrape/2026-1-10', 'bot/scrape/2026-11-1', 'bot/scrape/26-11-10', 'bot/scrape/1999-11-10',
-      'bot/scrape/2026_11_10', 'bot/scrape/2026-11-10x', 'bot/scrape/2026-11-10-x', 'bot/scrape/2026-11-10/x', 'bot/scrape/2026-11-10\n',
-      ' bot/scrape/2026-11-10', 'xbot/scrape/2026-11-10', 'refs/heads/bot/scrape/2026-11-10', 'Bot/scrape/2026-11-10', 'bot/scrapes/2026-11-10',
-      'bot/scrape/', 'bot/scrape/x', 'bot/2026-11-10', '2026-11-10', '', undefined, null, ['bot/scrape/2026-11-10'],
-    ];
-    for (const ref of BAD_REFS) assert.equal(isDailyDataBranch(ref), false, JSON.stringify(ref));
-    const runPr = (root, over = {}, eventOver = {}, baseRef = 'main', extra = {}) => provision({ env: dataPrEnv(root, over, eventOver, baseRef, extra.branch), platform: 'linux',
-      sdkRoot: root, policy: extra.policy || POLICY, transport: extra.transport || transportOf(metadata()), runInstaller: extra.runInstaller || installer(root), log: quiet });
-    for (const branch of ['bot/scrape/2026-11-10', 'bot/scrape/2026-11-11', 'bot/scrape/2027-01-01']) {
-      const root = sdk();
-      const inst = installer(root);
-      const t = transportOf(metadata());
-      const before = snapshotOf(root);
-      const r = await runPr(root, {}, {}, 'main', { transport: t, runInstaller: inst, branch });
-      assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], branch);
-      assert.deepEqual(inst.calls[0].args, [`--sdk_root=${root}`, '--channel=0', '--install', 'ndk;27.1.12297006', 'cmake;3.22.1'], 'exact packages, no --licenses');
-      assert.deepEqual(t.calls, [METADATA_URL]);
-      assert.equal(snapshotOf(root), before, 'accepted terms untouched');
-    }
-    {
-      // unknown / unaccepted terms STOP before the installer exactly as on every other path
-      const r1 = sdk(); const i1 = installer(r1);
-      await refusesAsync(runPr(r1, {}, {}, 'main', { runInstaller: i1, transport: transportOf(metadata({ license: 'abd' })) }), /not authorized by the policy/);
-      const r2 = sdk({ accepted: null }); const i2 = installer(r2);
-      await refusesAsync(runPr(r2, {}, {}, 'main', { runInstaller: i2 }), /never accepted on this runner/);
-      const r3 = sdk(); const i3 = installer(r3);
-      await refusesAsync(runPr(r3, {}, {}, 'main', { policy: REAL_POLICY, runInstaller: i3 }), /not authorized by the policy/);
-      assert.equal(i1.calls.length + i2.calls.length + i3.calls.length, 0, 'installer never reached');
-    }
-    const root = sdk();
-    const inst = installer(root);
-    const ONLY = /only fix\/last-known-price-20261107 or bot\/scrape\/YYYY-MM-DD/;
-    const BASE = /base is not this repository's main for the daily data branch/;
-    const SAME_REPO = { full_name: 'dicoge/holohunter' };
-    const cases = [
-      // malformed / invalid-date / prefix / suffix refs, carried consistently by env AND event
-      ...BAD_REFS.filter((r) => typeof r === 'string' && r !== '').map((branch) => [{}, {}, 'main', ONLY, branch]),
-      // other base (env and event), missing env base, event base mismatch / other repo / missing
-      [{ GITHUB_BASE_REF: 'staging' }, {}, 'staging', /may provision only for a pull request into main/],
-      [{ GITHUB_BASE_REF: undefined }, {}, 'main', /may provision only for a pull request into main/],
-      [{}, {}, 'staging', BASE],
-      [{}, { base: { ref: 'main', repo: { full_name: 'someone/fork' } } }, 'main', BASE],
-      [{}, { base: { ref: 'main' } }, 'main', BASE],
-      [{}, { base: undefined }, 'main', BASE],
-      // fork with the same branch name; env/event head mismatch (other valid date, PR 284 branch, malformed)
-      [{}, { head: { ref: DATA_BRANCH, repo: { full_name: 'someone/fork' } } }, 'main', /fork or other branch/],
-      [{}, { head: { ref: DATA_BRANCH } }, 'main', /fork or other branch/],
-      [{}, { head: { ref: 'bot/scrape/2026-11-09', repo: SAME_REPO } }, 'main', /fork or other branch/],
-      [{}, { head: { ref: ALLOWED_BRANCH, repo: SAME_REPO } }, 'main', /fork or other branch/],
-      [{}, { head: { ref: 'bot/scrape/2026-11-10x', repo: SAME_REPO } }, 'main', /fork or other branch/],
-      [{ GITHUB_HEAD_REF: 'bot/scrape/2026-11-09' }, {}, 'main', /fork or other branch/],
-      // other events / runners
-      [{ GITHUB_EVENT_NAME: 'pull_request_target' }, {}, 'main', /push to main only/],
-      [{ GITHUB_EVENT_NAME: 'workflow_dispatch' }, {}, 'main', /push to main only/],
-      [{ GITHUB_EVENT_NAME: 'schedule' }, {}, 'main', /push to main only/],
-      [{ RUNNER_ENVIRONMENT: 'self-hosted' }, {}, 'main', /only an ephemeral GitHub-hosted runner/],
-    ];
-    for (const [over, eventOver, baseRef, re, branch] of cases) await refusesAsync(runPr(root, over, eventOver, baseRef, { runInstaller: inst, branch }), re);
-    assert.equal(inst.calls.length, 0);
-    // a daily ref is never a push grant: push paths keep requiring refs/heads/main from ci.yml / build-android.yml
-    const rp = sdk();
-    const ip = installer(rp);
-    await refusesAsync(provision({ env: pushEnv(rp, { GITHUB_REF: `refs/heads/${DATA_BRANCH}` }), platform: 'linux', sdkRoot: rp, policy: POLICY,
-      transport: transportOf(metadata()), runInstaller: ip, log: quiet }), /push ref refs\/heads\/bot\/scrape\/2026-11-10: only refs\/heads\/main/);
-    assert.equal(ip.calls.length, 0);
-    // the original PR 284 path is unchanged: no base-ref requirement was added there
-    const r284 = sdk();
-    const i284 = installer(r284);
-    assert.deepEqual((await provision({ env: env(r284), platform: 'linux', sdkRoot: r284, policy: POLICY, transport: transportOf(metadata()), runInstaller: i284, log: quiet })).installed,
-      ['ndk;27.1.12297006', 'cmake;3.22.1']);
-    ok(`same-repo bot/scrape/YYYY-MM-DD (real dates) → main installs the same two packages under the unchanged terms proof; ${BAD_REFS.length} malformed refs rejected by the family; 3 terms STOPs; ${cases.length} other refs / bases / forks / head mismatches / events refused; daily ref not a push grant; PR 284 path unchanged`);
-  }
-
-  console.log('── PR #293 / #291 / #295 / #303: same pin shape as #288 ──');
-  {
-    assert.deepEqual({ ...PINNED_PRS }, {
-      288: 'fix/price-hints-20261110',
-      291: 'fix/web-desktop-no-bottom-nav-20261130',
-      293: 'fix/ent07-own-promo-retention',
-      295: 'fix/official-colorless-null-icon',
-      303: 'fix/android-play-quality-20261211',
-    });
-    const pinnedEnv = (sdkRoot, number, branch, over = {}, prOver = {}, topOver = {}) => {
-      const f = path.join(tmp(`pr${number}-event`), 'event.json');
-      fs.writeFileSync(f, JSON.stringify({
-        number,
-        pull_request: {
-          number,
-          head: { ref: branch, repo: { full_name: 'dicoge/holohunter' } },
-          base: { ref: 'main', repo: { full_name: 'dicoge/holohunter' } },
-          ...prOver,
-        },
-        ...topOver,
-      }));
-      return env(sdkRoot, { GITHUB_HEAD_REF: branch, GITHUB_BASE_REF: 'main', GITHUB_REF: `refs/pull/${number}/merge`, GITHUB_EVENT_PATH: f, ...over });
-    };
-    const runPinned = (root, number, branch, over, prOver, topOver, runInstaller) => provision({
-      env: pinnedEnv(root, number, branch, over, prOver, topOver), platform: 'linux', sdkRoot: root, policy: POLICY,
-      transport: transportOf(metadata()), runInstaller, log: quiet });
-    for (const [number, branch] of [[293, 'fix/ent07-own-promo-retention'], [291, 'fix/web-desktop-no-bottom-nav-20261130'], [295, 'fix/official-colorless-null-icon'], [303, 'fix/android-play-quality-20261211']]) {
-      const ok = sdk(); const okInst = installer(ok);
-      const r = await runPinned(ok, number, branch, {}, {}, {}, okInst);
-      assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1'], `PR #${number} installs exactly the two packages`);
-      const root = sdk(); const inst = installer(root);
-      const other = number === 293 ? 291 : 293;
-      const NOT = new RegExp(`is not this repository's PR #${number} from ${branch.replace(/\//g, '\\/')} into main`);
-      for (const [over, prOver, topOver, re] of [
-        [{ GITHUB_BASE_REF: 'staging' }, {}, {}, new RegExp(`may provision only as PR #${number} into main`)],
-        [{ GITHUB_REF: `refs/pull/${other}/merge` }, {}, {}, new RegExp(`refs\\/pull\\/${number}\\/merge`)],
-        [{}, { number: other }, {}, NOT],
-        [{}, {}, { number: 288 }, NOT],
-        [{}, { base: { ref: 'main', repo: { full_name: 'someone/fork' } } }, {}, NOT],
-        [{}, { head: { ref: branch, repo: { full_name: 'someone/fork' } } }, {}, /fork or other branch/],
-        [{ GITHUB_HEAD_REF: `${branch}-x` }, { head: { ref: `${branch}-x`, repo: { full_name: 'dicoge/holohunter' } } }, {}, /only fix\/last-known-price-20261107 or bot\/scrape\/YYYY-MM-DD/],
-      ]) await refusesAsync(runPinned(root, number, branch, over, prOver, topOver, inst), re);
-      assert.equal(inst.calls.length, 0, `PR #${number} negatives never reach the installer`);
-    }
-  }
-
-  console.log('── PR #288 (same-repo fix/price-hints-20261110 → main, number 288 only): same terms proof ──');
-  {
-    assert.equal(PR288_BRANCH, 'fix/price-hints-20261110');
-    assert.equal(PR288_NUMBER, 288);
-    const runPr = (root, over = {}, prOver = {}, topOver = {}, extra = {}) => provision({ env: pr288Env(root, over, prOver, topOver), platform: 'linux',
-      sdkRoot: root, policy: extra.policy || POLICY, transport: extra.transport || transportOf(metadata()), runInstaller: extra.runInstaller || installer(root), log: quiet });
-    {
-      const root = sdk();
-      const inst = installer(root);
-      const t = transportOf(metadata());
-      const before = snapshotOf(root);
-      const r = await runPr(root, {}, {}, {}, { transport: t, runInstaller: inst });
-      assert.deepEqual(r.installed, ['ndk;27.1.12297006', 'cmake;3.22.1']);
-      assert.deepEqual(inst.calls[0].args, [`--sdk_root=${root}`, '--channel=0', '--install', 'ndk;27.1.12297006', 'cmake;3.22.1'], 'exact packages, no --licenses');
-      assert.deepEqual(t.calls, [METADATA_URL]);
-      assert.equal(snapshotOf(root), before, 'accepted terms untouched');
-    }
-    {
-      // the package / terms failure negatives hold on this path exactly as on every other one
-      const r1 = sdk(); const i1 = installer(r1);
-      await refusesAsync(runPr(r1, {}, {}, {}, { runInstaller: i1, transport: transportOf(metadata({ license: 'abd' })) }), /not authorized by the policy/);
-      const r2 = sdk({ accepted: null }); const i2 = installer(r2);
-      await refusesAsync(runPr(r2, {}, {}, {}, { runInstaller: i2 }), /never accepted on this runner/);
-      const r3 = sdk(); const i3 = installer(r3);
-      await refusesAsync(runPr(r3, {}, {}, {}, { policy: REAL_POLICY, runInstaller: i3 }), /not authorized by the policy/);
-      assert.equal(i1.calls.length + i2.calls.length + i3.calls.length, 0, 'installer never reached');
-    }
-    const root = sdk();
-    const inst = installer(root);
-    const ONLY = /only fix\/last-known-price-20261107 or bot\/scrape\/YYYY-MM-DD/;
-    const NOT288 = /is not this repository's PR #288 from fix\/price-hints-20261110 into main/;
-    const SAME_REPO = { full_name: 'dicoge/holohunter' };
-    const branchCase = (b) => [{ GITHUB_HEAD_REF: b }, { head: { ref: b, repo: SAME_REPO } }, {}, ONLY];
-    const cases = [
-      // wrong branch (env and event alike): other dates / suffix / prefix / case / renamed
-      ...['fix/price-hints-20261111', 'fix/price-hints-20261110-x', 'fix/price-hints-20261110/x', 'xfix/price-hints-20261110',
-        'Fix/price-hints-20261110', 'fix/price-hints', 'fix/price-hints-2026111', 'refs/heads/fix/price-hints-20261110'].map(branchCase),
-      // wrong / missing base (env)
-      [{ GITHUB_BASE_REF: 'staging' }, {}, {}, /may provision only as PR #288 into main/],
-      [{ GITHUB_BASE_REF: undefined }, {}, {}, /may provision only as PR #288 into main/],
-      // wrong / missing PR number in GITHUB_REF
-      [{ GITHUB_REF: 'refs/pull/289/merge' }, {}, {}, /may provision only as PR #288 \(refs\/pull\/288\/merge\)/],
-      [{ GITHUB_REF: 'refs/pull/288/head' }, {}, {}, /refs\/pull\/288\/merge/],
-      [{ GITHUB_REF: 'refs/heads/fix/price-hints-20261110' }, {}, {}, /refs\/pull\/288\/merge/],
-      [{ GITHUB_REF: undefined }, {}, {}, /refs\/pull\/288\/merge/],
-      // wrong / missing PR number in the event (top-level and pull_request)
-      [{}, { number: 289 }, {}, NOT288],
-      [{}, { number: '288' }, {}, NOT288],
-      [{}, { number: undefined }, {}, NOT288],
-      [{}, {}, { number: 289 }, NOT288],
-      [{}, {}, { number: undefined }, NOT288],
-      // wrong / missing base in the event: other branch, other repository, missing
-      [{}, { base: { ref: 'staging', repo: SAME_REPO } }, {}, NOT288],
-      [{}, { base: { ref: 'main', repo: { full_name: 'someone/fork' } } }, {}, NOT288],
-      [{}, { base: { ref: 'main' } }, {}, NOT288],
-      [{}, { base: undefined }, {}, NOT288],
-      // fork / other repository with the same branch name; head repo missing; env vs event head mismatch
-      [{}, { head: { ref: PR288_BRANCH, repo: { full_name: 'someone/fork' } } }, {}, /fork or other branch/],
-      [{}, { head: { ref: PR288_BRANCH } }, {}, /fork or other branch/],
-      [{ GITHUB_REPOSITORY: 'someone/fork' }, {}, {}, /fork or other branch/],
-      [{}, { head: { ref: ALLOWED_BRANCH, repo: SAME_REPO } }, {}, /fork or other branch/],
-      [{}, { head: { ref: 'bot/scrape/2026-11-10', repo: SAME_REPO } }, {}, /fork or other branch/],
-      // missing event identity (no pull_request object / unreadable payload)
-      [{}, {}, { pull_request: null }, /fork or other branch/],
-      [{ GITHUB_EVENT_PATH: '/nonexistent/event.json' }, {}, {}, /GITHUB_EVENT_PATH unreadable/],
-      // other events / runners
-      [{ GITHUB_EVENT_NAME: 'pull_request_target' }, {}, {}, /push to main only/],
-      [{ GITHUB_EVENT_NAME: 'workflow_dispatch' }, {}, {}, /push to main only/],
-      [{ GITHUB_EVENT_NAME: 'schedule' }, {}, {}, /push to main only/],
-      [{ RUNNER_ENVIRONMENT: 'self-hosted' }, {}, {}, /only an ephemeral GitHub-hosted runner/],
-    ];
-    for (const [over, prOver, topOver, re] of cases) await refusesAsync(runPr(root, over, prOver, topOver, { runInstaller: inst }), re);
-    assert.equal(inst.calls.length, 0);
-    // the branch is never a push grant
-    const rp = sdk();
-    const ip = installer(rp);
-    await refusesAsync(provision({ env: pushEnv(rp, { GITHUB_REF: `refs/heads/${PR288_BRANCH}` }), platform: 'linux', sdkRoot: rp, policy: POLICY,
-      transport: transportOf(metadata()), runInstaller: ip, log: quiet }), /push ref refs\/heads\/fix\/price-hints-20261110: only refs\/heads\/main/);
-    assert.equal(ip.calls.length, 0);
-    // the existing authorized contexts are unchanged: PR 284 (no number / base requirement), daily data, push main
-    for (const [name, e] of [
-      ['PR 284', (r) => env(r)],
-      ['daily data', (r) => dataPrEnv(r)],
-      ['push main', (r) => pushEnv(r)],
+    const runPr = (root, e, inst, meta = metadata()) => provision({ env: e, platform: 'linux', sdkRoot: root,
+      policy: POLICY, transport: transportOf(meta), runInstaller: inst, log: quiet });
+    for (const [branch, base, number] of [
+      ['fix/catalog-publish-resilience-20261213', 'main', 304],
+      ['bot/official-catalog-sync', 'main', 305],
+      ['bot/scrape/2026-12-13', 'main', 306],
+      ['feat/new-card-search', 'staging', 307],
     ]) {
-      const r = sdk();
-      const i = installer(r);
-      assert.deepEqual((await provision({ env: e(r), platform: 'linux', sdkRoot: r, policy: POLICY, transport: transportOf(metadata()), runInstaller: i, log: quiet })).installed,
-        ['ndk;27.1.12297006', 'cmake;3.22.1'], `${name} path unchanged`);
+      const r = sdk(), i = installer(r), before = snapshotOf(r);
+      const ref = `refs/pull/${number}/merge`;
+      const e = env(r, { GITHUB_HEAD_REF: branch, GITHUB_BASE_REF: base, GITHUB_REF: ref,
+        GITHUB_WORKFLOW_REF: `dicoge/hunterCard/.github/workflows/ci.yml@${ref}`,
+        GITHUB_EVENT_PATH: eventFile({}, {}, branch, base, number) });
+      assert.deepEqual((await runPr(r, e, i)).installed, PACKAGES.map(p => p.id), branch);
+      assert.deepEqual(i.calls[0].args, [`--sdk_root=${r}`, '--channel=0', '--install', ...PACKAGES.map(p => p.id)]);
+      assert.equal(snapshotOf(r), before);
     }
-    ok(`exact same-repo PR #288 (fix/price-hints-20261110 → main, refs/pull/288/merge, event number 288) installs the same two packages under the unchanged terms proof; 3 terms STOPs; ${cases.length} wrong branch / base / repository / fork / PR number / missing identity / event contexts refused; no push grant; PR 284 / daily / push-main paths unchanged`);
+    const r = sdk(), i = installer(r);
+    for (const [over, re] of [
+      [{ GITHUB_REPOSITORY: 'someone/fork' }, /only the HoloHunter repository/],
+      [{ GITHUB_EVENT_PATH: eventFile({ head: { ref: DEFAULT_HEAD, repo: { full_name: SAME_REPO.full_name, fork: true } } }) }, /no forks/],
+      [{ GITHUB_EVENT_PATH: eventFile({ base: { ref: 'main', repo: { full_name: 'someone/fork' } } }) }, /no forks/],
+      [{ GITHUB_EVENT_PATH: eventFile({ base: { ref: 'main' } }) }, /no forks/],
+      [{ GITHUB_EVENT_PATH: eventFile({}, { repository: { full_name: 'someone/fork' } }) }, /no forks/],
+      [{ GITHUB_EVENT_PATH: eventFile({}, {}, DEFAULT_HEAD, 'other'), GITHUB_BASE_REF: 'other' }, /target main or staging/],
+      [{ GITHUB_EVENT_PATH: eventFile({ head: { ref: 'different', repo: SAME_REPO } }) }, /head\/base must match/],
+      [{ GITHUB_EVENT_PATH: eventFile({ number: 285 }) }, /number must match/],
+      [{ GITHUB_EVENT_PATH: eventFile({}, { number: 285 }) }, /number must match/],
+      [{ GITHUB_REF: 'refs/pull/999/merge' }, /number must match/],
+      [{ GITHUB_JOB: 'validate' }, /only permitted in the ci\.yml packaging job/],
+      [{ GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/other.yml@refs/pull/284/merge' }, /only permitted in the ci\.yml packaging job/],
+      [{ GITHUB_WORKFLOW_REF: 'dicoge/hunterCard/.github/workflows/ci.yml@refs/pull/999/merge' }, /only permitted in the ci\.yml packaging job/],
+      [{ GITHUB_EVENT_NAME: 'pull_request_target' }, /pull_request or push to main only/],
+      [{ GITHUB_EVENT_NAME: 'workflow_dispatch' }, /pull_request or push to main only/],
+      [{ GITHUB_EVENT_NAME: 'schedule' }, /pull_request or push to main only/],
+      [{ RUNNER_ENVIRONMENT: 'self-hosted' }, /only an ephemeral GitHub-hosted runner/],
+    ]) await refusesAsync(runPr(r, env(r, over), i), re);
+    await refusesAsync(runPr(r, env(r), i, metadata({ license: 'new terms' })), /not authorized by the policy/);
+    assert.equal(i.calls.length, 0);
+    ok('same-repo feature, official bot and daily branches provision; forks, mismatched refs, other jobs/events and new terms stop');
   }
 
   console.log('── installer outcomes ──');
@@ -739,21 +539,11 @@ try {
     ok('no --licenses / yes / file writes; stdin closed; CLI takes no args; guard read-only; policy hash + packages unchanged; URL pinned');
   }
 
-  console.log('── wiring: exactly the reviewed invocations (ci.yml PR 284 / push main; build-android.yml push main) ──');
+  console.log('── wiring: exactly the reviewed invocations (ci.yml same-repository PRs / push main; build-android.yml push main) ──');
   {
-    const PR_IF = "github.event_name == 'pull_request' && github.head_ref == 'fix/last-known-price-20261107' && github.event.pull_request.head.repo.full_name == github.repository";
+    const PR_IF = "github.event_name == 'pull_request' && github.repository == 'dicoge/hunterCard' && (github.base_ref == 'main' || github.base_ref == 'staging') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.repo.full_name == github.repository";
     const MAIN_IF = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
-    // PR #287 repair R2: the same-repo daily data family into main only. The expression is a prefilter
-    // (no regex in Actions); the helper enforces the anchored bot/scrape/YYYY-MM-DD real-date family.
-    const DATA_IF = "github.event_name == 'pull_request' && startsWith(github.head_ref, 'bot/scrape/') && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository";
-    // 2026-11-11: exactly same-repo PR #288 (number, branch, base main, base + head repository).
-    const PR288_IF = "github.event_name == 'pull_request' && github.event.pull_request.number == 288 && github.head_ref == 'fix/price-hints-20261110' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository";
-    // 2026-11-30 (owner approval): exactly same-repo PR #293 and PR #291, same pin shape as #288.
-    const PR293_IF = PR288_IF.replace('number == 288', 'number == 293').replace("'fix/price-hints-20261110'", "'fix/ent07-own-promo-retention'");
-    const PR291_IF = PR288_IF.replace('number == 288', 'number == 291').replace("'fix/price-hints-20261110'", "'fix/web-desktop-no-bottom-nav-20261130'");
-    const PR295_IF = PR288_IF.replace('number == 288', 'number == 295').replace("'fix/price-hints-20261110'", "'fix/official-colorless-null-icon'");
-    const PR303_IF = PR288_IF.replace('number == 288', 'number == 303').replace("'fix/price-hints-20261110'", "'fix/android-play-quality-20261211'");
-    const CI_IF = `\${{ (${PR_IF}) || (${DATA_IF}) || (${PR288_IF}) || (${PR293_IF}) || (${PR291_IF}) || (${PR295_IF}) || (${PR303_IF}) || (${MAIN_IF}) }}`;
+    const CI_IF = `\${{ (${PR_IF}) || (${MAIN_IF}) }}`;
     const DEBUG_IF = `\${{ ${MAIN_IF} }}`;
     const DEPLOY_IF = "github.event_name == 'workflow_dispatch' && inputs.deploy_production && needs.preflight.result == 'success' && needs.validate.result == 'success' && needs['release-apk-postpackage-guard'].result == 'success'";
     const RUN = 'set -euo pipefail\nnode scripts/ci/android-sdk-provision.mjs';
@@ -822,34 +612,18 @@ try {
     };
     const mutants = {
       'ci condition removed': [rep(`        if: ${CI_IF}\n`, ''), debug, /ci\.yml: provisioning condition must be exactly/],
-      'ci any PR branch': [rep(" && github.head_ref == 'fix/last-known-price-20261107'", ''), debug, /ci\.yml: provisioning condition/],
-      'ci staging PR': [rep("github.head_ref == 'fix/last-known-price-20261107'", "github.base_ref == 'staging'"), debug, /ci\.yml: provisioning condition/],
-      'ci fork allowed': [rep(' && github.event.pull_request.head.repo.full_name == github.repository', ''), debug, /ci\.yml: provisioning condition/],
-      'ci data prefix generalized': [rep("startsWith(github.head_ref, 'bot/scrape/')", "startsWith(github.head_ref, 'bot/')"), debug, /ci\.yml: provisioning condition/],
-      'ci data prefix unanchored': [rep("startsWith(github.head_ref, 'bot/scrape/')", "contains(github.head_ref, 'bot/scrape/')"), debug, /ci\.yml: provisioning condition/],
-      'ci data prefix changed': [rep("startsWith(github.head_ref, 'bot/scrape/')", "startsWith(github.head_ref, 'bot/scrapes/')"), debug, /ci\.yml: provisioning condition/],
-      'ci data branch any base': [rep(" && github.base_ref == 'main'", ''), debug, /ci\.yml: provisioning condition/],
-      'ci data branch staging base': [rep("github.base_ref == 'main'", "github.base_ref == 'staging'"), debug, /ci\.yml: provisioning condition/],
-      'ci data branch fork allowed': [rep("github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository", "github.base_ref == 'main'"), debug, /ci\.yml: provisioning condition/],
-      'ci any same-repo PR': [rep("startsWith(github.head_ref, 'bot/scrape/') && ", ''), debug, /ci\.yml: provisioning condition/],
-      'ci data branch pull_request_target': [rep("(github.event_name == 'pull_request' && startsWith(", "(github.event_name == 'pull_request_target' && startsWith("), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 number removed': [rep(' && github.event.pull_request.number == 288', ''), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 other number': [rep('github.event.pull_request.number == 288', 'github.event.pull_request.number == 289'), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 branch generalized': [rep("github.head_ref == 'fix/price-hints-20261110'", "startsWith(github.head_ref, 'fix/')"), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 branch removed': [rep(" && github.head_ref == 'fix/price-hints-20261110'", ''), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 any base': [rep(" && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository", " && github.event.pull_request.base.repo.full_name == github.repository"), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 base repo unchecked': [rep(' && github.event.pull_request.base.repo.full_name == github.repository', ''), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 fork allowed': [rep('github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository', 'github.event.pull_request.base.repo.full_name == github.repository'), debug, /ci\.yml: provisioning condition/],
-      'ci pr288 pull_request_target': [rep("(github.event_name == 'pull_request' && github.event.pull_request.number == 288", "(github.event_name == 'pull_request_target' && github.event.pull_request.number == 288"), debug, /ci\.yml: provisioning condition/],
-      'ci pr303 number changed': [rep('github.event.pull_request.number == 303', 'github.event.pull_request.number == 304'), debug, /ci\.yml: provisioning condition/],
-      'ci pr303 branch generalized': [rep("github.head_ref == 'fix/android-play-quality-20261211'", "startsWith(github.head_ref, 'fix/')"), debug, /ci\.yml: provisioning condition/],
+      'ci accepts PR payload from fork': [rep(' && github.event.pull_request.head.repo.full_name == github.repository', ''), debug, /ci\.yml: provisioning condition/],
+      'ci accepts PR base from other repo': [rep(' && github.event.pull_request.base.repo.full_name == github.repository', ''), debug, /ci\.yml: provisioning condition/],
+      'ci accepts any target branch': [rep(" && (github.base_ref == 'main' || github.base_ref == 'staging')", ''), debug, /ci\.yml: provisioning condition/],
+      'ci accepts any repository': [rep(" && github.repository == 'dicoge/hunterCard'", ''), debug, /ci\.yml: provisioning condition/],
+      'ci pull_request_target': [rep("(github.event_name == 'pull_request' && github.repository", "(github.event_name == 'pull_request_target' && github.repository"), debug, /ci\.yml: provisioning condition/],
       'ci push any branch': [rep(" && github.ref == 'refs/heads/main') }}", ') }}'), debug, /ci\.yml: provisioning condition/],
       'ci dispatch added': [rep("github.ref == 'refs/heads/main') }}", "github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}"), debug, /ci\.yml: provisioning condition/],
       'ci argument added': [rep(runLine, '          node scripts/ci/android-sdk-provision.mjs https://evil.example/repo.xml\n'), debug, /fixed no-argument helper/],
       'ci failure ignored': [rep(runLine, '          node scripts/ci/android-sdk-provision.mjs || true\n'), debug, /fixed no-argument helper/],
       'ci continue-on-error': [rep(`        if: ${CI_IF}\n`, `        if: ${CI_IF}\n        continue-on-error: true\n`), debug, /must not mask failures/],
       'ci guard made conditional': [rep("      - name: Verify pre-installed Android SDK (fail-closed; no install, no license acceptance)\n", `      - name: Verify pre-installed Android SDK (fail-closed; no install, no license acceptance)\n        if: \${{ github.event_name == 'push' }}\n`), debug, /ci\.yml: the guard must stay unconditional/],
-      'ci provisioning after guard': [move(ci, '      - name: Provision exactly NDK', '      # 2026-11-07: this guard never installs', '      - name: Assemble release APK\n'), debug, /ci\.yml: order must be/],
+      'ci provisioning after guard': [move(ci, '      - name: Provision approved NDK', '      # 2026-11-07: this guard never installs', '      - name: Assemble release APK\n'), debug, /ci\.yml: order must be/],
       'ci push trigger widened': [rep('    branches: [main]\n    paths-ignore:', '    branches: [main, staging]\n    paths-ignore:'), debug, /ci\.yml triggers changed/],
       'ci deploy gate widened': [rep("      github.event_name == 'workflow_dispatch'\n      && inputs.deploy_production\n", "      github.event_name != 'pull_request'\n"), debug, /Production deploy gate changed/],
       'ci deploy default on': [rep('        default: false', '        default: true'), debug, /ci\.yml triggers changed/],
@@ -867,7 +641,7 @@ try {
     }
     const otherProbs = provisionWiringProblems(ci, debug, [...others, ['eas-build.yml', 'run: node scripts/ci/android-sdk-provision.mjs']]);
     assert.ok(otherProbs.some((x) => /eas-build\.yml must not provision/.test(x)), 'another workflow provisioning is caught');
-    ok(`ci.yml (PR 284 | daily bot/scrape/* prefilter → main | exact PR 288 → main | push main) + build-android.yml (push main) invocations before the unconditional guards; triggers + deploy gate unchanged; ${Object.keys(mutants).length + 1} wiring mutations caught`);
+    ok(`ci.yml (same-repository PRs into main/staging or push main) + build-android.yml (push main) invocations before the unconditional guards; triggers + deploy gate unchanged; ${Object.keys(mutants).length + 1} wiring mutations caught`);
   }
 } finally {
   for (const d of tmpRoots) fs.rmSync(d, { recursive: true, force: true });

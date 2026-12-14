@@ -796,37 +796,10 @@ jobs:
           EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: dic1266-postpackage-guard-placeholder
         run: npx expo prebuild --platform android --no-install --clean
 
-      # 2026-11-08 (owner-approved, PR #284 branch ONLY): the hosted runner lacks
-      # ndk;27.1.12297006 and cmake;3.22.1. This step installs EXACTLY those two with the
-      # runner's preinstalled sdkmanager, and only after proving from the official repository
-      # metadata that both are bound to the policy's evidenced terms hash AND that hash is
-      # already in the runner's accepted licenses file. It accepts nothing (no --licenses,
-      # stdin closed, licenses/ snapshotted before/after). Unknown or new terms → STOP. The
-      # unchanged read-only guard below then re-validates everything before Gradle.
-      # 2026-11-10 follow-up: the SAME two packages, helper and terms proof also run on an ordinary
-      # push to main of this repository (post-merge CI 42802314758 failed because this step was
-      # PR-284-only). No other event, branch, tag, fork, staging PR, schedule or workflow_dispatch.
-      # 2026-11-10 PR #287 repair R2: plus the same-repo DAILY data branch family bot/scrape/YYYY-MM-DD
-      # into main (the recurring daily handoff; its pull_request CI otherwise skips this step and the
-      # unchanged guard fails closed). Expressions have no regex, so this `if` is only a prefilter
-      # (prefix + base main + same-repo head); the helper itself enforces the anchored whole-ref
-      # family with a real calendar date, env head == event head, base main in env AND event, and
-      # refuses (exit 2, step fails) anything else, e.g. bot/scrape/x. No fork / other base /
-      # dispatch / staging / other workflow; same helper, packages and terms proof.
-      # 2026-11-11 PR #288 (user-prioritised corrected test build of the price-hint removal): plus
-      # EXACTLY same-repo PR #288 from fix/price-hints-20261110 into main (number, branch, base and
-      # head/base repository all pinned here and re-checked by the helper against GITHUB_REF
-      # refs/pull/288/merge and the event payload). Same two packages, same terms proof; no other
-      # branch, PR number, fork, base, event or workflow.
-      # 2026-11-30 (owner approval 21:49 Taipei): the same exception for EXACTLY same-repo PR #293
-      # (fix/ent07-own-promo-retention) and PR #291 (fix/web-desktop-no-bottom-nav-20261130) into
-      # main, each pinned by number, branch, base and repositories and re-checked by the helper
-      # (PINNED_PRS). Same two packages, same terms proof; nothing else changes.
-      # 2026-12-01 (owner approval): plus EXACTLY same-repo PR #295 (fix/official-colorless-null-icon) into main, same shape.
-      # 2026-12-11: PR #303 (Android Play quality) uses the same exact packages and
-      # already-accepted terms proof, pinned to its same-repo head, number and main base.
-      - name: Provision exactly NDK 27.1.12297006 + CMake 3.22.1 (PR 284 branch, daily bot/scrape/YYYY-MM-DD into main, PR 288/293/291/295/303 into main, or push to main only; terms pre-verified; nothing accepted)
-        if: ${{ (github.event_name == 'pull_request' && github.head_ref == 'fix/last-known-price-20261107' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'bot/scrape/') && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 288 && github.head_ref == 'fix/price-hints-20261110' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 293 && github.head_ref == 'fix/ent07-own-promo-retention' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 291 && github.head_ref == 'fix/web-desktop-no-bottom-nav-20261130' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 295 && github.head_ref == 'fix/official-colorless-null-icon' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'pull_request' && github.event.pull_request.number == 303 && github.head_ref == 'fix/android-play-quality-20261211' && github.base_ref == 'main' && github.event.pull_request.base.repo.full_name == github.repository && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
+      # Same-repository PRs use only these two approved tools. The helper checks
+      # the exact event and packaging job, and refuses new/unaccepted terms.
+      - name: Provision approved NDK 27.1.12297006 + CMake 3.22.1 if missing
+        if: ${{ (github.event_name == 'pull_request' && github.repository == 'dicoge/hunterCard' && (github.base_ref == 'main' || github.base_ref == 'staging') && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
         run: |
           set -euo pipefail
           node scripts/ci/android-sdk-provision.mjs

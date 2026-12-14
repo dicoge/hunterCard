@@ -99,6 +99,7 @@ function makeSandbox(cache) {
   json('character-names-zh.json', { 'ベスティア・ゼータ': '貝絲緹亞·澤塔', 'かなたそ': '天音彼方' });
   json('effects-jp.json', {});
   json('effects-zh.json', {});
+  json('series-names.json', { hBP07: 'Fixture 7', hBP09: 'Fixture 9' });
   json('official/_meta.json', { seriesStats: [{ code: 'hBP07', expectedCount: 2, ingestedCount: 2 }, { code: 'hBP09', expectedCount: 1, ingestedCount: 1 }] });
   json('official/hBP07.json', [HR, C]);
   json('official/hBP09.json', [U]);

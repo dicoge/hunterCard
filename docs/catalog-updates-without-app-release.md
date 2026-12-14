@@ -45,3 +45,20 @@ Runs are mutually exclusive (one lock), retried at most three times a day, and l
 - Released build, not a new one: install the published v52 payload, start from its bundled catalog, then confirm it switches to the production catalog without a reinstall. The new cards must show in search, with image and price, and stay after a cold start with networking off.
 - Web: the home page series list and search must show the new cards after the production deploy.
 - Never put test cards on production, and never hand-write real prices.
+
+
+### Brand-new cards awaiting Traditional Chinese review
+
+The official sync checks authoritative printing identity, source image and original
+effects before shipping. A missing reviewed Traditional Chinese field does not
+stop the verified printing from appearing by card number. It gets visible
+pending text and a matching per-printing marker in both web and native assets.
+The workflow prints the affected card numbers for review; do not put pending
+text into the translation inputs or invent a price. Reviewed entries in
+`data/character-names-zh.json` and `data/effects-zh.json` replace the matching
+pending fields on the next normal data publish. A bad source, missing official
+printing or unmarked empty field still fails validation.
+
+Official-sync recovery reports an old or unreachable production comparison
+without blocking preparation of its replacement. Post-publish verification
+must still check the public manifest and an already-installed app.

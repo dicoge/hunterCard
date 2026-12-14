@@ -32,6 +32,7 @@ env:
   # longer part of this set and must never be committed again.)
   SYNC_PATHS: >-
     data/official/
+    data/series-names.json
     data/effects-jp.json
     data/effects-zh.json
     data/database.json
@@ -73,7 +74,7 @@ jobs:
       # native database assets, hEB01 exact-214 + translation audits, and the
       # production-lag state + alerts.
       - name: Sync official catalog
-        run: node scripts/scrape-official-cards.js --check-production=https://holohunter.dicoge.com/data/database.json
+        run: node scripts/scrape-official-cards.js --check-production=https://holohunter.dicoge.com/data/database.json --report-production-lag
 
       # DIC-1468: acquire skill text for cardNumbers the step above just
       # discovered. Without this the pipeline ingests brand-new printings and

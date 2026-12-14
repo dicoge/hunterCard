@@ -246,6 +246,7 @@ assert.ok(stepRuns.indexOf('scripts/sync-official-catalog-to-database.mjs') < st
 // check uses AND the same set the extracted handoff freezes.
 const EXPECTED_SYNC_PATHS = [
   'data/official/',
+  'data/series-names.json',
   // DIC-1468: the enrichment step's outputs — source-backed Japanese effects
   // and derived Traditional-Chinese effects — must ship in the same PR as the
   // rows they describe. (DIC-1167: the retired skillsZh gap baseline is no
