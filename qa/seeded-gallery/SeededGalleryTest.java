@@ -3,10 +3,12 @@ package com.dicoge.holohunter.releaseqa;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.app.UiAutomation;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -16,6 +18,8 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.MessageDigest;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Predicate;
 
 /** Isolated QA package. Never include this source, assets or signing in the app AAB. */
@@ -45,6 +49,11 @@ public final class SeededGalleryTest extends Instrumentation {
       target = getTargetContext();
       check(APP.equals(target.getPackageName()), "Wrong target package");
       ui = getUiAutomation();
+      AccessibilityServiceInfo info = ui.getServiceInfo();
+      if (info != null) {
+        info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS | AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
+        ui.setServiceInfo(info);
+      }
       seedOnlyPublicFixture();
       runGallery();
       sendStatus(0, report);
@@ -89,10 +98,11 @@ public final class SeededGalleryTest extends Instrumentation {
     check(launch != null, "App launcher unavailable");
     target.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     AccessibilityNodeInfo entry = require("guest or scanner route", 35_000,
-        n -> text(n).matches("以訪客身[份分]進入|掃描卡牌"));
-    if (text(entry).startsWith("以訪客")) click(entry);
-    if (!text(entry).equals("掃描卡牌")) {
-      entry = require("scanner route", 25_000, n -> text(n).equals("掃描卡牌"));
+        n -> isGuest(n) || isScanner(n));
+    if (isGuest(entry)) {
+      click(entry);
+      Log.i(REPORT, "MARK guest_entry_clicked");
+      entry = require("scanner route", 25_000, SeededGalleryTest::isScanner);
     }
     click(entry);
     AccessibilityNodeInfo initial = require("gallery or camera permission", 25_000,
@@ -104,8 +114,7 @@ public final class SeededGalleryTest extends Instrumentation {
     click(require("gallery action", 18_000, n -> inApp(n) && id(n,"scan-gallery-action")));
     // This empty disposable app profile chooses only the explicitly seeded, public card.
     click(require("photo upload consent", 12_000, n -> inApp(n) && text(n).equals("同意並上傳")));
-    AccessibilityNodeInfo photo = require("named seeded photo visible in the system picker", 25_000,
-        n -> !inApp(n) && (text(n).contains(FIXTURE) || desc(n).contains(FIXTURE)));
+    AccessibilityNodeInfo photo = waitForFixture();
     click(photo);
     Log.i(REPORT, "MARK named_public_fixture_selected");
     AccessibilityNodeInfo crop = require("native crop confirm", 20_000, n -> inApp(n) &&
@@ -136,6 +145,79 @@ public final class SeededGalleryTest extends Instrumentation {
     throw new AssertionError("No exact-recognition sheet after native crop");
   }
 
+  // Android's photo picker can report a thumbnail's date rather than its filename.
+  // Only accept a unique visible thumbnail matching both magenta columns and
+  // the non-magenta middle of this known public fixture; never choose by position.
+  private AccessibilityNodeInfo waitForFixture() {
+    long until = SystemClock.uptimeMillis() + 30_000;
+    while (SystemClock.uptimeMillis() < until) {
+      AccessibilityNodeInfo root = ui.getRootInActiveWindow();
+      if (root != null && isPicker(root)) {
+        AccessibilityNodeInfo exact = find(root, n -> isPicker(n) &&
+            (text(n).contains(FIXTURE) || desc(n).contains(FIXTURE)));
+        if (exact != null) return exact;
+        Bitmap frame = ui.takeScreenshot();
+        if (frame != null) {
+          if (frame.getConfig() == Bitmap.Config.HARDWARE) {
+            Bitmap safe = frame.copy(Bitmap.Config.ARGB_8888, false);
+            frame.recycle();
+            frame = safe;
+          }
+          if (frame == null) throw new AssertionError("System picker visual proof could not be read");
+          Map<Rect, AccessibilityNodeInfo> matches = new LinkedHashMap<>();
+          collectFixtureThumbnails(root, frame, matches);
+          frame.recycle();
+          if (matches.size() == 1) {
+            Log.i(REPORT, "MARK unique_fixture_thumbnail_visual_pattern");
+            return matches.values().iterator().next();
+          }
+        }
+      }
+      SystemClock.sleep(400);
+    }
+    throw new AssertionError("Named or uniquely color-verified seeded image not visible in system picker");
+  }
+
+  private static void collectFixtureThumbnails(AccessibilityNodeInfo n, Bitmap frame,
+      Map<Rect, AccessibilityNodeInfo> matches) {
+    if (n == null) return;
+    if (n.isVisibleToUser() && n.isClickable() && isPicker(n)) {
+      Rect r = new Rect();
+      n.getBoundsInScreen(r);
+      float aspect = r.width() / (float) Math.max(1, r.height());
+      if (r.width() >= frame.getWidth() / 9 && r.width() < frame.getWidth() / 2
+          && aspect > .70f && aspect < 1.35f
+          && r.left >= 0 && r.top >= 0 && r.right <= frame.getWidth() && r.bottom <= frame.getHeight()) {
+        int left=0, right=0, center=0;
+        for (int i=1; i<=4; i++) {
+          int y = r.top + r.height()*i/5;
+          if (magenta(frame.getPixel(r.left + r.width()/10,y))) left++;
+          if (magenta(frame.getPixel(r.left + r.width()*9/10,y))) right++;
+          if (magenta(frame.getPixel(r.centerX(),y))) center++;
+        }
+        if (left >= 3 && right >= 3 && center <= 1) matches.putIfAbsent(r, n);
+      }
+    }
+    for (int i=0; i<n.getChildCount(); i++) collectFixtureThumbnails(n.getChild(i),frame,matches);
+  }
+
+  private static boolean magenta(int color) {
+    int r=(color>>16)&255, g=(color>>8)&255, b=color&255;
+    return r>175 && g<55 && b>115 && b<210 && r-g>125;
+  }
+
+  private static boolean isPicker(AccessibilityNodeInfo n) {
+    String p = String.valueOf(n.getPackageName());
+    return p.contains("providers.media") || p.contains("photopicker") || p.contains("documentsui");
+  }
+  private static boolean isGuest(AccessibilityNodeInfo n) {
+    return inApp(n) && (id(n,"login-guest") || id(n,"landing-cta-guest") || id(n,"landing-nav-guest")
+        || text(n).matches("以訪客身[份分]進入( ›)?|以訪客登入(  →)?"));
+  }
+  private static boolean isScanner(AccessibilityNodeInfo n) {
+    return inApp(n) && (id(n,"home-quick-scan") || text(n).equals("掃描卡牌") || desc(n).equals("掃描卡牌"));
+  }
+
   private AccessibilityNodeInfo require(String step, int ms, Predicate<AccessibilityNodeInfo> p) {
     long until = SystemClock.uptimeMillis() + ms;
     do {
@@ -143,7 +225,9 @@ public final class SeededGalleryTest extends Instrumentation {
       if (found != null) return found;
       SystemClock.sleep(250);
     } while (SystemClock.uptimeMillis() < until);
-    throw new AssertionError("Timed out verifying " + step);
+    AccessibilityNodeInfo root = ui.getRootInActiveWindow();
+    String pkg = root == null ? "no active root" : String.valueOf(root.getPackageName());
+    throw new AssertionError("Timed out verifying " + step + " (foreground package: " + pkg + ")");
   }
 
   private static AccessibilityNodeInfo find(AccessibilityNodeInfo n, Predicate<AccessibilityNodeInfo> p) {
