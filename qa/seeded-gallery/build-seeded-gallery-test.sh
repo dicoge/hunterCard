@@ -13,8 +13,8 @@ out="$(realpath -m "$3")"
 sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 expected='bf2c52dbb89206454d6a2a735d7d5468db00bc47890619fdf963070d27a00552'
 signature='fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c'
-fixture='HoloHunter-QA-hSD20-007-cc5d9b7af5cb.jpg'
-source="$here/seeded/HoloHunter QA hSD20-007.jpg"
+fixture='HoloHunter-QA-hBP09-087-RR.jpg'
+sourceUrl="https://i.ebayimg.com/images/g/6vYAAeSwzU1qrtq7/s-l1600.jpg"
 if [[ -z "$sdk" || ! -f "$sdk/platforms/android-36/android.jar" ]]; then
   echo "Approved Android API 36 SDK not present; no download attempted." >&2
   exit 3
@@ -25,7 +25,6 @@ for tool in aapt2 d8 zipalign apksigner; do
   [[ -x "$bin/$tool" ]] || { echo "Missing approved build-tools binary $tool" >&2; exit 3; }
 done
 printf '%s  %s\n' "$expected" "$app" | sha256sum -c -
-printf '%s  %s\n' cc5d9b7af5cb73368de1718eb625649fb2c7d476f8e95f5601218f202a4c9294 "$source" | sha256sum -c -
 cert() {
   "$bin/apksigner" verify --print-certs "$1" | awk -F ': ' '/certificate SHA-256 digest:/{print $2}'
 }
@@ -33,7 +32,13 @@ cert() {
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -p "$scratch"/{assets,classes,dex} "$out"
-cp "$source" "$scratch/assets/$fixture"
+# Validate the independently inspected public card photo. No seller metadata is bundled.
+curl -fsSL --max-time 15 "$sourceUrl" -o "$scratch/card.jpg"
+printf '%s  %s\n' 3b2b41a263303c122e05a40a6062042659d5b149875319929ab50fcd53f0f526 "$scratch/card.jpg" | sha256sum -c -
+java "$here/PrepareActualCard.java" "$scratch/card.jpg" "$scratch/assets/$fixture"
+fixtureSha="$(sha256sum "$scratch/assets/$fixture" | cut -d' ' -f1)"
+sed "s/POSITIVE_FIXTURE_SHA256/$fixtureSha/g" "$here/SeededGalleryTest.java" > "$scratch/SeededGalleryTest.java"
+printf 'Fixture SHA-256: %s\n' "$fixtureSha"
 cat > "$scratch/AndroidManifest.xml" <<'MANIFEST'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.dicoge.holohunter.releaseqa">
@@ -44,7 +49,7 @@ cat > "$scratch/AndroidManifest.xml" <<'MANIFEST'
         android:label="Seeded gallery acceptance" />
 </manifest>
 MANIFEST
-javac --release 11 -cp "$android" -d "$scratch/classes" "$here/SeededGalleryTest.java"
+javac --release 11 -cp "$android" -d "$scratch/classes" "$scratch/SeededGalleryTest.java"
 "$bin/d8" --min-api 36 --lib "$android" --output "$scratch/dex" \
   "$scratch/classes/com/dicoge/holohunter/releaseqa/SeededGalleryTest.class"
 "$bin/aapt2" link --manifest "$scratch/AndroidManifest.xml" -I "$android" \

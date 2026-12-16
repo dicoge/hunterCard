@@ -34,9 +34,9 @@ import org.json.JSONObject;
 public final class SeededGalleryTest extends Instrumentation {
   private static final String APP = "com.dicoge.holohunter";
   private static final String REPORT = "HoloHunterGalleryQA";
-  private static final String FIXTURE = "HoloHunter-QA-hSD20-007-cc5d9b7af5cb.jpg";
+  private static final String FIXTURE = "HoloHunter-QA-hBP09-087-RR.jpg";
   private static final String FIXTURE_SHA =
-      "cc5d9b7af5cb73368de1718eb625649fb2c7d476f8e95f5601218f202a4c9294";
+      "POSITIVE_FIXTURE_SHA256";
   private Context target;
   private UiAutomation ui;
   private Uri seed;
@@ -135,7 +135,7 @@ public final class SeededGalleryTest extends Instrumentation {
     click(crop);
     Log.i(REPORT, "MARK native_crop_visible_and_confirmed");
     // A remote/service error and local OCR eligibility are not allowed to pass as exact AI match.
-    String exact = "hSD20-007";
+    String exact = "hBP09-087";
     long until = SystemClock.uptimeMillis() + 55_000;
     while (SystemClock.uptimeMillis() < until) {
       AccessibilityNodeInfo root = ui.getRootInActiveWindow();
@@ -143,7 +143,8 @@ public final class SeededGalleryTest extends Instrumentation {
         throw new AssertionError("Crop returned to recognition but result was missing/service failure");
       AccessibilityNodeInfo sheet = find(root, n -> inApp(n) && id(n,"scan-match-best"));
       if (sheet != null) {
-        check(find(sheet, n -> text(n).contains(exact)) != null, "Wrong card result");
+        check(find(sheet, n -> text(n).contains(exact + " · RR")) != null, "Wrong card or printing result");
+        check(find(sheet, n -> text(n).matches(".*(夏色祭|夏色まつり).*")) != null, "Wrong card name");
         check(find(sheet, n -> text(n).matches(".*(本機|本地|OCR).*")) == null,
             "Result is local OCR fallback, not a provider match");
         check(find(sheet, n -> text(n).contains("卡號 " + exact + " 相符")) != null,
@@ -214,7 +215,7 @@ public final class SeededGalleryTest extends Instrumentation {
           Log.i(REPORT,"MARK gallery_diagnostic model="+token(entry,"model")+" outcome="+token(entry,"outcome")
               +" match="+token(match,"status")+"/"+token(match,"reason")+" trace="+token(trace,"provenance")
               +" server="+token(verdict,"status")+"/"+token(verdict,"reason")+" rejection="+token(trace,"rejection")
-              +" numberIsFixture="+(extracted!=null&&"hsd20-007".equalsIgnoreCase(extracted.optString("number"))));
+              +" numberIsFixture="+(extracted!=null&&"hbp09-087".equalsIgnoreCase(extracted.optString("number"))));
           return;
         }
       }
