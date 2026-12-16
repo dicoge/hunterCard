@@ -13,7 +13,7 @@ out="$(realpath -m "$3")"
 sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 expected='bf2c52dbb89206454d6a2a735d7d5468db00bc47890619fdf963070d27a00552'
 signature='fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c'
-fixture='HoloHunter-QA-hBP09-087-RR.jpg'
+fixture='HoloHunter-QA-hBP09-087-RR-clean.jpg'
 sourceUrl="https://i.ebayimg.com/images/g/6vYAAeSwzU1qrtq7/s-l1600.jpg"
 if [[ -z "$sdk" || ! -f "$sdk/platforms/android-36/android.jar" ]]; then
   echo "Approved Android API 36 SDK not present; no download attempted." >&2

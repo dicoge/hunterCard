@@ -34,12 +34,13 @@ import org.json.JSONObject;
 public final class SeededGalleryTest extends Instrumentation {
   private static final String APP = "com.dicoge.holohunter";
   private static final String REPORT = "HoloHunterGalleryQA";
-  private static final String FIXTURE = "HoloHunter-QA-hBP09-087-RR.jpg";
+  private static final String FIXTURE = "HoloHunter-QA-hBP09-087-RR-clean.jpg";
   private static final String FIXTURE_SHA =
       "POSITIVE_FIXTURE_SHA256";
   private Context target;
   private UiAutomation ui;
   private Uri seed;
+  private Bitmap reference;
   private Set<String> cacheBefore = new HashSet<>();
 
   @Override public void onCreate(Bundle args) {
@@ -75,6 +76,7 @@ public final class SeededGalleryTest extends Instrumentation {
         try { target.getContentResolver().delete(seed, null, null); }
         catch (RuntimeException err) { Log.w(REPORT, "Could not clean up the isolated fixture", err); }
       }
+      if (reference != null) reference.recycle();
       finish(Activity.RESULT_OK, new Bundle());
     }
   }
@@ -83,6 +85,8 @@ public final class SeededGalleryTest extends Instrumentation {
     byte[] bytes;
     try (InputStream in = getContext().getAssets().open(FIXTURE)) { bytes = in.readAllBytes(); }
     check(FIXTURE_SHA.equals(sha256(bytes)), "Fixture digest mismatch");
+    reference = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+    check(reference != null && reference.getWidth() == 760 && reference.getHeight() == 850, "Wrong clean fixture dimensions");
     ContentValues data = new ContentValues();
     data.put(MediaStore.Images.Media.DISPLAY_NAME, FIXTURE);
     data.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
@@ -230,8 +234,8 @@ public final class SeededGalleryTest extends Instrumentation {
   }
 
   // Android's photo picker can report a thumbnail's date rather than its filename.
-  // Only accept a unique visible thumbnail matching both magenta columns and
-  // the non-magenta middle of this known public fixture; never choose by position.
+  // Use the published photo's own pixels, with no markers in the picture.
+  // A close, unique visual match is required; never pick the first item by position.
   private AccessibilityNodeInfo waitForFixture() {
     long until = SystemClock.uptimeMillis() + 30_000;
     while (SystemClock.uptimeMillis() < until) {
@@ -262,7 +266,7 @@ public final class SeededGalleryTest extends Instrumentation {
     throw new AssertionError("Named or uniquely color-verified seeded image not visible in system picker");
   }
 
-  private static void collectFixtureThumbnails(AccessibilityNodeInfo n, Bitmap frame,
+  private void collectFixtureThumbnails(AccessibilityNodeInfo n, Bitmap frame,
       Map<Rect, AccessibilityNodeInfo> matches) {
     if (n == null) return;
     if (n.isVisibleToUser() && n.isClickable() && isPicker(n)) {
@@ -272,17 +276,34 @@ public final class SeededGalleryTest extends Instrumentation {
       if (r.width() >= frame.getWidth() / 9 && r.width() < frame.getWidth() / 2
           && aspect > .70f && aspect < 1.35f
           && r.left >= 0 && r.top >= 0 && r.right <= frame.getWidth() && r.bottom <= frame.getHeight()) {
-        int left=0, right=0, center=0;
-        for (int i=1; i<=4; i++) {
-          int y = r.top + r.height()*i/5;
-          if (magenta(frame.getPixel(r.left + r.width()/10,y))) left++;
-          if (magenta(frame.getPixel(r.left + r.width()*9/10,y))) right++;
-          if (magenta(frame.getPixel(r.centerX(),y))) center++;
-        }
-        if (left >= 3 && right >= 3 && center <= 1) matches.putIfAbsent(r, n);
+        if (thumbnailMatches(frame, r)) matches.putIfAbsent(r, n);
       }
     }
     for (int i=0; i<n.getChildCount(); i++) collectFixtureThumbnails(n.getChild(i),frame,matches);
+  }
+
+  private boolean thumbnailMatches(Bitmap frame, Rect tile) {
+    // The system square center-crops JPEG thumbnails; sample only the tile interior
+    // to avoid rounded corners and the disabled/selected overlay corners.
+    double centerX = (reference.getWidth() - 1) / 2.0;
+    double centerY = (reference.getHeight() - 1) / 2.0;
+    double square = Math.min(reference.getWidth(), reference.getHeight()) / 2.0;
+    for (double zoom : new double[]{0.88, 0.96, 1.00, 1.05}) {
+      int distance = 0, nearby = 0, samples = 0;
+      for (int yi=1; yi<=6; yi++) for (int xi=1; xi<=6; xi++) {
+        double x = xi/7.0, y = yi/7.0;
+        int observed = frame.getPixel(tile.left+(int)(x*tile.width()),tile.top+(int)(y*tile.height()));
+        int ref = reference.getPixel((int)(centerX+square*(2*x-1)*zoom),(int)(centerY+square*(2*y-1)*zoom));
+        int delta = (Math.abs(((observed>>16)&255)-((ref>>16)&255))
+            + Math.abs(((observed>>8)&255)-((ref>>8)&255))
+            + Math.abs((observed&255)-(ref&255)))/3;
+        distance += delta;
+        if (delta <= 36) nearby++;
+        samples++;
+      }
+      if (distance <= 24*samples && nearby >= 29) return true;
+    }
+    return false;
   }
 
   private static boolean magenta(int color) {
