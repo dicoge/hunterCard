@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView,
-  SafeAreaView, ActivityIndicator, Modal, Image, Platform,
+  ActivityIndicator, Modal, Image, Platform,
 } from 'react-native';
 import { useNavigation, NavigationContext } from '@react-navigation/native';
 import { COLORS } from '../constants';
@@ -509,19 +509,19 @@ export default function DeckEditorScreen({ route }: any = {}) {
 
   if (loading) {
     return wrapInShell(
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <View style={styles.center}>
           <ActivityIndicator color={COLORS.primary} size="large" />
           <Text style={styles.muted}>{t('deck_loading')}</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   // ── No active deck → deck picker / creator ──
   if (!activeDeck) {
     return wrapInShell(
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         {deckOverlays}
         <ScrollView contentContainerStyle={[styles.pad, isDesktop && styles.libraryDesktop]}>
           <Text style={styles.h1}>{t('deck_title')}</Text>
@@ -556,7 +556,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
             ))}
           </View>
         </ScrollView>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -1355,7 +1355,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
       : deckPanel;
 
   return wrapInShell(
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {deckOverlays}
       {finalizeSheet}
       {filterSheet}
@@ -1415,7 +1415,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
           />
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 

@@ -89,7 +89,7 @@ export function AppShell({
   );
 
   return (
-    <View style={styles.root} testID={testID}>
+    <View style={[styles.root, { paddingLeft: insets.left ?? 0, paddingRight: insets.right ?? 0 }]} testID={testID}>
       <View style={[styles.topStack, { paddingTop: topInset }]}
         testID={`${testID}-top`}
       >

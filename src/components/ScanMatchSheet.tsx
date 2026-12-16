@@ -9,7 +9,9 @@
  * a calibrated probability; the sheet shows the evidence that was read instead.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SCAN_TOP_BAR_HEIGHT, useScanTopInset } from './ScanTopBar';
 import { convertPrice } from '../constants';
 import { FEATURES } from '../config/releaseFlags';
 import { useTranslation } from '../i18n';
@@ -43,6 +45,11 @@ export default function ScanMatchSheet({
   preferredLanguage = 'zh',
 }: ScanMatchSheetProps) {
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const topInset = useScanTopInset();
+  const sheetBounds = { maxHeight: Math.max(0, height - topInset - SCAN_TOP_BAR_HEIGHT), left: insets.left ?? 0, right: insets.right ?? 0 };
+  const sheetContent = [styles.sheetContent, { paddingBottom: 28 + (insets.bottom ?? 0) }];
   const [added, setAdded] = useState(false);
   useEffect(() => { setAdded(false); }, [presentation]);
   if (!presentation) return null;
@@ -70,7 +77,7 @@ export default function ScanMatchSheet({
     const { primary: name } = resolveCardDisplayName(card, preferredLanguage);
     const why = evidenceText(card, evidence);
     return (
-      <View style={styles.sheet} testID="scan-match-best">
+      <ScrollView style={[styles.sheet, sheetBounds]} contentContainerStyle={sheetContent} keyboardShouldPersistTaps="handled" testID="scan-match-best">
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
         <Text style={styles.meta}>{[card.cardNumber, card.rarity, card.series].filter(Boolean).join(' · ')}</Text>
         {FEATURES.sellPrice ? <Text style={styles.price}>{formatPrice(card.sellPrice)}</Text> : null}
@@ -96,7 +103,7 @@ export default function ScanMatchSheet({
             <Text style={styles.muted}>{t('scan_match_retake')}</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -104,7 +111,7 @@ export default function ScanMatchSheet({
     const { card } = presentation;
     const { primary: name } = resolveCardDisplayName(card, preferredLanguage);
     return (
-      <View style={styles.sheet} testID="scan-match-identity">
+      <ScrollView style={[styles.sheet, sheetBounds]} contentContainerStyle={sheetContent} keyboardShouldPersistTaps="handled" testID="scan-match-identity">
         <Text style={styles.title}>{t('scan_identity_title', { name, number: card.cardNumber })}</Text>
         {/* v42: only 請選擇卡片版本 — how the identity was resolved (e.g. a number/name
             conflict) is kept in the local diagnostics log, never shown here. */}
@@ -118,7 +125,7 @@ export default function ScanMatchSheet({
         <TouchableOpacity style={styles.secondary} onPress={onManualSearch} testID="scan-match-manual">
           <Text style={styles.secondaryText}>{t('scan_match_manual')}</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     );
   }
 
@@ -126,7 +133,7 @@ export default function ScanMatchSheet({
   // not in the catalogue, number/name conflict, low evidence) is in the local
   // diagnostics log only (presentation.reason), not on screen.
   return (
-    <View style={styles.sheet} testID="scan-match-none">
+    <ScrollView style={[styles.sheet, sheetBounds]} contentContainerStyle={sheetContent} keyboardShouldPersistTaps="handled" testID="scan-match-none">
       <Text style={styles.title}>{t('scan_failed_title')}</Text>
       {/* v41: a short reason + 重試／取消 (same pair as the service-failure panel).
           重試 starts a new capture; 取消 ends this round (nothing sent, nothing used). */}
@@ -144,7 +151,7 @@ export default function ScanMatchSheet({
           <Text style={styles.link}>{t('scan_none_suggestions', { count: presentation.suggestions.length })}</Text>
         </TouchableOpacity>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -152,8 +159,9 @@ const styles = StyleSheet.create({
   sheet: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
     backgroundColor: '#14111C', borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28, gap: 12,
+    flexGrow: 0,
   },
+  sheetContent: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 28, gap: 12 },
   name: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   meta: { color: '#A79FBA', fontSize: 13 },
   price: { color: '#F4C26B', fontSize: 15, fontWeight: '700' },

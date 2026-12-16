@@ -164,6 +164,26 @@ try {
     assert.ok(frame.compareDocumentPosition(layer) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING, 'rendered after the frame');
     assert.ok(layer.contains(byTestId('scan-top-bar-close')));
   });
+  await test('native window resize remounts the camera and keeps compact controls reachable without scanning or charging', async () => {
+    const beforeMounts = globalThis.__nativeCameraMounts ?? 0;
+    const beforeTakes = globalThis.__nativeCameraTakes ?? 0;
+    const remaining = useScanQuotaStore.getState().getRemaining();
+    async function resize(width, height) {
+      Object.defineProperty(dom.window.document.documentElement, 'clientWidth', { value: width, configurable: true });
+      Object.defineProperty(dom.window.document.documentElement, 'clientHeight', { value: height, configurable: true });
+      await act(async () => dom.window.dispatchEvent(new dom.window.Event('resize')));
+      await tick(50);
+    }
+    await resize(844, 390);
+    assert.equal(globalThis.__nativeCameraMounts, beforeMounts + 1, 'resizing binds the camera to the new viewport');
+    assert.ok(byTestId('scan-frame') && byTestId('scan-primary-action') && byTestId('scan-gallery-action'));
+    assert.equal(dom.window.getComputedStyle(byTestId('scan-tips-row')).display, 'none', 'compact controls omit decorative tips');
+    assert.equal(globalThis.__nativeCameraTakes ?? 0, beforeTakes, 'rotation cannot initiate a capture');
+    assert.equal(useScanQuotaStore.getState().getRemaining(), remaining);
+    await resize(390, 844);
+    assert.equal(globalThis.__nativeCameraMounts, beforeMounts + 2, 'return to portrait rebinds again');
+    assert.notEqual(dom.window.getComputedStyle(byTestId('scan-tips-row')).display, 'none');
+  });
   await test('✕ leaves to Home', async () => {
     navigations.length = 0;
     await click(byTestId('scan-top-bar-close'));

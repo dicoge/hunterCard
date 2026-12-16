@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { formatDocumentTitle } from './documentTitle';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList, DrawerContentComponentProps } from '@react-navigation/drawer';
-import { Text, View, StyleSheet, ActivityIndicator } from 'react-native';
+import { Text, View, StyleSheet, ActivityIndicator, Platform } from 'react-native';
 import { COLORS } from '../constants';
 import { FEATURES } from '../config/releaseFlags';
 import { useBreakpoint } from '../hooks/useBreakpoint';
@@ -86,6 +86,7 @@ function ScanScreenSafe(props: any) {
 // Main Drawer Navigator
 function MainDrawer() {
   const { isDesktop } = useBreakpoint();
+  const desktopDrawer = Platform.OS === 'web' && isDesktop;
   const { t } = useTranslation();
 
   // 2026-11-30: screens inside this drawer know they are drawer-hosted, so on
@@ -96,13 +97,13 @@ function MainDrawer() {
     <Drawer.Navigator
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={{
-        drawerType: isDesktop ? 'permanent' : 'front',
+        drawerType: desktopDrawer ? 'permanent' : 'front',
         drawerActiveTintColor: COLORS.primary,
         drawerInactiveTintColor: COLORS.textSecondary,
         drawerStyle: {
           backgroundColor: COLORS.surface,
-          width: isDesktop ? 260 : 280,
-          borderRightWidth: isDesktop ? 1 : 0,
+          width: desktopDrawer ? 260 : 280,
+          borderRightWidth: desktopDrawer ? 1 : 0,
           borderRightColor: COLORS.border,
         },
         drawerLabelStyle: {

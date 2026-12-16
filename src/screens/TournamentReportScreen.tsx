@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   ActivityIndicator,
   TouchableOpacity,
   Platform,
@@ -348,7 +347,7 @@ export default function TournamentReportScreen() {
   const medalColors = ['#FBBF24', '#C0C7D1', '#C5865F'];
 
   return wrapInShell(
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
         {imported ? (
           <View style={styles.importedBanner}>
@@ -843,7 +842,7 @@ export default function TournamentReportScreen() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 

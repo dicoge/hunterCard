@@ -165,6 +165,20 @@ await test('safe-area insets shrink the frame instead of letting it run under th
   assert.ok(r.y >= 47 + geo.FRAME_RESERVED.top);
 });
 
+await test('short landscape uses left viewfinder and right controls, respecting cutouts and navigation insets', () => {
+  const viewport = { width: 844, height: 390 };
+  const insets = { top: 24, bottom: 20, left: 47, right: 32 };
+  assert.equal(geo.isCompactScanLayout(viewport), true);
+  const r = geo.defaultScanFrameRect(viewport, insets);
+  const split = insets.left + (viewport.width - insets.left - insets.right) / 2;
+  assert.ok(r.x >= insets.left && r.x + r.width <= split, 'frame cannot overlap the controls or cutout');
+  assert.ok(r.y >= insets.top + geo.FRAME_RESERVED.top && r.y + r.height <= viewport.height - insets.bottom);
+  assert.ok(r.width >= 160 && near(r.height / r.width, geo.CARD_ASPECT, 0.02));
+  // A tablet in portrait and normal-height landscape retain the original centred layout.
+  assert.equal(geo.isCompactScanLayout({ width: 768, height: 1024 }), false);
+  assert.equal(geo.isCompactScanLayout({ width: 1280, height: 800 }), false);
+});
+
 await test('native crop: portrait 4:3 photo behind a tall preview maps the frame through cover-fit', () => {
   const preview = { x: 0, y: 0, width: 390, height: 844 };
   const frame = geo.defaultScanFrameRect(preview);

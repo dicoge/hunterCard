@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -128,17 +127,17 @@ export default function CollectionScreen({ navigation }: any) {
 
   if (loading) {
     return wrapInShell(
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <View style={styles.center}>
           <ActivityIndicator color={COLORS.primary} size="large" />
           <Text style={styles.muted}>{t('collection_loading')}</Text>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return wrapInShell(
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       {/* Pen ej9RF stats hero (node group at the top of the frame): real
           collection value + metric cells from the live ownership store. */}
       <View style={styles.statsHero} testID="collection-stats-hero">
@@ -269,7 +268,7 @@ export default function CollectionScreen({ navigation }: any) {
           );
         }}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

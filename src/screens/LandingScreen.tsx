@@ -30,11 +30,11 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  SafeAreaView,
   Linking,
   Image,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Pen `z5AkG` hero card trio — image fills anchored to specific catalog
 // printings (Card Left `uR7Wd` → hBP01-023, Card Center `ntKk3` →

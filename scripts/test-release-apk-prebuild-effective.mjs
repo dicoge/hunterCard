@@ -209,6 +209,37 @@ check('production (AAB) prebuild must NOT set expo.useLegacyPackaging=true, must
   );
 });
 
+// Check the store AAB, not the separately optimised sideload APK. Expo SDK 54
+// wires these exact properties to the release build type; debug is unchanged.
+check('production AAB prebuild enables R8 minify and resource shrinking', () => {
+  const props = readIfExists('android/gradle.properties');
+  const gradle = readIfExists('android/app/build.gradle');
+  for (const name of ['android.enableMinifyInReleaseBuilds', 'android.enableShrinkResourcesInReleaseBuilds']) {
+    const matches = props.split(/\r?\n/).filter(line => line.trim().startsWith(`${name}=`));
+    assert.deepEqual(matches.map(line => line.trim()), [`${name}=true`], `${name} must be enabled exactly once`);
+    assert.ok(gradle.includes(name), `generated Gradle must read ${name}`);
+  }
+  assert.match(gradle, /minifyEnabled\s+enableMinifyInReleaseBuilds/);
+  assert.match(gradle, /shrinkResources\s+/);
+  assert.match(gradle, /getDefaultProguardFile\(['"]proguard-android-optimize\.txt['"]\)/);
+  assert.doesNotMatch(gradle, /getDefaultProguardFile\(['"]proguard-android\.txt['"]\)/);
+  assert.match(readIfExists('android/build.gradle'), /com\.android\.tools\.build:gradle:8\.11\.2/);
+  // Expo Modules core 3.0.30 reflects on this annotation when decoding options.
+  // Upstream expo/expo#51206 confirmed renaming it breaks optimized release image picker.
+  assert.match(readIfExists('android/app/proguard-rules.pro'), /-keep @interface expo\.modules\.kotlin\.records\.Field \{ \*; \}/);
+});
+
+check('Android manifest removes fixed portrait on MainActivity and overrides the barcode delegate attribute only', () => {
+  const manifest = readIfExists('android/app/src/main/AndroidManifest.xml');
+  const main = manifest.match(/<activity\b[^>]*android:name="(?:[^"]*\.)?MainActivity"[^>]*>/s)?.[0];
+  assert.ok(main, 'MainActivity must remain declared');
+  assert.doesNotMatch(main, /android:screenOrientation=/, 'MainActivity must support resizing/rotation');
+  const barcode = manifest.match(/<activity\b[^>]*android:name="com\.google\.mlkit\.vision\.codescanner\.internal\.GmsBarcodeScanningDelegateActivity"[^>]*>/s)?.[0];
+  assert.ok(barcode, 'manifest merger override must be present');
+  assert.match(barcode, /tools:remove="[^"]*android:screenOrientation[^"]*"/);
+  assert.doesNotMatch(barcode, /android:screenOrientation=/, 'do not replace with a different fixed orientation');
+});
+
 // ---------- run ----------------------------------------------------------------
 
 let failed = 0;

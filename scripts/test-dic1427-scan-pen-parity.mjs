@@ -137,6 +137,10 @@ await test('eurld mode pill (Pen Cys7V): a REAL toggle only where auto-scan exis
     const auto = container.querySelector('[data-testid="scan-mode-auto"]');
     const manual = container.querySelector('[data-testid="scan-mode-manual"]');
     assert.ok(auto && manual, 'mode pill renders with both segments');
+    for (const segment of [auto, manual]) {
+      assert.ok(parseFloat(getComputedStyle(segment).minHeight) >= 48, 'mode segment has at least a 48dp touch height');
+      assert.ok(parseFloat(getComputedStyle(segment).minWidth) >= 48, 'mode segment has at least a 48dp touch width');
+    }
     assert.equal(auto.getAttribute('aria-selected'), 'true', '自動掃描 active');
     await act(async () => manual.click());
     assert.deepEqual(events, [false], 'switching to 手動 fires the real toggle');

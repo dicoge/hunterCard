@@ -5,9 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
+  ScrollView,
   Platform,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, APP_NAME } from '../constants';
 import { FEATURES, STORE_MVP } from '../config/releaseFlags';
 import { useAuthStore } from '../store/authStore';
@@ -27,6 +28,7 @@ import { PALETTE, SEMANTIC, FONTS, GRADIENTS } from '../theme/tokensV2';
  */
 export default function LoginScreen({ navigation }: any = {}) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const {
     loginWithGoogle,
     loginWithApple,
@@ -55,7 +57,7 @@ export default function LoginScreen({ navigation }: any = {}) {
           state needs a way back to the gate's landing surface). */}
       {navigation?.goBack ? (
         <TouchableOpacity
-          style={styles.backButton}
+          style={[styles.backButton, { top: Math.max(54, (insets.top ?? 0) + 8), left: 12 + (insets.left ?? 0) }]}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel={t('common_back')}
@@ -64,7 +66,7 @@ export default function LoginScreen({ navigation }: any = {}) {
           <Text style={styles.backGlyph}>‹</Text>
         </TouchableOpacity>
       ) : null}
-      <View style={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.brand}>
           <View style={styles.logoTile} testID="login-logo-tile">
             <Text style={styles.logoGlyph}>⌖</Text>
@@ -139,7 +141,7 @@ export default function LoginScreen({ navigation }: any = {}) {
         </View>
 
         <Text style={styles.footer}>{t('login_terms_footer')}</Text>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -159,8 +161,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: PALETTE.accent3 + '1F',
   },
+  scroll: { flex: 1 },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 32,
