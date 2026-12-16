@@ -7,7 +7,10 @@ import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
@@ -15,12 +18,17 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.accessibility.AccessibilityNodeInfo;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.MessageDigest;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Isolated QA package. Never include this source, assets or signing in the app AAB. */
 public final class SeededGalleryTest extends Instrumentation {
@@ -32,6 +40,7 @@ public final class SeededGalleryTest extends Instrumentation {
   private Context target;
   private UiAutomation ui;
   private Uri seed;
+  private Set<String> cacheBefore = new HashSet<>();
 
   @Override public void onCreate(Bundle args) {
     super.onCreate(args);
@@ -58,6 +67,7 @@ public final class SeededGalleryTest extends Instrumentation {
       runGallery();
       sendStatus(0, report);
     } catch (Exception | AssertionError err) {
+      reportStructuredScanEvidence();
       report.putString("stack", Log.getStackTraceString(err));
       sendStatus(-2, report);
     } finally {
@@ -97,6 +107,7 @@ public final class SeededGalleryTest extends Instrumentation {
     Intent launch = target.getPackageManager().getLaunchIntentForPackage(APP);
     check(launch != null, "App launcher unavailable");
     target.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    snapshotPickerCache();
     AccessibilityNodeInfo entry = require("guest or scanner route", 35_000,
         n -> isGuest(n) || isScanner(n));
     if (isGuest(entry)) {
@@ -138,11 +149,83 @@ public final class SeededGalleryTest extends Instrumentation {
         check(find(sheet, n -> text(n).contains("卡號 " + exact + " 相符")) != null,
             "Expected provider match evidence is not visible");
         Log.i(REPORT, "MARK exact_gallery_result_visible_" + exact);
+        reportStructuredScanEvidence();
         return;
       }
       SystemClock.sleep(300);
     }
     throw new AssertionError("No exact-recognition sheet after native crop");
+  }
+
+  private File pickerCacheRoot() {
+    return new File(target.getCacheDir(), "ImagePicker");
+  }
+
+  private void snapshotPickerCache() {
+    File[] files = pickerCacheRoot().listFiles();
+    if (files != null) for (File f : files) cacheBefore.add(f.getName());
+  }
+
+  /**
+   * On this disposable device only: inspect dimensions/palette of its own seeded picker
+   * cache, and the one already-sanitized gallery key. Never export images, filenames,
+   * arbitrary DB records, model free text, raw response, tokens, or credentials.
+   */
+  private void reportStructuredScanEvidence() {
+    if (target == null || seed == null) return;
+    try {
+      File[] files = pickerCacheRoot().listFiles();
+      if (files != null) for (File f : files) {
+        if (cacheBefore.contains(f.getName()) || !f.getName().matches("[a-fA-F0-9-]{32,40}\\.jpe?g")
+            || f.length() == 0 || f.length() > 2_500_000) continue;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(f.getPath(), o);
+        int w=o.outWidth, h=o.outHeight;
+        if (w<=0 || h<=0 || w>4096 || h>4096 || (long)w*h > 16_000_000) continue;
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = 4;
+        Bitmap img = BitmapFactory.decodeFile(f.getPath(), o);
+        if (img == null) continue;
+        int count = 0;
+        for (int yi=0; yi<16; yi++) for (int xi=0; xi<16; xi++)
+          if (magenta(img.getPixel((2*xi+1)*img.getWidth()/32,(2*yi+1)*img.getHeight()/32))) count++;
+        Log.i(REPORT,"MARK crop_file_meta w=" + w + " h=" + h + " magenta_grid=" + count + "/256");
+        img.recycle();
+      }
+      SystemClock.sleep(1000);
+      File dbFile = target.getDatabasePath("RKStorage");
+      if (!dbFile.isFile()) {
+        Log.i(REPORT,"MARK gallery_diagnostic_storage_unavailable");
+        return;
+      }
+      try (SQLiteDatabase db = SQLiteDatabase.openDatabase(dbFile.getPath(), null, SQLiteDatabase.OPEN_READONLY);
+           Cursor c = db.rawQuery("SELECT value FROM catalystLocalStorage WHERE key = ?",
+               new String[]{"holohunter-scan-diagnostics"})) {
+        if (!c.moveToFirst()) return;
+        JSONArray entries = new JSONObject(c.getString(0)).getJSONObject("state").getJSONArray("entries");
+        for (int i=0; i<entries.length(); i++) {
+          JSONObject entry = entries.optJSONObject(i);
+          if (entry == null || !"gallery".equals(entry.optString("source"))) continue;
+          JSONObject match = entry.optJSONObject("match");
+          JSONObject trace = entry.optJSONObject("trace");
+          JSONObject extracted = entry.optJSONObject("extracted");
+          JSONObject verdict = trace == null ? null : trace.optJSONObject("serverVerdict");
+          Log.i(REPORT,"MARK gallery_diagnostic model="+token(entry,"model")+" outcome="+token(entry,"outcome")
+              +" match="+token(match,"status")+"/"+token(match,"reason")+" trace="+token(trace,"provenance")
+              +" server="+token(verdict,"status")+"/"+token(verdict,"reason")+" rejection="+token(trace,"rejection")
+              +" numberIsFixture="+(extracted!=null&&"hsd20-007".equalsIgnoreCase(extracted.optString("number"))));
+          return;
+        }
+      }
+    } catch (Exception err) {
+      Log.i(REPORT, "MARK gallery_diagnostic_unavailable " + err.getClass().getSimpleName());
+    }
+  }
+
+  private static String token(JSONObject parent, String key) {
+    String value = parent == null ? "" : parent.optString(key);
+    return value.matches("[A-Za-z0-9_.-]{1,52}") ? value : "-";
   }
 
   // Android's photo picker can report a thumbnail's date rather than its filename.
