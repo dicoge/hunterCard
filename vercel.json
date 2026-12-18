@@ -2,6 +2,7 @@
   "buildCommand": "npm run test:deployment-data && expo export --platform web && node scripts/fix-html.js && node scripts/copy-assets.js && node scripts/generate-assetlinks.mjs",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api/billing", "destination": "/api/auth/billing" },
     {
       "source": "/privacy",
       "destination": "/privacy.html"

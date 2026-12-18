@@ -72,6 +72,7 @@ import { mapViewportRectToSource, Rect } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
+import { sandboxUnlimitedScan, SCAN_BILLING_SANDBOX_ENABLED } from '../store/billingSandboxStore';
 import { canScanWithRemaining } from '../services/permissionService';
 import { stripDisabledCardFields } from '../utils/cardReleaseFilter';
 import { scanQuoteProvenance } from '../utils/scanQuoteProvenance';
@@ -988,12 +989,20 @@ export default function ScanScreen({ navigation }: any) {
   const canScanNow = (): boolean => {
     // canScanWithRemaining applies effectiveRole (subscriber→free_user in Store
     // MVP, CR DIC-913 #2). Guests share the free users' monthly device allowance.
+    if (sandboxUnlimitedScan()) return true;
     return canScanWithRemaining(useAuthStore.getState().role, getRemaining());
   };
 
   // Only reached when the shared monthly allowance is used up. Guests get the same
   // quota prompt as free users — signing in does not add scans, so no login CTA.
   const promptScanBlocked = () => {
+    if (SCAN_BILLING_SANDBOX_ENABLED) {
+      Alert.alert(t('scan_quota_title'), t('scan_quota_body'), [
+        { text: t('scan_later'), style: 'cancel' },
+        { text: t('scan_upgrade'), onPress: () => navigation?.navigate?.('Settings') },
+      ]);
+      return;
+    }
     // Store MVP 不賣訂閱，額度已滿時不露出升級/付費入口（DIC-908）。
     if (FEATURES.premium) {
       Alert.alert(t('scan_quota_title'), t('scan_quota_premium_body'), [

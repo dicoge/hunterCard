@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'com.holohunter.playbilling'
+version = '1.0.0'
+
+// A regular v54-style build has the autolinked no-op module only. Keeping the
+// SDK out of the dependency graph also keeps its BILLING permission out.
+def billingSandbox = System.getenv('EXPO_PUBLIC_BILLING_SANDBOX') == '1'
+android {
+  namespace 'com.holohunter.playbilling'
+  sourceSets.main.java.srcDirs += [billingSandbox ? 'src/sandbox/java' : 'src/disabled/java']
+}
+
+dependencies {
+  if (billingSandbox) {
+    implementation 'com.android.billingclient:billing:8.3.0'
+  }
+}
