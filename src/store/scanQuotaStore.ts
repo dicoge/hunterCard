@@ -4,6 +4,7 @@ import platformStorage from '../stores/storage';
 import type { UserRole } from '../types/auth';
 import { isQuotaExceeded, effectiveRole, MONTHLY_SCAN_LIMIT } from '../services/permissionService';
 import { useAuthStore } from './authStore';
+import { sandboxUnlimitedScan } from './billingSandboxStore';
 
 interface ScanQuotaState {
   scanCount: number;
@@ -32,6 +33,8 @@ export const useScanQuotaStore = create<ScanQuotaState>()(
       currentMonth: getCurrentMonth(),
 
       incrementScan: () => {
+        // Sandbox subscribers bypass the local free limit without spending free credits.
+        if (sandboxUnlimitedScan()) return true;
         const role = currentRole();
         const { scanCount, currentMonth } = get();
         const now = getCurrentMonth();

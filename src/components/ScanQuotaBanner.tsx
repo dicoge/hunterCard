@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { FEATURES } from '../config/releaseFlags';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
+import { sandboxUnlimitedScan, useBillingSandboxStore } from '../store/billingSandboxStore';
 import { getRoleLabel, MONTHLY_SCAN_LIMIT } from '../services/permissionService';
 import { useTranslation } from '../i18n';
 import { PALETTE, SEMANTIC, FONTS } from '../theme/tokensV2';
@@ -17,11 +18,14 @@ import { PALETTE, SEMANTIC, FONTS } from '../theme/tokensV2';
 export default function ScanQuotaBanner() {
   const { t, language } = useTranslation();
   const role = useAuthStore((s) => s.role);
+  useBillingSandboxStore((s) => s.checkedAt);
+  useBillingSandboxStore((s) => s.snapshot);
+  useAuthStore((s) => s.user?.internalId);
   const remaining = useScanQuotaStore((s) => s.getRemaining());
   const scanCount = useScanQuotaStore((s) => s.scanCount);
 
   // 訂閱會員狀態 — Store MVP 不賣訂閱，隱藏此入口（DIC-908）。
-  if (FEATURES.premium && role === 'subscriber') {
+  if (sandboxUnlimitedScan() || (FEATURES.premium && role === 'subscriber')) {
     return (
       <View style={[styles.pill, styles.pillUnlimited]} testID="scan-quota-pill">
         <Text style={styles.icon}>♾️</Text>

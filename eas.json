@@ -46,6 +46,20 @@
         "buildType": "app-bundle"
       }
     },
+    "billing-sandbox": {
+      "distribution": "store",
+      "credentialsSource": "remote",
+      "autoIncrement": true,
+      "environment": "preview",
+      "node": "22.23.4",
+      "env": {
+        "EXPO_PUBLIC_STORE_MVP": "1",
+        "EXPO_PUBLIC_BILLING_SANDBOX": "1"
+      },
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
     "production-apk": {
       "extends": "production",
       "distribution": "internal",

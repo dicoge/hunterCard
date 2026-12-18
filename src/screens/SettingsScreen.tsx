@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import BillingSandboxPanel from '../components/BillingSandboxPanel';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { COLORS, APP_VERSION, CURRENCIES } from '../constants';
 import { FEATURES } from '../config/releaseFlags';
@@ -195,9 +196,11 @@ export default function SettingsScreen({ navigation }: any) {
           </View>
         </View>
 
+        <BillingSandboxPanel />
+
         {/* ── 帳號 (Pen group Qpkox) — the real linked-auth surface. The Pen
-            變更密碼 / 訂閱管理 rows have no real backing feature (OAuth-only
-            auth, subscription gated off) and are honestly omitted. ── */}
+            Password management does not apply to the OAuth-only account.
+            The subscription sandbox is isolated from these account rows. ── */}
         <Text style={styles.groupHeading}>{t('settings_group_account')}</Text>
         <View style={styles.groupCard} testID="settings-group-account">
           {isAuthenticated && user ? (

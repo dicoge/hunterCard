@@ -1,4 +1,5 @@
 import React from 'react';
+import { useInstallSandboxBilling } from '../store/billingSandboxStore';
 import { NavigationContainer } from '@react-navigation/native';
 import { formatDocumentTitle } from './documentTitle';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -356,6 +357,7 @@ export function StackNavigator() {
 }
 
 export default function AppNavigator() {
+  useInstallSandboxBilling();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isGuest = useAuthStore((s) => s.isGuest);
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
