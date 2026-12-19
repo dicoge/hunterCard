@@ -22684,6 +22684,12 @@
     "cardType": "應援",
     "color": "白"
   },
+  "hY01-016": {
+    "cardNumber": "hY01-016",
+    "name": "白色應援",
+    "cardType": "應援",
+    "color": "白"
+  },
   "hY01-018": {
     "cardNumber": "hY01-018",
     "name": "白色應援",
@@ -22786,6 +22792,12 @@
   },
   "hY02-013": {
     "cardNumber": "hY02-013",
+    "name": "綠色應援",
+    "cardType": "應援",
+    "color": "緑"
+  },
+  "hY02-014": {
+    "cardNumber": "hY02-014",
     "name": "綠色應援",
     "cardType": "應援",
     "color": "緑"
@@ -22906,6 +22918,12 @@
     "cardType": "應援",
     "color": "赤"
   },
+  "hY03-019": {
+    "cardNumber": "hY03-019",
+    "name": "紅色應援",
+    "cardType": "應援",
+    "color": "赤"
+  },
   "hY03-021": {
     "cardNumber": "hY03-021",
     "name": "紅色應援",
@@ -23013,6 +23031,12 @@
     "cardType": "應援",
     "color": "青"
   },
+  "hY04-016": {
+    "cardNumber": "hY04-016",
+    "name": "藍色應援",
+    "cardType": "應援",
+    "color": "青"
+  },
   "hY04-018": {
     "cardNumber": "hY04-018",
     "name": "藍色應援",
@@ -23106,6 +23130,12 @@
     "cardType": "應援",
     "color": "紫"
   },
+  "hY05-013": {
+    "cardNumber": "hY05-013",
+    "name": "紫色應援",
+    "cardType": "應援",
+    "color": "紫"
+  },
   "hY05-015": {
     "cardNumber": "hY05-015",
     "name": "紫色應援",
@@ -23183,6 +23213,12 @@
   },
   "hY06-012": {
     "cardNumber": "hY06-012",
+    "name": "黃色應援",
+    "cardType": "應援",
+    "color": "黄"
+  },
+  "hY06-013": {
+    "cardNumber": "hY06-013",
     "name": "黃色應援",
     "cardType": "應援",
     "color": "黄"
