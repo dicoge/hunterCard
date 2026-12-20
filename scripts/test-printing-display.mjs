@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-process.env.EXPO_PUBLIC_STORE_MVP = '0';
+process.env.EXPO_PUBLIC_STORE_MVP ??= '0';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   url: 'https://holohunter.dicoge.com/',
@@ -168,6 +168,71 @@ await test('CardDetail renders the four printings with zh labels, source names a
   } finally {
     await act(async () => root.unmount());
     container.remove();
+  }
+});
+
+await test('grouped hBP10 search shows original and alternate quotes independently, even when one or both are missing', async () => {
+  const { searchCards } = await import('../src/screens/SearchResultsScreen.tsx');
+  const { useSettingsStore } = await import('../src/store/settingsStore.ts');
+  useSettingsStore.getState().setCurrency('JPY');
+  const catalogBase = allRows.find((row) => row.cardNumber === 'hBP10-066' && row.rarity === 'R');
+  assert.ok(catalogBase, 'bundled hBP10 base card');
+  const base = { ...catalogBase, prices: [], sellPrice: null, yuyuName: '', yuyuImage: '' };
+  const alternate = {
+    ...base,
+    id: base.id.replace('_R_', '_SR_').replace(/_R$/, '_SR'),
+    rarity: 'SR',
+    officialImage: base.officialImage.replace(/_R\.png$/, '_SR.png'),
+  };
+  // Same rarity (and even identical art) cannot stand in for another product.
+  const reprint = { ...base, id: 'same-art-reprint', sourceProduct: 'hPR' };
+  const sameArt = toCanonicalCardRecord(base, {}, undefined, [base, reprint]).catalogPrintingsWithoutQuote;
+  assert.deepEqual(sameArt.map((row) => [row.id, row.product]), [[base.id, 'hBP10'], [reprint.id, 'hPR']]);
+  const alias = { ...alternate, id: 'alias', sourceProduct: 'ent07' };
+  const withQuote = (row, price, suffix) => {
+    if (!price) return row;
+    const listing = {
+      name: row.name + suffix,
+      rarity: row.rarity,
+      sellPrice: price,
+      imageUrl: `https://card.yuyu-tei.jp/hocg/100_140/hbp10/test-${row.rarity}.jpg`,
+    };
+    return { ...row, sellPrice: price, yuyuName: listing.name, yuyuImage: listing.imageUrl, prices: [listing] };
+  };
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  try {
+    // Prices are fixtures, not production quotes. The base stays first so the
+    // alternate-only case reproduces an unpriced card-number representative.
+    for (const [basePrice, alternatePrice] of [[80, 380], [80, null], [null, 380], [null, null]]) {
+      const hits = searchCards({
+        cards: { [base.id]: withQuote(base, basePrice, ''), [alternate.id]: withQuote(alternate, alternatePrice, '(パラレル)'), alias },
+        totalCards: 3, lastUpdated: '',
+      }, base.cardNumber, {});
+      assert.equal(hits.length, 1, 'search still groups by card number');
+      await act(async () => root.render(React.createElement(CardDetailScreen, {
+        route: { params: { card: hits[0] } }, navigation: { navigate() {}, goBack() {} },
+      })));
+      for (const [row, price, token] of [[base, basePrice, 'BASE'], [alternate, alternatePrice, 'PARALLEL']]) {
+        const quoted = container.querySelector(`[data-testid="card-detail-variant-${token}"]`);
+        const unquoted = container.querySelector(`[data-testid="card-detail-unquoted-${row.id}"]`);
+        if (price) {
+          assert.match(quoted?.textContent ?? '', new RegExp(`¥${price}(?![0-9])`));
+          assert.equal(unquoted, null, 'no duplicate market row for the same exact quote');
+          assert.match(quoted.querySelector('img').getAttribute('src'), new RegExp(`test-${row.rarity}\.jpg$`));
+        } else {
+          assert.equal(quoted, null, 'never show a sibling quote');
+          assert.match(unquoted?.textContent ?? '', /暫無此版本報價/);
+          assert.equal(unquoted.querySelector('img').getAttribute('src'), row.officialImage);
+        }
+      }
+      assert.equal(container.querySelector('[data-testid="card-detail-unquoted-alias"]'), null, 'same-art alias does not duplicate a row');
+    }
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    useSettingsStore.getState().setCurrency('TWD');
   }
 });
 

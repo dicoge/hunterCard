@@ -34,6 +34,7 @@ import { getCatalogRevision, loadCatalogSnapshot } from './staticData';
 import { adaptCardNumber, pickRepresentative, type RawCard } from './deckCardData';
 import { buildSourcePrintings, canonicalPrinting, printingFromLabel, type SourceListing } from './printingIdentity';
 import { printingQuoteTimes } from './priceFreshness';
+import { buildPrintingVersions, provenanceFromRow } from './printingQuotes';
 
 export const COLOR_MAP: Record<string, string> = {
   white: '白色', blue: '藍色', green: '綠色', red: '紅色',
@@ -45,7 +46,8 @@ export interface CardRecord {
   id: string; name: string; series: string; type: string; rarity: string;
   /** The card number every printing row of the number shares (the shipped rows carry it). */
   cardNumber?: string;
-  color: string; localImage?: string; officialImage?: string;
+  color: string; localImage?: string; officialImage?: string; sourceProduct?: string;
+  physicalPrinting?: string;
   sellPrice?: number | null; buyPrice?: number | null; yuyuName?: string; yuyuImage?: string;
   prices?: {
     name: string; sellPrice: number | null; rarity: string; buyPrice?: number | null;
@@ -78,6 +80,8 @@ export interface CardResult {
   tags: string[]; cardNumber: string; imageUrl: string;
   yuyuUrl: string; carousellUrl: string; officialUrl: string;
   yuyuPrice?: number | null;
+  /** Official artwork that has no displayable exact quote. Never carries a price. */
+  catalogPrintingsWithoutQuote?: { id: string; imageUrl: string; rarity: string; product: string }[];
   sellPrice?: number | null; buyPrice?: number | null; ytStats?: any;
   buyPriceRetained?: true;
   prices?: {
@@ -147,6 +151,29 @@ function asQuoteRow(row: CardRecord): RawCard {
   return { ...row, cardNumber: row.cardNumber || row.id || '' };
 }
 
+function getCatalogPrintingsWithoutQuote(rows: ReadonlyArray<CardRecord>): NonNullable<CardResult['catalogPrintingsWithoutQuote']> {
+  if (rows.length < 2) return [];
+  // Use the same alias proof as scan. Equal art alone does not merge a reprint,
+  // and the shared local thumbnail is never evidence of a physical version.
+  const versions = buildPrintingVersions(rows.filter((row) => row.officialImage).map((row) => ({
+    ...row,
+    cardNumber: row.cardNumber || row.id,
+    artIdentity: row.officialImage,
+    provenance: provenanceFromRow(row),
+  })));
+  if (versions.length < 2) return [];
+  return versions.flatMap(({ primary: row, members }) => {
+    // A matching exact row quote is already represented in the listing rows.
+    // Do not resolve by rarity or use the merged representative's sellPrice.
+    if (members.some((member) => member.yuyuImage && member.prices?.some(
+      (listing) => listing.imageUrl === member.yuyuImage
+        && listing.name === member.yuyuName
+        && listing.sellPrice != null && listing.sellPrice > 0 && listing.sellPrice === member.sellPrice,
+    ))) return [];
+    return [{ id: row.id, imageUrl: row.officialImage!, rarity: row.rarity, product: row.sourceProduct || row.series }];
+  });
+}
+
 /**
  * Raw database record → canonical CardDetail payload.
  *
@@ -210,6 +237,7 @@ export function toCanonicalCardRecord(
     ytStats: c.ytStats ?? null,
     yuyuPriceName: c.yuyuName || '',
     prices: c.prices || [],
+    catalogPrintingsWithoutQuote: quoteRows ? getCatalogPrintingsWithoutQuote(quoteRows) : undefined,
     priceHistory: c.priceHistory || {},
     yuyuImage: c.yuyuImage || '',
     officialImage: c.officialImage || '',
