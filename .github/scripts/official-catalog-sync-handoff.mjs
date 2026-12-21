@@ -152,7 +152,7 @@ export async function runHandoff({
     // Fresh branch — regular create, no force needed.
     exec('git', ['push', 'origin', `HEAD:refs/heads/${SYNC_BRANCH}`]);
   } else {
-    const provenance = resolveRemoteProvenance({ exec, SYNC_BRANCH, remoteSha, existingPR });
+    const provenance = resolveRemoteProvenance({ exec, SYNC_BRANCH, BASE_BRANCH, remoteSha, existingPR, env });
     if (!provenance.ok) {
       throw new Error(
         `Remote ${SYNC_BRANCH} tip ${remoteSha} has unrecognized ownership: ${provenance.reason}. ` +
@@ -266,11 +266,15 @@ function lookupExistingSyncPR({ exec, SYNC_BRANCH, BASE_BRANCH }) {
  *      associations from the commit graph it stores server-side; a
  *      spoofed remote commit has a new SHA that no such PR contains.
  *
+ *  3. If the commit listing only shows the PR that introduced the commit
+ *     to the default branch, a merged bot PR from this exact repository
+ *     and branch can still prove ownership by its final head SHA.
+ *
  * Committer email + subject on the commit itself are IGNORED: they are
  * trivially forgeable with `git commit --author=… -m …`. Any earlier
  * design that trusted them was insecure.
  */
-function resolveRemoteProvenance({ exec, SYNC_BRANCH, remoteSha, existingPR }) {
+function resolveRemoteProvenance({ exec, SYNC_BRANCH, BASE_BRANCH, remoteSha, existingPR, env }) {
   if (existingPR && existingPR.headRefOid === remoteSha) {
     return { ok: true, via: `open PR #${existingPR.number} (author=${existingPR.author?.login})` };
   }
@@ -305,6 +309,11 @@ function resolveRemoteProvenance({ exec, SYNC_BRANCH, remoteSha, existingPR }) {
     }
   }
 
+  const historical = findMergedSyncPRByHead({ exec, SYNC_BRANCH, BASE_BRANCH, remoteSha, env });
+  if (historical) {
+    return { ok: true, via: `merged bot PR #${historical.number} (exact head, author=${historical.user.login})` };
+  }
+
   return {
     ok: false,
     reason:
@@ -313,6 +322,37 @@ function resolveRemoteProvenance({ exec, SYNC_BRANCH, remoteSha, existingPR }) {
         : `commit ${remoteSha} is only associated with ${JSON.stringify(summarised)}; none is a github-actions[bot] PR from ${SYNC_BRANCH}`,
     associatedPRs: summarised,
   };
+}
+
+// The commit-to-PR endpoint becomes an introduction lookup on the default
+// branch. Recover only from the repository's own merged bot PR records.
+function findMergedSyncPRByHead({ exec, SYNC_BRANCH, BASE_BRANCH, remoteSha, env }) {
+  const repo = env.GITHUB_REPOSITORY ?? '';
+  const repoId = Number(env.GITHUB_REPOSITORY_ID);
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)
+      || !Number.isSafeInteger(repoId) || repoId <= 0
+      || !/^[a-f0-9]{40}$/.test(remoteSha)) return null;
+  const owner = repo.split('/')[0];
+  const query = new URLSearchParams({
+    state: 'closed', head: `${owner}:${SYNC_BRANCH}`, base: BASE_BRANCH, per_page: '100',
+  });
+  const result = exec('gh', ['api', `/repos/${repo}/pulls?${query}`, '--paginate', '--jq', '.[] | @json'], { allowFail: true });
+  if (result.status !== 0) return null;
+  // gh emits one compact record per line, including across pages.
+  let records;
+  try {
+    records = result.stdout.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  } catch {
+    return null;
+  }
+  return records.find((pr) =>
+    Number.isSafeInteger(pr?.number) && pr.number > 0
+    && pr.state === 'closed' && typeof pr.merged_at === 'string' && !!pr.merged_at
+    && pr.head?.sha === remoteSha && pr.head.ref === SYNC_BRANCH
+    && pr.head.repo?.id === repoId
+    && pr.base?.ref === BASE_BRANCH && pr.base.repo?.id === repoId
+    && pr.user?.type === 'Bot' && AUTOMATION_LOGINS.includes(pr.user.login)
+  ) ?? null;
 }
 
 function isoDate(date) {

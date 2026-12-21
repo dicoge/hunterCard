@@ -529,6 +529,67 @@ await scenario('no existing PR, remote sync branch traceable to a historical bot
   assert.ok(!calls.some((c) => c.cmd === 'git' && c.args[0] === 'log' && c.args.some((a) => a === '--format=%ce' || a === '--format=%s')), 'must NOT read forgeable committer email/subject on any code path (DIC-1292 CR round 2)');
 });
 
+await scenario('default-branch introduction PR does not hide a merged sync PR with the exact same-repo head', async () => {
+  const remoteSha = '9d77beffe998c31b50221b10dad893be0e58ad1f';
+  const repo = 'dicoge/hunterCard';
+  const repoId = 1214172983;
+  const query = new URLSearchParams({
+    state: 'closed', head: `dicoge:${SYNC_BRANCH}`, base: BASE_BRANCH, per_page: '100',
+  });
+  const history = `gh api /repos/${repo}/pulls?${query} --paginate --jq .[] | @json`;
+  const lease = `--force-with-lease=refs/heads/${SYNC_BRANCH}:${remoteSha}`;
+  const mergedBot = {
+    number: 212, state: 'closed', merged_at: '2026-12-21T17:21:18Z',
+    user: { login: 'github-actions[bot]', type: 'Bot' },
+    head: { ref: SYNC_BRANCH, sha: remoteSha, repo: { id: repoId } },
+    base: { ref: BASE_BRANCH, repo: { id: repoId } },
+  };
+  for (const [label, pages, accepted] of [
+    ['exact match on a later page', [[{ ...mergedBot, head: { ...mergedBot.head, sha: 'a'.repeat(40) } }], [mergedBot]], true],
+    ['different head', [[{ ...mergedBot, head: { ...mergedBot.head, sha: 'b'.repeat(40) } }]], false],
+    ['different repository', [[{ ...mergedBot, head: { ...mergedBot.head, repo: { id: repoId + 1 } } }]], false],
+    ['different base', [[{ ...mergedBot, base: { ...mergedBot.base, ref: 'staging' } }]], false],
+    ['closed without merge', [[{ ...mergedBot, merged_at: null }]], false],
+    ['non-bot author', [[{ ...mergedBot, user: { login: 'dicoge', type: 'User' } }]], false],
+    ['bad response', { message: 'bad response' }, false],
+    ['lookup failed', null, false],
+  ]) {
+    let error;
+    const { result, calls } = await drive({
+      environment: { GITHUB_REPOSITORY: repo, GITHUB_REPOSITORY_ID: String(repoId) },
+      expectThrow: (err) => { error = err; },
+      on: {
+        diffStat: () => ({ stdout: ' data/database.json | 1 +' }),
+        ghPrList: () => ({ stdout: '[]' }),
+        [`git switch --force-create ${SYNC_BRANCH} origin/${BASE_BRANCH}`]: () => ({ stdout: '' }),
+        'git add --': () => ({ stdout: '' }),
+        'git diff --staged --quiet': () => ({ stdout: '', status: 1 }),
+        [`git commit -m ${COMMIT_MSG}`]: () => ({ stdout: '' }),
+        [`git fetch --no-tags origin ${SYNC_BRANCH}`]: () => ({ stdout: '' }),
+        [`git rev-parse --verify --quiet refs/remotes/origin/${SYNC_BRANCH}`]: () => ({ stdout: remoteSha }),
+        [`gh api /repos/{owner}/{repo}/commits/${remoteSha}/pulls`]: () => ({
+          stdout: JSON.stringify([{
+            number: 306, state: 'closed', head: { ref: 'fix/hbp10-traditional-chinese-skills' },
+            base: { ref: BASE_BRANCH }, user: { login: 'dicoge' },
+          }]),
+        }),
+        [history]: () => ({ stdout: Array.isArray(pages) ? pages.flat().map((entry) => JSON.stringify(entry)).join('\n') : 'bad response', status: pages ? 0 : 1 }),
+        [`git push ${lease} origin HEAD:refs/heads/${SYNC_BRANCH}`]: () => ({ stdout: '' }),
+        'gh pr create': () => ({ stdout: 'https://github.com/dicoge/hunterCard/pull/1000\\n' }),
+      },
+    });
+    const pushes = calls.filter((call) => call.cmd === 'git' && call.args[0] === 'push');
+    if (accepted) {
+      assert.ifError(error);
+      assert.deepStrictEqual(result, { outcome: 'created-pr' });
+      assert.deepStrictEqual(pushes.map((call) => call.args), [['push', lease, 'origin', `HEAD:refs/heads/${SYNC_BRANCH}`]]);
+    } else {
+      assert.match(error?.message ?? '', /unrecognized ownership/, label);
+      assert.strictEqual(pushes.length, 0, label);
+    }
+  }
+});
+
 await scenario('HOSTILE REGRESSION: remote tip with SPOOFED committer=action@github.com and subject "chore: sync official catalog …" fails closed', async () => {
   // The DIC-1292 CR round 2 attack: an outsider force-pushes to
   // bot/official-catalog-sync a commit crafted with
@@ -937,8 +998,8 @@ async function scenario(name, body) {
  * `startsWith` fallbacks for the "diffStat" / "ghPrList" convenience keys.
  * The mock records every call so scenarios can assert exact sequences.
  */
-async function drive({ on = {}, expectThrow = null, runHandoffFn = runHandoff } = {}) {
-  const outcome = await driveScenario({ mocks: on, runHandoffFn });
+async function drive({ on = {}, expectThrow = null, runHandoffFn = runHandoff, environment = {} } = {}) {
+  const outcome = await driveScenario({ mocks: on, runHandoffFn, environment });
   if (outcome.threw) {
     if (!expectThrow) throw outcome.threw;
     expectThrow(outcome.threw);
@@ -951,7 +1012,7 @@ async function drive({ on = {}, expectThrow = null, runHandoffFn = runHandoff } 
  * or a cache-busted mutated copy). Never throws — catches every error and
  * returns it as `threw` so verifiers can assert on both branches.
  */
-async function driveScenario({ mocks, runHandoffFn }) {
+async function driveScenario({ mocks, runHandoffFn, environment = {} }) {
   const calls = [];
   const stdoutLog = [];
   const exec = (cmd, args, opts = {}) => {
@@ -974,7 +1035,7 @@ async function driveScenario({ mocks, runHandoffFn }) {
     if (opts.allowFail) return { stdout: '', status: 1 };
     throw new Error(`mock exec: no handler for \`${key}\``);
   };
-  const env = { SYNC_BRANCH, BASE_BRANCH, GH_TOKEN: 'mock-token' };
+  const env = { SYNC_BRANCH, BASE_BRANCH, GH_TOKEN: 'mock-token', ...environment };
 
   let result;
   let threw;
