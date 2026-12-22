@@ -489,6 +489,7 @@ export const zh = {
   card_detail_variant_hint: '👇 於下方「市場數據」可選擇版本，售價會隨選擇更新',
   // Store MVP 版本：不得指向被隱藏的「市場數據」區塊 (DIC-1319)。
   card_detail_set_original: '原名：{{title}}',
+  card_detail_variant_no_quote: '暫無此版本報價',
   card_detail_variant_price_conflict: '價格不一致',
   // 2026-11-07 最近已知售價：日期一律取該版本自己的報價時間，不用 App / 目錄更新時間。
   price_quote_fresh: '{{date}} 報價',

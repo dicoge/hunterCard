@@ -24,6 +24,7 @@ import { buildPriceVersions, resolveVersionForCard, resolveDisplayedPrintingInde
 import { useTranslation } from '../i18n';
 import { ownershipKey } from '../utils/deckRules';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
+import type { CardResult } from '../utils/canonicalCardRecord';
 
 const gradeLabels: Record<string, string> = { debut: 'Debut', '1st': '1st', '2nd': '2nd', buzz: 'Buzz', spot: 'Spot' };
 // DIC-1141 CR: printing rarity palette imported from the shared source in
@@ -218,7 +219,8 @@ export default function CardDetailScreen({ route, navigation }: any) {
 
   // Handle multiple price variants (signed vs unsigned)
   const priceVariants = card.prices || [];
-  const hasMultipleVariants = priceVariants.length > 1;
+  const unquotedPrintings: NonNullable<CardResult['catalogPrintingsWithoutQuote']> = card.catalogPrintingsWithoutQuote ?? [];
+  const hasMultipleVariants = priceVariants.length > 1 || unquotedPrintings.length > 0;
   // One row per printing with a zh label, its own listing picture and the shop's
   // original name; repeated listings of one printing collapse, SR/R and reprints never do.
   const printingRows = useMemo(
@@ -530,7 +532,7 @@ export default function CardDetailScreen({ route, navigation }: any) {
                         </View>
                       ) : null}
                     </View>
-                    {hasActualPrice && hasMultipleVariants ? (
+                    {hasMultipleVariants && (!card.printing || hasActualPrice) ? (
                       <View style={styles.variantList}>
                         {[...printingRows].sort((a, b) => (a.sellPrice ?? Infinity) - (b.sellPrice ?? Infinity)).filter((v) => v.ambiguous || (v.sellPrice != null && v.sellPrice > 0)).map((v) => {
                           const converted = v.sellPrice != null ? convertPrice(v.sellPrice, preferredCurrency) : null;
@@ -549,18 +551,28 @@ export default function CardDetailScreen({ route, navigation }: any) {
                           </View>
                           );
                         })}
+                        {unquotedPrintings.map((v) => (
+                          <View key={v.id} style={styles.variantRow} testID={`card-detail-unquoted-${v.id}`}>
+                            <Image source={{ uri: v.imageUrl }} style={styles.variantThumb} resizeMode="contain" />
+                            <View style={styles.variantText}>
+                              <Text style={styles.variantName} numberOfLines={1}>{v.rarity || '—'}</Text>
+                              <Text style={styles.variantSource} numberOfLines={1}>{v.product}</Text>
+                            </View>
+                            <Text style={styles.variantPrice}>{t('card_detail_variant_no_quote')}</Text>
+                          </View>
+                        ))}
                         {/* Both non-store hints tell the user to pick a version down in
                             「市場數據」, but MarketDataPanel is gated on FEATURES.marketData.
                             Since DIC-1319 un-gated this list, the store build would render
                             an instruction pointing at a section that is not there — so the
                             hint that names a gated section is itself gated. */}
-                        <Text style={styles.variantHint} testID="card-detail-variant-hint">
+                        {printingRows.length > 1 && <Text style={styles.variantHint} testID="card-detail-variant-hint">
                           {!FEATURES.marketData
                             ? t('card_detail_variant_hint_store')
                             : FEATURES.priceSpread
                               ? t('card_detail_variant_hint_spread')
                               : t('card_detail_variant_hint')}
-                        </Text>
+                        </Text>}
                       </View>
                     ) : hasActualPrice ? (
                       <>
