@@ -117,8 +117,8 @@ function ownArtByPrinting(card) {
  * depicted by the HERO, so the printing-identity assertions (forbidden sibling
  * art, expected art, unavailable state) are scoped to the hero. The rows are
  * checked separately: each row shows exactly its own printing's proven art (or
- * no picture), and nothing else on the page may show an image. Card-number URLs
- * and representative art stay forbidden page-wide. */
+ * no picture). An unquoted version may use only its matching official catalog
+ * row artwork. No hero or row may use a reconstructed or representative URL. */
 async function assertRenderedArt(card, expectedImage, forbidden, label) {
   const { container, cleanup } = await render(React.createElement(CardDetailScreen, {
     route: { params: { card } },
@@ -133,14 +133,6 @@ async function assertRenderedArt(card, expectedImage, forbidden, label) {
       if (!bad) continue;
       assert.ok(!srcs.includes(bad), `${label}: must not render ${bad}`);
     }
-    // `buildImageUrl` reconstructs art from the CARD NUMBER — the same picture
-    // for every printing. It must never run for an exact-printing payload —
-    // anywhere on the page, version rows included.
-    assert.ok(
-      !pageSrcs.some((src) => src.includes('hololive-official-cardgame.com')),
-      `${label}: must not reconstruct a card-number image URL (saw: ${pageSrcs.join(', ') || 'none'})`,
-    );
-
     // Version rows: each thumbnail is its OWN printing's proven art; a printing
     // with missing or conflicting art shows no picture.
     const own = ownArtByPrinting(card);
@@ -164,19 +156,36 @@ async function assertRenderedArt(card, expectedImage, forbidden, label) {
       assert.equal(own.get(printing), '', `${label}: ${printing} has proven art yet shows no picture`);
       assert.equal(imgSrcs(row).length, 0, `${label}: no-picture row ${printing} renders no image`);
     }
+    // A source catalog row is separate evidence from a shop listing. The
+    // unquoted card tile may show only its own observed official image: no
+    // inference from the shared card number or from the selected hero.
+    const catalogRows = new Map(Object.values(rawDb.cards ?? {})
+      .filter((row) => row.cardNumber === card.cardNumber)
+      .map((row) => [row.id, row]));
+    const ownCatalogArt = new Set();
+    const observedIds = new Set();
+    for (const row of container.querySelectorAll('[data-testid^="card-detail-unquoted-"]')) {
+      const id = row.getAttribute('data-testid').slice('card-detail-unquoted-'.length);
+      assert.ok(!observedIds.has(id), `${label}: unquoted exact ID ${id} renders at most once`);
+      observedIds.add(id);
+      const original = catalogRows.get(id);
+      assert.ok(original?.officialImage, `${label}: ${id} must exist in the official catalog`);
+      assert.deepEqual(imgSrcs(row), [original.officialImage], `${label}: ${id} uses only its proven official art`);
+      assert.doesNotMatch(row.textContent ?? '', /[¥￥]\s*\d/, `${label}: ${id} may not borrow a price`);
+      ownCatalogArt.add(original.officialImage);
+      thumbSrcCount += 1;
+    }
     assert.equal(
       pageSrcs.length, srcs.length + thumbSrcCount,
       `${label}: every image on the page is the hero or a version row (saw: ${pageSrcs.join(', ')})`,
     );
-    // Art that is no printing's own proven art (representative / card-level)
-    // may not appear anywhere on the page.
     const ownArt = new Set([...own.values()].filter(Boolean));
     for (const bad of forbidden) {
-      if (!bad || ownArt.has(bad)) continue;
+      if (!bad || ownArt.has(bad) || ownCatalogArt.has(bad)) continue;
       assert.ok(!pageSrcs.includes(bad), `${label}: must not render ${bad} anywhere on the page`);
     }
     if (expectedImage) {
-      assert.ok(srcs.includes(expectedImage), `${label}: renders its own proven art`);
+      assert.deepEqual(srcs, [expectedImage], `${label}: hero renders only its own proven art`);
     } else {
       assert.equal(srcs.length, 0, `${label}: renders NO artwork (saw: ${srcs.join(', ')})`);
       assert.ok(
