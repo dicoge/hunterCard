@@ -146,9 +146,11 @@ try {
     id: 'hBP04-009',
     cardNumber: 'hBP04-009',
     nameZh: '多版本測試卡',
+    // Real listing format: plain name vs the same name with an art suffix.
+    printingLabel: '多版本測試卡',
     prices: [
-      { name: 'ノーマル', sellPrice: 1200, rarity: 'R' },
-      { name: 'パラレル', sellPrice: 8800, rarity: 'SR' },
+      { name: '多版本測試卡', sellPrice: 1200, rarity: 'R' },
+      { name: '多版本測試卡(パラレル)', sellPrice: 8800, rarity: 'SR' },
     ],
   };
   multiPrintingDetailContainer = await renderElement(
@@ -157,6 +159,11 @@ try {
       navigation: mockNavigation,
     }),
   );
+  for (const printing of ['BASE', 'PARALLEL']) {
+    if (!multiPrintingDetailContainer.querySelector(`[data-testid="card-detail-variant-${printing}"]`)) {
+      throw new Error(`Expected a real comparison row for ${printing}`);
+    }
+  }
 } catch (err) {
   process.stderr.write(`CardDetailScreen (multi-printing) render failed: ${err?.stack || err}\n`);
   process.exit(2);

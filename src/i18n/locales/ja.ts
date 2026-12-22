@@ -484,6 +484,7 @@ export const ja: Record<keyof typeof zh, string> = {
   card_detail_variant_hint: '👇 下の「市場データ」で版を選ぶと、販売価格も切り替わります',
   // Store MVP 版：隠されている「市場データ」を指してはいけない (DIC-1319)。
   card_detail_set_original: '原題：{{title}}',
+  card_detail_variant_no_quote: 'この版の価格情報なし',
   card_detail_variant_price_conflict: '価格不一致',
   // 2026-11-07 最終確認価格：日付はその版自身の取得時刻のみ（アプリ／カタログ更新時刻は使わない）。
   price_quote_fresh: '{{date}} 時点',
