@@ -1,11 +1,4 @@
 {
-  "updatedAt": "2026-12-20T18:26:16.427Z",
-  "missingSince": {
-    "hBP10": {
-      "firstMissingAt": "2026-12-13T05:52:15.417Z",
-      "officialCount": 236,
-      "productionCount": 112,
-      "lastObservedAt": "2026-12-20T18:26:16.427Z"
-    }
-  }
+  "updatedAt": "2026-12-22T18:26:14.575Z",
+  "missingSince": {}
 }
