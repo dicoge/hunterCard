@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP04-091_hBP10_S_hBP04-091_S_02",
+  "cardNumber": "hBP04-091",
+  "name": "限界飯",
+  "records": [
+    {
+      "date": "2026-12-25",
+      "price": 1280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-091_hBP10_S_hBP04-091_S_02",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-25T14:05:46.308Z",
+  "nameZh": "極限飯"
+}

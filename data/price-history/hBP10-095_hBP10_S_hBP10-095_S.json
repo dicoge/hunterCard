@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-095_hBP10_S_hBP10-095_S",
+  "cardNumber": "hBP10-095",
+  "name": "チキン温め会場",
+  "records": [
+    {
+      "date": "2026-12-25",
+      "price": 2480,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-095_hBP10_S_hBP10-095_S",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-25T14:05:46.527Z",
+  "nameZh": "hBP10-095（繁中卡名待審校）"
+}

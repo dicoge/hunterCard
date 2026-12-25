@@ -194,8 +194,16 @@
       "currency": "JPY",
       "cardId": "hEB01-016_hEB01_R_hEB01-016_R",
       "sourceProduct": "hEB01"
+    },
+    {
+      "date": "2026-12-25",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hEB01-016_hEB01_R_hEB01-016_R",
+      "sourceProduct": "hEB01"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:46.107Z",
+  "lastUpdated": "2026-12-25T14:05:46.532Z",
   "nameZh": "寶鍾瑪琳"
 }

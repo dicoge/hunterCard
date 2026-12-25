@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP04-003_hBP04_OSR_hBP04-003_OSR",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-25",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-003_hBP04_OSR_hBP04-003_OSR",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:45.942Z",
+  "lastUpdated": "2026-12-25T14:05:46.258Z",
   "nameZh": "一條莉莉華"
 }

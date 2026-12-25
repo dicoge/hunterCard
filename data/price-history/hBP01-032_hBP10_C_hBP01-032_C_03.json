@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP01-032_hBP10_C_hBP01-032_C_03",
+  "cardNumber": "hBP01-032",
+  "name": "アキ・ローゼンタール",
+  "records": [
+    {
+      "date": "2026-12-25",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP01-032_hBP10_C_hBP01-032_C_03",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-25T14:05:46.132Z",
+  "nameZh": "亞綺·羅森塔爾"
+}
