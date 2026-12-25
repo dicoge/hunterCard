@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP03-102_hBP03_U_hBP03-102_U",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-25",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-102_hBP03_U_hBP03-102_U",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:45.935Z",
+  "lastUpdated": "2026-12-25T14:05:46.247Z",
   "nameZh": "胖狗"
 }
