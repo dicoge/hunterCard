@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP04-063_hSD12_C_hBP04-063_02_C",
       "sourceProduct": "hSD12"
+    },
+    {
+      "date": "2026-12-26",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP04-063_hSD12_C_hBP04-063_02_C",
+      "sourceProduct": "hSD12"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:45.511Z",
+  "lastUpdated": "2026-12-26T14:08:04.752Z",
   "nameZh": "古石比珠"
 }

@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP08-016_hBP08_U_hBP08-016_U",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-26",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-016_hBP08_U_hBP08-016_U",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:46.042Z",
+  "lastUpdated": "2026-12-26T14:08:05.917Z",
   "nameZh": "時乃空"
 }

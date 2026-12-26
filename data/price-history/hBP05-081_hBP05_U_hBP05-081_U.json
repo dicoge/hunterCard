@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP05-081_hBP05_U_hBP05-081_U",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-26",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-081_hBP05_U_hBP05-081_U",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:46.000Z",
+  "lastUpdated": "2026-12-26T14:08:05.720Z",
   "nameZh": "白銀諾艾爾的釘鎚"
 }

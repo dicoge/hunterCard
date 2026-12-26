@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-098_hBP10_S_hBP10-098_S",
+  "cardNumber": "hBP10-098",
+  "name": "Ririka's Kitchen",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-098_hBP10_S_hBP10-098_S",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.379Z",
+  "nameZh": "hBP10-098（繁中卡名待審校）"
+}

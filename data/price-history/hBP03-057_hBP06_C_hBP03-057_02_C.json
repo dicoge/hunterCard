@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP03-057_hBP06_C_hBP03-057_02_C",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-26",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-057_hBP06_C_hBP03-057_02_C",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:45.912Z",
+  "lastUpdated": "2026-12-26T14:08:05.504Z",
   "nameZh": "蘿蔔子"
 }
