@@ -269,11 +269,28 @@ export default function ScanScreen({ navigation }: any) {
   };
   // 在手勢鏈中取得的 stream，避免 iOS Safari 阻擋 getUserMedia
   const webStreamRef = useRef<MediaStream | null>(null);
+  const webCameraRequestRef = useRef(0);
   // Scan jobs (src/services/scanLifecycle): leaving the screen — blur, close, unmount —
   // cancels the running scan and retires it, so a late result can never commit (or
   // charge) off-screen, and re-focusing never revives it.
   const mountedRef = useRef(true);
   const lifecycle = useRef(createScanLifecycle()).current;
+  // Drawer routes stay mounted when hidden. Release both the parent handoff
+  // stream and any stream started by WebCamera.retry; retire pending grants
+  // so a delayed getUserMedia result cannot reopen a camera off-screen.
+  const releaseWebCamera = (resetUi = true) => {
+    if (!isWeb) return;
+    webCameraRequestRef.current++;
+    webCameraRef.current?.stop?.();
+    webStreamRef.current?.getTracks().forEach(track => track.stop());
+    webStreamRef.current = null;
+    if (resetUi && mountedRef.current) {
+      setWebCameraStarted(false);
+      setWebGalleryMode(false);
+      setIsCameraReady(false);
+      setCameraError(null);
+    }
+  };
   // Native capture size chosen from the device's list so one JPEG fits the upload cap.
   const [nativePictureSize, setNativePictureSize] = useState<string | undefined>(undefined);
   const addCard = useScanSessionStore(s => s.addCard);
@@ -593,6 +610,7 @@ export default function ScanScreen({ navigation }: any) {
     const offBlur = typeof navigation?.addListener === 'function'
       ? navigation.addListener('blur', () => {
         if (!mountedRef.current) return;
+        releaseWebCamera();
         invalidateProbes();
         diagOutcome('cancelled');
         clearRetry();
@@ -603,6 +621,7 @@ export default function ScanScreen({ navigation }: any) {
     return () => {
       if (typeof offBlur === 'function') offBlur();
       unbind();
+      releaseWebCamera(false);
       retryRef.current = null;
       mountedRef.current = false;
       lifecycle.setFocused(false);
@@ -616,6 +635,17 @@ export default function ScanScreen({ navigation }: any) {
   // The system gallery picker backgrounds the app by itself — that is part of the scan,
   // not leaving it. Back in the foreground the scanner is ready for a fresh scan.
   const pickerOpenRef = useRef(false);
+  useEffect(() => {
+    if (!isWeb || typeof document === 'undefined') return;
+    const hidden = () => {
+      if (document.visibilityState !== 'hidden' || pickerOpenRef.current) return;
+      releaseWebCamera();
+      invalidateProbes();
+      if (lifecycle.cancel()) resetScanUi();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => document.removeEventListener('visibilitychange', hidden);
+  }, []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       if (next === 'active' || pickerOpenRef.current || !mountedRef.current) return;
@@ -1769,6 +1799,7 @@ export default function ScanScreen({ navigation }: any) {
     if (lifecycle.cancel()) resetScanUi();
     invalidateProbes();
     clearRetry();
+    releaseWebCamera();
     navigation.navigate('MainDrawer', { screen: 'Home' });
   };
 
@@ -1807,14 +1838,21 @@ export default function ScanScreen({ navigation }: any) {
             onPress={async () => {
               // iOS Safari 的 getUserMedia 必須在點擊事件手勢鏈中直接呼叫
               // 先等 stream 拿到再 mount WebCamera，避免 timing 競爭
+              const request = ++webCameraRequestRef.current;
               try {
                 const stream = await navigator.mediaDevices.getUserMedia({
                   video: { facingMode: 'environment' },
                   audio: false,
                 });
+                if (request !== webCameraRequestRef.current || !mountedRef.current || !lifecycle.isFocused()) {
+                  stream.getTracks().forEach(track => track.stop());
+                  return;
+                }
+                webStreamRef.current?.getTracks().forEach(track => track.stop());
                 webStreamRef.current = stream;
                 setWebCameraStarted(true);
               } catch (e: any) {
+                if (request !== webCameraRequestRef.current || !mountedRef.current || !lifecycle.isFocused()) return;
                 setCameraError(preferredLanguage === 'ja' ? t('scan_camera_open_failed') : (e?.message || t('scan_camera_open_failed')));
                 setIsCameraReady(false);
               }

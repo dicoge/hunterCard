@@ -46,11 +46,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let page;try{
  await browser.defaultBrowserContext().overridePermissions(origin,['camera']);page=await browser.newPage();await page.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await page.evaluateOnNewDocument(()=>{
-  const state={uri:null,img:null,box:null,stream:null};
+  const state={uri:null,img:null,box:null,stream:null};window.__qaStreams=[];window.__qaDelay=0;
   const canvas=document.createElement('canvas');canvas.width=780;canvas.height=1688;
   const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#282828';ctx.fillRect(0,0,canvas.width,canvas.height);
   function draw(){ctx.fillStyle='#282828';ctx.fillRect(0,0,canvas.width,canvas.height);if(state.img&&state.box){const {x,y,w,h}=state.box;ctx.fillStyle='#ddd';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.drawImage(state.img,x,y,w,h)}}
-  navigator.mediaDevices.getUserMedia=async()=>{draw();state.stream=canvas.captureStream(15);return state.stream};
+  navigator.mediaDevices.getUserMedia=async()=>{const delay=window.__qaDelay;window.__qaDelay=0;if(delay)await new Promise(r=>setTimeout(r,delay));draw();state.stream=canvas.captureStream(15);window.__qaStreams.push(state.stream);return state.stream};
   setInterval(draw,70);
   window.__hhQaCard=async(uri)=>{if(!uri){state.img=null;draw();return null}const img=new Image();img.src=uri;await img.decode();const video=document.querySelector('video'),f=document.querySelector('[data-testid="scan-frame"]');if(!video||!f)throw Error('camera or frame missing');const v=video.getBoundingClientRect(),r=f.getBoundingClientRect(),scale=Math.max(v.width/canvas.width,v.height/canvas.height),offx=(v.width-canvas.width*scale)/2,offy=(v.height-canvas.height*scale)/2;const box={x:(r.left-v.left-offx)/scale,y:(r.top-v.top-offy)/scale,w:r.width/scale,h:r.height/scale};const w=box.w*.96,h=w*img.height/img.width;state.box={x:box.x+(box.w-w)/2,y:box.y+(box.h-h)/2,w,h};state.img=img;draw();return{v:{x:v.x,y:v.y,w:v.width,h:v.height},r:{x:r.x,y:r.y,w:r.width,h:r.height},box:state.box}};
  });
@@ -61,7 +61,14 @@ let page;try{
  await page.evaluate(()=>{const el=[...document.querySelectorAll('[role="button"],button')].find(e=>(e.getAttribute('aria-label')||e.textContent).includes('掃描卡牌'));if(!el)throw Error('no scanner');el.click()});
  await wait(1300); console.log('scanner route',await page.evaluate(()=>document.body.innerText.slice(-800))); await page.evaluate(()=>{const b=[...document.querySelectorAll('[role=button],button,[data-testid]')].find(e=>e.textContent.trim()==='允許相機權限'&&(e.getAttribute('role')==='button'||e.tagName==='BUTTON'||e.getAttribute('data-testid')));if(b)b.click()});await page.waitForSelector('[data-testid="scan-frame"]',{timeout:18000});await page.waitForFunction(()=>document.querySelector('video')?.videoWidth>0,{timeout:20000});
  console.log('camera stream ready',await page.evaluate(()=>({frame:document.querySelector('[data-testid="scan-frame"]').getBoundingClientRect().toJSON(),video:document.querySelector('video').getBoundingClientRect().toJSON(),hint:document.querySelector('[data-testid="scan-hint"]')?.textContent})));
- if(process.argv.includes('--manual')){
+ if(process.argv.includes('--lifecycle')){
+ const closed=async()=>{await page.click('[data-testid="scan-top-bar-close"]');await wait(650);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'leaving scan releases every stream')};
+ const enter=async()=>{await page.evaluate(()=>{const el=[...document.querySelectorAll('[data-testid="home-quick-scan"], [role=button],button')].find(e=>e.getAttribute('data-testid')==='home-quick-scan'||e.textContent.trim().replace(/\s+/g,' ').includes('掃描卡牌'));if(!el)throw Error('scan entry missing');el.click()});await page.waitForSelector('[data-testid="scan-permission-allow"]',{timeout:10000});};
+ await closed();await enter();await page.click('[data-testid="scan-permission-allow"]');await page.waitForFunction(()=>document.querySelector('video')?.videoWidth>0,{timeout:15000});assert.equal(await page.evaluate(()=>window.__qaStreams.length),2);await closed();
+ await enter();await page.evaluate(()=>{window.__qaDelay=1800});await page.click('[data-testid="scan-permission-allow"]');await wait(120);await page.click('[data-testid="scan-top-bar-close"]');await wait(2200);
+ assert.equal(await page.evaluate(()=>window.__qaStreams.length),3);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'late permission stream must be retired');
+ assert.equal(sends.length,0);console.log('PASS close, reopen, late permission cancellation; all three streams ended and no recognition POST');
+ } else if(process.argv.includes('--manual')){
  await page.click('[data-testid="scan-mode-manual"]');await wait(300);
  const uri=origin+'/qa-card/hBP10-036_P.png';
  console.log('prepared manual card',await page.evaluate(uri=>window.__hhQaCard(uri),uri));
