@@ -10,6 +10,7 @@ import { eligibleZone } from './deckRules';
 import {
   BASE_PRINTING, buildSourcePrintings, printingFromLabel, type SourceListing, type SourcePrinting,
 } from './printingIdentity';
+import { openingClasses, type OpeningClass } from './openingHand';
 import { buildFacetIndex, type CardFacets } from './cardCatalog';
 
 export interface RawPriceEntry extends SourceListing {
@@ -32,7 +33,8 @@ export interface RawCard {
   timestamp?: string;
   officialImage?: string;
   localImage?: string;
-  skillsJp?: { cardType?: string; color?: string };
+  bloomLevel?: string;
+  skillsJp?: { cardType?: string; color?: string; bloomLevel?: string };
   skillsZh?: { cardType?: string; color?: string; name?: string };
   prices?: RawPriceEntry[];
 }
@@ -45,6 +47,7 @@ export interface AdaptedCards {
 export interface CardDatabase extends AdaptedCards {
   /** cardNumber → the player-facing filter/search facets of the visual picker */
   facets: Map<string, CardFacets>;
+  openingHandClasses?: Map<string, OpeningClass>;
 }
 
 export const PRICE_SOURCE = 'yuyu-tei.jp';
@@ -190,6 +193,7 @@ export function adaptDatabase(rawCards: RawCard[]): CardDatabase {
     cards,
     priceRecords: dropConflictingPrices(priceRecords),
     facets: buildFacetIndex(rawCards),
+    openingHandClasses: openingClasses(rawCards),
   };
 }
 

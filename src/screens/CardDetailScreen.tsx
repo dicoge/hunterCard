@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Platform, Modal, useWindowDimensions } from 'react-native';
 import { COLORS, convertPrice } from '../constants';
 import { AppShell } from '../components/shell';
 import { PALETTE, SEMANTIC, FONTS, CATEGORY_COLORS } from '../theme/tokensV2';
@@ -21,10 +21,11 @@ import { hasDisplayableSubscriberStats, isValidatedTrendPrediction, bloomLevelBa
 import { computeValidatedPriceTrend } from '../utils/priceTrend';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import { buildPriceVersions, resolveVersionForCard, resolveDisplayedPrintingIndex } from '../utils/versionAlignment';
-import { useTranslation } from '../i18n';
+import { useTranslation, t as translate } from '../i18n';
 import { ownershipKey } from '../utils/deckRules';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
 import type { CardResult } from '../utils/canonicalCardRecord';
+import CardRulings from '../components/CardRulings';
 
 const gradeLabels: Record<string, string> = { debut: 'Debut', '1st': '1st', '2nd': '2nd', buzz: 'Buzz', spot: 'Spot' };
 // DIC-1141 CR: printing rarity palette imported from the shared source in
@@ -81,12 +82,45 @@ function buildImageUrl(cardNumber: string, seriesCode: string, versions: string[
 
 // Pen o7WO3r tabs (node EFhFr): 技能與效果 / 市場價格 / 成員數據.
 type DetailTab = 'skills' | 'market' | 'member';
+type ArtPreview = { title: string; source: string; imageUrl: string; price: number | null; conflict?: boolean; priceUnknown?: boolean };
+
+// Skill names and member names may legitimately contain Japanese kana even in
+// reviewed translations. Detect a pending/missing translation using rules text,
+// not arbitrary name/cost fields, and label the fallback honestly.
+function skillRuleTexts(skills: any): string[] {
+  if (!skills) return [];
+  return [
+    skills.stageSkill?.effect, skills.oshiSkill?.effect, skills.spOshiSkill?.effect,
+    ...(Array.isArray(skills.arts) ? skills.arts.map((art: any) => art.effect) : []),
+    ...(Array.isArray(skills.keywords) ? skills.keywords.map((kw: any) => kw.effect) : []),
+    skills.abilityText,
+  ].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
+}
+function hasSkillEntries(skills: any): boolean {
+  return !!(skills && (skills.stageSkill || skills.oshiSkill || skills.spOshiSkill
+    || skills.arts?.length || skills.keywords?.length || skills.abilityText));
+}
+function translatedSkillsAvailable(zh: any, jp: any): boolean {
+  if (!hasSkillEntries(zh)) return false;
+  const zhRules = skillRuleTexts(zh);
+  if (zhRules.some((rule) => /待審校|待翻譯/.test(rule))) return false;
+  const jpRules = skillRuleTexts(jp);
+  if (zhRules.length === 0 && jpRules.length > 0) return false;
+  // Completely copied JP rules are not a translation; don't mistake retained
+  // official names/terms inside otherwise translated rules for missing zh.
+  if (zhRules.length && zhRules.length === jpRules.length
+    && zhRules.every((rule, index) => rule.trim() === jpRules[index].trim())
+    && containsJapaneseKana(zhRules)) return false;
+  return true;
+}
 
 export default function CardDetailScreen({ route, navigation }: any) {
   const { card } = route.params || {};
   const [imageError, setImageError] = useState(false);
   const { preferredCurrency, preferredLanguage } = useSettingsStore();
   const { isDesktop } = useBreakpoint();
+  const { width: viewportWidth, height: viewportHeight } = useWindowDimensions();
+  const previewWidth = Math.max(120, Math.min(390, viewportWidth - 72, viewportHeight * 0.55 * 0.715));
   const { t } = useTranslation();
   const collection = useDeckStore((state) => state.collection);
   const adjustOwned = useDeckStore((state) => state.adjustOwned);
@@ -99,6 +133,10 @@ export default function CardDetailScreen({ route, navigation }: any) {
   // Pen EFhFr: 市場價格 is the active segment in the reference frame; fall
   // back to 技能與效果 on profiles where the price surface is gated off.
   const [activeTab, setActiveTab] = useState<DetailTab>(FEATURES.sellPrice ? 'market' : 'skills');
+  const [skillLanguage, setSkillLanguage] = useState<'zh' | 'ja'>(preferredLanguage);
+  const [artPreview, setArtPreview] = useState<ArtPreview | null>(null);
+  useEffect(() => { setSkillLanguage(preferredLanguage); }, [preferredLanguage, card?.id]);
+  useEffect(() => { setArtPreview(null); setImageError(false); }, [card?.id, card?.printing]);
 
   if (!card) {
     return (
@@ -165,13 +203,16 @@ export default function CardDetailScreen({ route, navigation }: any) {
     Support: t('card_detail_type_support'), Energy: t('card_detail_type_energy'), Buzz: 'Buzz',
   };
   const typeLabel = card.normalized?.categoryLabel || typeLabels[card.type] || card.type || '-';
-  const skillsZhContainsJapanese = containsJapaneseKana(card.skillsZh);
-  const displaySkills = preferredLanguage === 'zh'
-    ? (skillsZhContainsJapanese ? (card.skillsJp || card.skillsZh) : (card.skillsZh || card.skillsJp))
-    : (card.skillsJp || card.skillsZh);
-  const skillsFallbackNote = preferredLanguage === 'zh' && skillsZhContainsJapanese && card.skillsJp
-    ? t('card_detail_translation_unavailable')
-    : undefined;
+  const zhAvailable = translatedSkillsAvailable(card.skillsZh, card.skillsJp);
+  const jpAvailable = hasSkillEntries(card.skillsJp);
+  const displaySkills = skillLanguage === 'zh'
+    ? (zhAvailable ? card.skillsZh : (jpAvailable ? card.skillsJp : undefined))
+    : (jpAvailable ? card.skillsJp : (zhAvailable ? card.skillsZh : undefined));
+  const skillsFallbackNote = skillLanguage === 'zh' && !zhAvailable && jpAvailable
+    ? (preferredLanguage === 'ja' ? '繁中訳は未収録のため、日本語原文を表示しています。' : '繁中翻譯未收錄，目前顯示日文原文。')
+    : skillLanguage === 'ja' && !jpAvailable && zhAvailable
+      ? (preferredLanguage === 'ja' ? '日本語原文は未収録のため、繁中訳を表示しています。' : '日文原文未收錄，目前顯示繁中翻譯。')
+      : undefined;
 
   const effects = card.effects || parseEffects(allKW);
   // DIC-1159 + DIC-1192 + CR #1: route every source through the composed
@@ -410,6 +451,25 @@ export default function CardDetailScreen({ route, navigation }: any) {
       testID="card-detail-shell"
     >
       <PriceAlertEditor target={alertTarget} onClose={() => setAlertTarget(null)} />
+      <Modal visible={artPreview !== null} transparent animationType="fade" onRequestClose={() => setArtPreview(null)}>
+        {artPreview ? <View style={styles.artPreviewBackdrop} testID="card-detail-art-preview">
+          <View style={styles.artPreviewCard} accessibilityViewIsModal>
+            <Text style={styles.artPreviewTitle}>{artPreview.title}</Text>
+            <Text style={styles.heroNameSub}>{artPreview.source}</Text>
+            {artPreview.imageUrl ? <Image source={{ uri: artPreview.imageUrl }} resizeMode="contain" style={[styles.artPreviewImage, { width: previewWidth, height: previewWidth / 0.715 }]} testID="card-detail-preview-image" /> :
+              <Text style={styles.noPriceText}>{preferredLanguage === 'ja' ? 'この版の画像は未収録です。' : '暫無此版本圖片。'}</Text>}
+            {!artPreview.priceUnknown && FEATURES.sellPrice && <Text style={styles.artPreviewPrice} testID="card-detail-preview-price">
+              {artPreview.conflict ? t('card_detail_variant_price_conflict') : artPreview.price == null || artPreview.price <= 0
+                ? t('card_detail_variant_no_quote')
+                : (() => { const c = convertPrice(artPreview.price!, preferredCurrency); return `${c.symbol}${c.value?.toLocaleString()}`; })()}
+            </Text>}
+            <Text style={styles.heroNameSub}>{preferredLanguage === 'ja' ? '画像プレビューのみ。所持カードの版は変更されません。' : '僅預覽圖片及此版本報價，不變更收藏版本。'}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setArtPreview(null)} style={styles.artPreviewClose} testID="card-detail-preview-close">
+              <Text style={styles.artPreviewCloseText}>{preferredLanguage === 'ja' ? '閉じる' : '關閉預覽'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View> : null}
+      </Modal>
       <View style={styles.bodyWrap}>
         <ScrollView style={styles.container} contentContainerStyle={[styles.scrollContent, isDesktop ? styles.scrollDesktop : null]}>
           <View style={isDesktop ? styles.desktopColumn : undefined}>
@@ -419,12 +479,11 @@ export default function CardDetailScreen({ route, navigation }: any) {
               <View style={[styles.heroArt, { backgroundColor: rarityColors[rarityKey] ? rarityColors[rarityKey] + '14' : PALETTE.appElev }]} testID="card-detail-hero-art">
                 {imageUrl && !imageError ? (
                   /* @ts-ignore */
-                  <Image
-                    source={{ uri: imageUrl }}
-                    style={styles.heroArtImage}
-                    resizeMode="cover"
-                    onError={() => setImageError(true)}
-                  />
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={preferredLanguage === 'ja' ? 'カード画像を拡大' : '放大卡片圖片'}
+                    style={styles.heroArtImage} testID="card-detail-expand-art"
+                    onPress={() => setArtPreview({ title: `${id} · ${rarityKey}`, source: setLine, imageUrl, price: null, priceUnknown: true })}>
+                    <Image source={{ uri: imageUrl }} style={styles.heroArtImage} resizeMode="cover" onError={() => setImageError(true)} />
+                  </TouchableOpacity>
                 ) : (
                   /* Reached on a broken image AND, since DIC-1430, whenever an
                    * exact printing has no source-proven art. Same honest state:
@@ -537,7 +596,9 @@ export default function CardDetailScreen({ route, navigation }: any) {
                         {[...printingRows].sort((a, b) => (a.sellPrice ?? Infinity) - (b.sellPrice ?? Infinity)).filter((v) => v.ambiguous || (v.sellPrice != null && v.sellPrice > 0)).map((v) => {
                           const converted = v.sellPrice != null ? convertPrice(v.sellPrice, preferredCurrency) : null;
                           return (
-                          <View key={v.printing} style={styles.variantRow} testID={`card-detail-variant-${v.printing}`}>
+                          <TouchableOpacity key={v.printing} style={styles.variantRow} testID={`card-detail-variant-${v.printing}`} accessibilityRole="button"
+                            accessibilityLabel={`${preferredLanguage === 'ja' ? '版を拡大' : '查看此版本'} ${v.rarity ?? ''} ${v.label}`}
+                            onPress={() => setArtPreview({ title: `${id} · ${v.rarity ?? ''} ${v.label}`, source: v.sourceLabel, imageUrl: v.imageUrl ?? '', price: v.sellPrice, conflict: v.ambiguous })}>
                             {v.imageUrl ? (
                               <Image source={{ uri: v.imageUrl }} style={styles.variantThumb} resizeMode="contain" testID={`card-detail-variant-image-${v.printing}`} />
                             ) : (
@@ -548,18 +609,20 @@ export default function CardDetailScreen({ route, navigation }: any) {
                               <Text style={styles.variantSource} numberOfLines={1}>{v.sourceLabel}</Text>
                             </View>
                             <Text style={styles.variantPrice}>{converted ? `${converted.symbol}${converted.value?.toLocaleString()}` : t('card_detail_variant_price_conflict')}</Text>
-                          </View>
+                          </TouchableOpacity>
                           );
                         })}
                         {unquotedPrintings.map((v) => (
-                          <View key={v.id} style={styles.variantRow} testID={`card-detail-unquoted-${v.id}`}>
+                          <TouchableOpacity key={v.id} style={styles.variantRow} testID={`card-detail-unquoted-${v.id}`} accessibilityRole="button"
+                            accessibilityLabel={`${preferredLanguage === 'ja' ? '版を拡大' : '查看此版本'} ${v.product} ${v.rarity}`}
+                            onPress={() => setArtPreview({ title: `${id} · ${v.rarity}`, source: v.product, imageUrl: v.imageUrl, price: null })}>
                             <Image source={{ uri: v.imageUrl }} style={styles.variantThumb} resizeMode="contain" />
                             <View style={styles.variantText}>
                               <Text style={styles.variantName} numberOfLines={1}>{v.rarity || '—'}</Text>
                               <Text style={styles.variantSource} numberOfLines={1}>{v.product}</Text>
                             </View>
                             <Text style={styles.variantPrice}>{t('card_detail_variant_no_quote')}</Text>
-                          </View>
+                          </TouchableOpacity>
                         ))}
                         {/* Both non-store hints tell the user to pick a version down in
                             「市場數據」, but MarketDataPanel is gated on FEATURES.marketData.
@@ -725,8 +788,20 @@ export default function CardDetailScreen({ route, navigation }: any) {
 
             {/* ====== 技能與效果 PANE ====== */}
             <View style={activeTab === 'skills' ? null : styles.paneHidden} testID="card-detail-skills-panel">
-                <SkillsPanel skills={displaySkills} fallbackNote={skillsFallbackNote} />
-                {(effects.length > 0 || card.type === 'Oshi') && (
+                <CardRulings key={id} cardNumber={id} navigation={navigation} />
+                <View style={styles.skillLanguageRow} testID="card-detail-language-controls">
+                  {(['zh', 'ja'] as const).map((lang) => (
+                    <TouchableOpacity key={lang} accessibilityRole="button" accessibilityState={{ selected: skillLanguage === lang }}
+                      style={[styles.skillLanguageButton, skillLanguage === lang && styles.skillLanguageButtonActive]}
+                      onPress={() => setSkillLanguage(lang)} testID={`card-detail-skill-language-${lang}`}>
+                      <Text style={[styles.skillLanguageLabel, skillLanguage === lang && styles.skillLanguageLabelActive]}>
+                        {lang === 'zh' ? '繁中' : '日本語'}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <SkillsPanel skills={displaySkills} fallbackNote={skillsFallbackNote} skillLanguage={skillLanguage === 'zh' && !zhAvailable && jpAvailable ? 'ja' : skillLanguage === 'ja' && !jpAvailable && zhAvailable ? 'zh' : skillLanguage} />
+                {(effects.length > 0 || card.type === 'Oshi') && !hasSkillEntries(displaySkills) && skillLanguage === preferredLanguage && (
                   <View style={styles.sectionCard}>
                     <Text style={styles.sectionTitle}>{t('card_detail_effects')}</Text>
                     {effects.length > 0 ? (
@@ -921,8 +996,8 @@ function SkillCard({ badge, badgeColor, meta, name, effect }: {
   );
 }
 
-function SkillsPanel({ skills, fallbackNote }: { skills?: Skills; fallbackNote?: string }) {
-  const { t } = useTranslation();
+function SkillsPanel({ skills, fallbackNote, skillLanguage }: { skills?: Skills; fallbackNote?: string; skillLanguage: 'zh' | 'ja' }) {
+  const t = (key: Parameters<typeof translate>[0], params?: Record<string, string | number>) => translate(key, skillLanguage, params);
   const hasAny = skills && (
     skills.stageSkill || skills.oshiSkill || skills.spOshiSkill ||
     (skills.arts && skills.arts.length) ||
@@ -947,7 +1022,7 @@ function SkillsPanel({ skills, fallbackNote }: { skills?: Skills; fallbackNote?:
           )}
           {skills!.oshiSkill && (
             <SkillCard
-              badge="推しスキル"
+              badge={skillLanguage === 'zh' ? '主推技能' : '推しスキル'}
               badgeColor="#f59e0b"
               meta={skills!.oshiSkill.cost ? t('card_detail_holo_power', { cost: skills!.oshiSkill.cost }) : undefined}
               name={skills!.oshiSkill.name}
@@ -956,7 +1031,7 @@ function SkillsPanel({ skills, fallbackNote }: { skills?: Skills; fallbackNote?:
           )}
           {skills!.spOshiSkill && (
             <SkillCard
-              badge="SP推しスキル"
+              badge={skillLanguage === 'zh' ? 'SP 主推技能' : 'SP推しスキル'}
               badgeColor="#ef4444"
               meta={skills!.spOshiSkill.cost ? t('card_detail_holo_power', { cost: skills!.spOshiSkill.cost }) : undefined}
               name={skills!.spOshiSkill.name}
@@ -1271,6 +1346,18 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: PALETTE.appBg, padding: 20 },
   bodyWrap: { flex: 1 },
   scrollContent: { paddingTop: 6 },
+  skillLanguageRow: { flexDirection: 'row', gap: 8, marginBottom: 8, flexWrap: 'wrap' },
+  skillLanguageButton: { paddingHorizontal: 15, paddingVertical: 10, minHeight: 42, justifyContent: 'center', borderWidth: 1, borderColor: PALETTE.border, backgroundColor: PALETTE.appElev, borderRadius: 10 },
+  skillLanguageButtonActive: { borderColor: PALETTE.accent2, backgroundColor: PALETTE.appSurface },
+  skillLanguageLabel: { color: SEMANTIC.onBgMuted, fontWeight: '600', fontSize: 13 },
+  skillLanguageLabelActive: { color: PALETTE.accent2, fontWeight: '700' },
+  artPreviewBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  artPreviewCard: { width: '100%', maxWidth: 430, maxHeight: '92%', padding: 16, backgroundColor: PALETTE.appSurface, borderRadius: 16, alignItems: 'center', gap: 10 },
+  artPreviewTitle: { color: SEMANTIC.onBg, fontSize: 16, fontWeight: '700' },
+  artPreviewImage: { alignSelf: 'center' },
+  artPreviewPrice: { color: PALETTE.accent2, fontSize: 18, fontWeight: '700' },
+  artPreviewClose: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', backgroundColor: PALETTE.accent, borderRadius: 10, minHeight: 44 },
+  artPreviewCloseText: { color: SEMANTIC.onBrand, fontSize: 15, fontWeight: '700' },
   paneHidden: { display: 'none' },
 
   // Pen App/03 shell chrome (back arrow t2SEv, heart WZtaq, external-link CE6L7)

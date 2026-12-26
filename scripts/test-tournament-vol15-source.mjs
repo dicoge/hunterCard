@@ -50,7 +50,7 @@ check('source is curated (no stub marker, events present) and the column date is
   const known = fs
     .readdirSync(path.join(ROOT, 'data/tournaments/sources'))
     .map((f) => read(`data/tournaments/sources/${f}`))
-    .filter((d) => d.publishedDate && !d._stub && Array.isArray(d.events) && d.events.length > 0)
+    .filter((d) => d.month === '2026-10' && d.publishedDate && !d._stub && Array.isArray(d.events) && d.events.length > 0)
     .map((d) => String(d.publishedDate).trim())
     .sort();
   assert.equal(classifyFreshness('2026-10-23T17:49:27', known.at(-1)), 'same');

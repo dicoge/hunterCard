@@ -322,15 +322,15 @@ function cleanDeckOrigin(value: unknown, ctx: string): DeckOrigin {
     throw new AccountSyncError('invalid_request', `${ctx} must be an object`, 400);
   }
   const v = value as Record<string, unknown>;
-  if (v.kind !== 'tournament') {
-    throw new AccountSyncError('invalid_request', `${ctx}.kind must be "tournament"`, 400);
+  if (v.kind !== 'tournament' && v.kind !== 'decklog') {
+    throw new AccountSyncError('invalid_request', `${ctx}.kind must be "tournament" or "decklog"`, 400);
   }
   let decklogCode: string | null;
   if (v.decklogCode === null) decklogCode = null;
   else if (typeof v.decklogCode === 'string') decklogCode = v.decklogCode;
   else throw new AccountSyncError('invalid_request', `${ctx}.decklogCode must be a string or null`, 400);
   return {
-    kind: 'tournament',
+    kind: v.kind,
     eventId: cleanNonEmptyString(v.eventId, `${ctx}.eventId`),
     eventName: cleanRequiredString(v.eventName, `${ctx}.eventName`),
     sourceDeckId: cleanNonEmptyString(v.sourceDeckId, `${ctx}.sourceDeckId`),

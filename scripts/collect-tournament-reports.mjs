@@ -449,7 +449,7 @@ async function liveCollectDecklogCards(catalogNumbers) {
           continue;
         }
         try {
-          const cards = cardsFromDecklog(fetched);
+          const cards = cardsFromDecklog(fetched, { allowMixedPublishedArtSlots: true });
           const { cardsVerified, totals, failure } = verifyDeckCards(cards, catalogNumbers);
           if (!cardsVerified) {
             // Fail validation, report the single slot, and do NOT persist the
@@ -515,7 +515,8 @@ async function discoverFreshness() {
       && r.data?.publishedDate
       && !r.data?._stub
       && Array.isArray(r.data?.events)
-      && r.data.events.length > 0)
+      && r.data.events.length > 0
+      && !r.data.events.every(event => event.sourceType === 'bushi-navi'))
     .map((r) => String(r.data.publishedDate).trim())
     .sort();
   const knownNewest = knownDates[knownDates.length - 1] ?? null;
@@ -526,7 +527,13 @@ async function discoverFreshness() {
       'https://hololive-official-cardgame.com/wp-json/wp/v2/post_news' +
         '?cat_news=16&per_page=10&_fields=date,link,title',
     );
-    const posts = JSON.parse(body);
+    const feed = JSON.parse(body);
+    const nonCompetitive = new Set([
+      'https://hololive-official-cardgame.com/news/post/deck-showcase_vol-19/',
+      'https://hololive-official-cardgame.com/news/post/deck-showcase_vol-17/',
+      'https://hololive-official-cardgame.com/news/post/producer_letter_2612/',
+    ]);
+    const posts = Array.isArray(feed) ? feed.filter(p => !nonCompetitive.has(p.link)) : feed;
     const newest = Array.isArray(posts)
       ? posts.map((p) => String(p.date ?? '').trim()).filter(Boolean).sort().pop() ?? null
       : null;

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-23",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1845470",
+      "name": "【ホロカ】ブルームカップ「白銀ノエル」（2026年12月開催） / カードラボ浜松店",
+      "nameZh": "Bloom Cup 白銀諾艾爾（静岡 カードラボ浜松店）",
+      "date": "2026-12-23",
+      "region": "静岡",
+      "format": "Standard",
+      "entrants": 16,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1845470",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方賽果公布參賽 16 人與前 8 名推し；尚未取得牌組碼、完整卡表。",
+      "decks": [
+        {
+          "decklogCode": null,
+          "playerName": "にどね",
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "輪堂千速",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "留年定理",
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "如月",
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大空スバル",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "きると",
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "カイム",
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "カエラ・コヴァルスキア",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "とりこえ",
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "アユンダ・リス",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "ハロハロ",
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "こんぺいとう",
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大空スバル",
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}

@@ -537,6 +537,7 @@ const ART_IMG_PATH = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.(?:png|jpe?g|webp)$/
 export function provenArtSlotFailure(
   cardNumber: string,
   rows: DecklogArtSlotGroup['rows'],
+  allowMixedVersions = false,
 ): string | null {
   const ids = rows.map((r) => r.id);
   if (!ids.every((id) => typeof id === 'number' && Number.isSafeInteger(id) && id > 0)) {
@@ -551,7 +552,7 @@ export function provenArtSlotFailure(
   }
   if (new Set(imgs).size !== imgs.length) return 'rows repeat the same image';
   const versions = rows.map((r) => r.version);
-  if (versions.some((v) => v == null) || new Set(versions).size !== 1) {
+  if (versions.some((v) => v == null) || (!allowMixedVersions && new Set(versions).size !== 1)) {
     return 'rows do not publish one common version';
   }
   return null;
@@ -591,11 +592,11 @@ export function decklogArtSlotGroups(deck: DecklogApiDeck): DecklogArtSlotGroup[
  * (decklogArtSlotGroups) become one slot carrying the summed count, at the first
  * row's position. Every other repeated card number is returned exactly as
  * published — one slot per row — so verifyDeckCards still refuses it. */
-export function cardsFromDecklog(deck: DecklogApiDeck | null | undefined): DeckCardRef[] {
+export function cardsFromDecklog(deck: DecklogApiDeck | null | undefined, options: { allowMixedPublishedArtSlots?: boolean } = {}): DeckCardRef[] {
   if (!deck) throw new Error('empty Deck Log response');
   const slots = cardsFromDecklogRows(deck);
   const proven = new Map(
-    decklogArtSlotGroups(deck).filter((g) => g.proven).map((g) => [`${g.zone}:${g.cardNumber}`, g]),
+    decklogArtSlotGroups(deck).filter((g) => g.proven || (options.allowMixedPublishedArtSlots && provenArtSlotFailure(g.cardNumber, g.rows, true) === null)).map((g) => [`${g.zone}:${g.cardNumber}`, g]),
   );
   if (proven.size === 0) return slots;
   const out: DeckCardRef[] = [];
@@ -606,7 +607,7 @@ export function cardsFromDecklog(deck: DecklogApiDeck | null | undefined): DeckC
     if (!group) { out.push(slot); continue; }
     if (emitted.has(key)) continue;
     emitted.add(key);
-    out.push({ ...slot, count: group.rows.reduce((n, r) => n + r.count, 0) });
+    out.push({ ...slot, version: new Set(group.rows.map(r => r.version)).size === 1 ? slot.version : null, count: group.rows.reduce((n, r) => n + r.count, 0) });
   }
   return out;
 }

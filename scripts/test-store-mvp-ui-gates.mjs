@@ -122,16 +122,16 @@ check(
   'AppNavigator: Watchlist Drawer.Screen still wrapped in {FEATURES.watchlist && ...} (regression)',
   /\{FEATURES\.watchlist\s*&&[^}]*<Drawer\.Screen[^>]*name="Watchlist"/s.test(nav),
 );
-// 賽事月報 is hidden in the FIRST release (owner 2026-10-19): the route is registered only
-// under FEATURES.tournamentReport, which is the constant false — every profile.
+// 賽事月報 is enabled after launch: the route remains registered only
+// under FEATURES.tournamentReport, enabled for every profile.
 check(
   'AppNavigator: TournamentReport Drawer.Screen wrapped in {FEATURES.tournamentReport && ...}',
   /\{FEATURES\.tournamentReport\s*&&\s*\(\s*<Drawer\.Screen[^>]*name="TournamentReport"/s.test(nav),
 );
 {
   const flags = fs.readFileSync(path.join(repoRoot, 'src/config/releaseFlags.ts'), 'utf8');
-  check('releaseFlags: tournamentReport is the constant false (hidden in the first release, every profile)',
-    /\n\s*tournamentReport:\s*false,/.test(flags));
+  check('releaseFlags: tournamentReport is enabled after launch (every profile)',
+    /\n\s*tournamentReport:\s*true,/.test(flags));
   const home = fs.readFileSync(path.join(repoRoot, 'src/screens/HomeScreen.tsx'), 'utf8');
   check('HomeScreen: the 賽事月報 quick action carries the tournamentReport gate',
     /key: 'tournament'[^\n]*route: 'TournamentReport', gate: 'tournamentReport'/.test(home)
@@ -144,7 +144,7 @@ check(
   check('LandingScreen: every 賽事月報 mention is conditional on FEATURES.tournamentReport', ungated.length === 0, ungated.join(' | '));
   check('LandingScreen: the 賽事月報 feature tile is filtered by the flag',
     /const FEATURES = ALL_FEATURES\.filter\(\(f\) => f\.key !== 'tournament' \|\| TOURNAMENT\)/.test(landing));
-  check('the report data is kept (hidden, not deleted)',
+  check('the verified report data is kept',
     fs.existsSync(path.join(repoRoot, 'data/tournaments/2026-07.json')) && fs.existsSync(path.join(repoRoot, 'public/data/tournaments/analytics/index.json')));
 }
 // Every other drawer entry (Home / Scan / Search / DeckEditor / Tutorial / Settings)

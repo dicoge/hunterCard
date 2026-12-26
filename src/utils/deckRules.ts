@@ -55,7 +55,7 @@ export interface DeckCard {
 /** Where a deck came from, when it was not hand-built in the editor. Optional on
  * Deck so every already-persisted local deck stays valid without migration. */
 export interface DeckOrigin {
-  kind: 'tournament';
+  kind: 'tournament' | 'decklog';
   eventId: string;
   eventName: string;
   /** the source report's own deck id */
