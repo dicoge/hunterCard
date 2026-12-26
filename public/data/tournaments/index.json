@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-26T10:30:35.522Z",
   "months": [
     {
       "month": "2026-12",
-      "events": 7,
-      "observedDecks": 56
+      "events": 13,
+      "observedDecks": 104
     },
     {
       "month": "2026-11",

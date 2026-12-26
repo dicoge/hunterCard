@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-21",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1844278",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボアバンティ京都店",
+      "nameZh": null,
+      "date": "2026-12-21",
+      "region": "京都",
+      "format": "Standard",
+      "entrants": 22,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "decklogCode": "USW9N",
+          "rank": 1,
+          "rankLabel": "1位",
+          "playerName": null,
+          "oshi": "儒烏風亭らでん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-004",
+              "version": "SEC",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-020",
+              "version": "HR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-046",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-047",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-048",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-049",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-050",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-051",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-052",
+              "version": "UR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-090",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-101",
+              "version": "SR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-093",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-087",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-094",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-014",
+              "version": "SY",
+              "count": 1
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-016",
+              "version": "SY",
+              "count": 19
+            }
+          ],
+          "cardsVerified": true,
+          "fetchedAt": "2026-12-26T10:30:19.052Z"
+        },
+        {
+          "decklogCode": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "playerName": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "playerName": null,
+          "oshi": "アユンダ・リス",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "playerName": null,
+          "oshi": "天音かなた",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "playerName": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "playerName": null,
+          "oshi": "獅白ぼたん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "playerName": null,
+          "oshi": "熱千めら",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "playerName": null,
+          "oshi": "獅白ぼたん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}
