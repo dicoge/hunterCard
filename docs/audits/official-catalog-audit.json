@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T18:26:13.979Z",
+  "generatedAt": "2026-12-25T18:25:23.125Z",
   "officialToNormalized": [
     {
       "code": "hBP10",
@@ -8,7 +8,7 @@
       "ingestedCount": 236,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:23:53.586Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:36.964Z"
     },
     {
       "code": "hSD21",
@@ -17,7 +17,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:23:54.648Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:37.749Z"
     },
     {
       "code": "hCO03",
@@ -26,7 +26,7 @@
       "ingestedCount": 6,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:23:55.102Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:38.167Z"
     },
     {
       "code": "hBP09",
@@ -35,7 +35,7 @@
       "ingestedCount": 255,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:04.854Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:45.994Z"
     },
     {
       "code": "hEB01",
@@ -44,7 +44,7 @@
       "ingestedCount": 214,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:13.228Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:52.813Z"
     },
     {
       "code": "hCS02",
@@ -53,7 +53,7 @@
       "ingestedCount": 7,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:13.661Z"
+      "lastSuccessfulSync": "2026-12-25T18:23:53.189Z"
     },
     {
       "code": "hBP08",
@@ -62,7 +62,7 @@
       "ingestedCount": 251,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:23.469Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:01.025Z"
     },
     {
       "code": "hWF01",
@@ -71,7 +71,7 @@
       "ingestedCount": 34,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:25.284Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:02.298Z"
     },
     {
       "code": "hCO01",
@@ -80,7 +80,7 @@
       "ingestedCount": 8,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:25.759Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:02.675Z"
     },
     {
       "code": "hSD14",
@@ -89,7 +89,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:26.765Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:03.470Z"
     },
     {
       "code": "hSD15",
@@ -98,7 +98,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:27.786Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:04.324Z"
     },
     {
       "code": "hSD16",
@@ -107,7 +107,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:28.850Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:05.083Z"
     },
     {
       "code": "hSD17",
@@ -116,7 +116,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:29.883Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:05.910Z"
     },
     {
       "code": "hSD18",
@@ -125,7 +125,7 @@
       "ingestedCount": 16,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:30.927Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:06.695Z"
     },
     {
       "code": "hSD19",
@@ -134,7 +134,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:31.958Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:07.437Z"
     },
     {
       "code": "hBP07",
@@ -143,7 +143,7 @@
       "ingestedCount": 249,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:42.114Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:14.671Z"
     },
     {
       "code": "hSD12",
@@ -152,7 +152,7 @@
       "ingestedCount": 26,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:43.305Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:15.698Z"
     },
     {
       "code": "hSD13",
@@ -161,7 +161,7 @@
       "ingestedCount": 25,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:44.813Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:16.510Z"
     },
     {
       "code": "hBP06",
@@ -170,7 +170,7 @@
       "ingestedCount": 243,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:54.750Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:23.816Z"
     },
     {
       "code": "hSD10",
@@ -179,7 +179,7 @@
       "ingestedCount": 19,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:55.769Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:24.621Z"
     },
     {
       "code": "hSD01",
@@ -188,7 +188,7 @@
       "ingestedCount": 23,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:56.717Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:25.530Z"
     },
     {
       "code": "hSD20",
@@ -197,7 +197,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:57.750Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:26.292Z"
     },
     {
       "code": "hCO02",
@@ -206,7 +206,7 @@
       "ingestedCount": 6,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:58.126Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:26.715Z"
     },
     {
       "code": "hSD11",
@@ -215,7 +215,7 @@
       "ingestedCount": 19,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:24:59.039Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:27.506Z"
     },
     {
       "code": "hBP01",
@@ -224,7 +224,7 @@
       "ingestedCount": 153,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:06.261Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:32.384Z"
     },
     {
       "code": "hYS01",
@@ -233,16 +233,16 @@
       "ingestedCount": 8,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:06.796Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:32.658Z"
     },
     {
       "code": "hPR",
       "name": "PRカード",
-      "expectedCount": 495,
-      "ingestedCount": 495,
+      "expectedCount": 514,
+      "ingestedCount": 514,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:28.340Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:48.150Z"
     },
     {
       "code": "hBP02",
@@ -251,7 +251,7 @@
       "ingestedCount": 219,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:37.063Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:54.802Z"
     },
     {
       "code": "hSD02",
@@ -260,7 +260,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:38.140Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:55.713Z"
     },
     {
       "code": "hSD03",
@@ -269,7 +269,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:39.257Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:56.502Z"
     },
     {
       "code": "hSD04",
@@ -278,7 +278,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:40.220Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:57.315Z"
     },
     {
       "code": "hSD05",
@@ -287,7 +287,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:41.191Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:58.121Z"
     },
     {
       "code": "hSD06",
@@ -296,7 +296,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:42.271Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:58.956Z"
     },
     {
       "code": "hSD07",
@@ -305,7 +305,7 @@
       "ingestedCount": 20,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:43.328Z"
+      "lastSuccessfulSync": "2026-12-25T18:24:59.787Z"
     },
     {
       "code": "hBP03",
@@ -314,7 +314,7 @@
       "ingestedCount": 244,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:53.629Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:07.551Z"
     },
     {
       "code": "hPC01",
@@ -323,7 +323,7 @@
       "ingestedCount": 5,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:25:54.081Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:07.820Z"
     },
     {
       "code": "hBP04",
@@ -332,7 +332,7 @@
       "ingestedCount": 225,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:02.931Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:14.256Z"
     },
     {
       "code": "hSD08",
@@ -341,7 +341,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:03.977Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:15.056Z"
     },
     {
       "code": "hSD09",
@@ -350,7 +350,7 @@
       "ingestedCount": 17,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:04.894Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:15.818Z"
     },
     {
       "code": "hSD2025summer",
@@ -359,7 +359,7 @@
       "ingestedCount": 1,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:05.196Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:16.088Z"
     },
     {
       "code": "hCS01",
@@ -368,7 +368,7 @@
       "ingestedCount": 5,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:05.629Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:16.358Z"
     },
     {
       "code": "hBP05",
@@ -377,12 +377,12 @@
       "ingestedCount": 217,
       "missingCount": 0,
       "missing": [],
-      "lastSuccessfulSync": "2026-12-22T18:26:13.978Z"
+      "lastSuccessfulSync": "2026-12-25T18:25:23.124Z"
     }
   ],
   "summary": {
     "totalExpansions": 42,
-    "totalCards": 3488,
+    "totalCards": 3507,
     "totalMissingFields": 0
   }
 }

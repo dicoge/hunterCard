@@ -163,6 +163,25 @@ function freshCurrentCard(overrides = {}) {
   assert.ok(summary.sellPrice && summary.prices && summary.priceHistory && summary.ytStats);
 }
 
+// Same-number, same-product, same-rarity PR expansion must not copy an
+// older printing's quote. Reproduce 2026-12-25 hSD06-005 new _P_02 art.
+{
+  const oldId = 'hSD06-005_hPR_P_hSD06-005_P';
+  const newId = 'hSD06-005_hPR_P_hSD06-005_P_02';
+  const original = {
+    id: oldId, cardNumber: 'hSD06-005', sourceProduct: 'hPR', rarity: 'P',
+    officialImage: 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hSD06-005_P.png',
+    sellPrice: 420,
+  };
+  const index = buildPreservationIndex({ [oldId]: original });
+  const newArt = { ...original, id: newId, sellPrice: null,
+    officialImage: 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hSD06-005_P_02.png' };
+  assert.equal(findPreservedMatch(index, newId, newArt), null, 'new PR art cannot inherit older S/P quote via signature');
+  assert.equal(findPreservedMatch(index, oldId, original)?.card.sellPrice, 420, 'exact original remains priced');
+  const renamed = { ...original, id: 'renamed-same-art', sellPrice: null };
+  assert.equal(findPreservedMatch(index, renamed.id, renamed)?.card.sellPrice, 420, 'same-art legacy rename still preserves quote');
+}
+
 // ─── SEC signed printings never inherit prev prices[] via signature ────
 // DIC-1013 / DIC-1140 fail-closed: signed-printing prices[] must be empty
 // because yuyu-tei listings never prove signed identity. A regression that
