@@ -285,15 +285,28 @@ export function frozenRawCards(liveRawCards) {
   for (const [cardNumber, liveRows] of byNumber) {
     const frozen = listings.get(cardNumber);
     for (const row of liveRows) {
-      // `sellPrice` is the row's card-number-wide lowest price. It is a derived
-      // mirror of `prices[]`, so it is re-derived here rather than carried over
-      // live and left inconsistent with the frozen listings.
+      // Preserve unquoted aggregate aliases: freezing the card-number-wide
+      // minimum onto these rows would manufacture a positive quote and break
+      // the catalogue's proven same-art aggregate alias grouping.
+      const product = row.sourceProduct || row.series;
+      const unquotedAlias = product === 'ent07' && !row.yuyuImage
+        && !(row.sellPrice > 0) && !(row.buyPrice > 0)
+        && !!row.officialImage && liveRows.some(other =>
+          (other.sourceProduct || other.series) !== 'ent07'
+          && other.officialImage === row.officialImage
+          && other.rarity === row.rarity);
+      if (unquotedAlias) { rows.push({ ...row, prices: [] }); continue; }
+      // Keep the frozen listing-union price behaviour on non-alias rows.
+      // Where a row already proves a specific shop listing, freeze ITS
+      // particular quote rather than borrowing the card-number minimum.
       const prices = frozen.map((p) => ({ ...p }));
       const sellPrices = prices.map((p) => p.sellPrice).filter((p) => typeof p === 'number' && p > 0);
+      const exact = prices.filter(p => row.yuyuImage && p.imageUrl === row.yuyuImage && p.name === row.yuyuName);
+      const sellPrice = exact.length === 1 ? exact[0].sellPrice : sellPrices.length > 0 ? Math.min(...sellPrices) : null;
       rows.push({
         ...row,
         prices,
-        sellPrice: sellPrices.length > 0 ? Math.min(...sellPrices) : null,
+        sellPrice,
       });
     }
   }
