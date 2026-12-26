@@ -73,7 +73,7 @@ import { useScanDiagnosticsStore } from '../store/scanDiagnosticsStore';
 import { diagnosticsFromResult, type ScanOutcome } from '../services/scanDiagnostics';
 import { analyzeFrame, analyzeFrameWithStability, frameDistance, resetAutoScan } from '../services/autoScanService';
 import { useSettingsStore } from '../store/settingsStore';
-import { mapViewportRectToSource, Rect } from '../utils/scanGeometry';
+import { mapViewportRectToSource, Rect , chooseWebOverlayRect } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
@@ -216,6 +216,19 @@ export default function ScanScreen({ navigation }: any) {
   // coordinates at capture time (planNativeCrop maps the frame through cover-fit).
   const cameraBoxRef = useRef<View>(null);
   const scanFrameRef = useRef<View>(null);
+  // React Native Web onLayout is not emitted for every transform/mode change.
+  // Measure the actual visible guide at the instant a frame is probed or taken.
+  const webFrameRect = (view: Rect, fallback: Rect): Rect => {
+    if (!isWeb || typeof document === 'undefined') return scanAreaViewportRef.current ?? fallback;
+    const ref = scanFrameRef.current as unknown as { getBoundingClientRect?: () => DOMRect } | null;
+    const nodes = [...(ref?.getBoundingClientRect ? [ref] : []), ...Array.from(document.querySelectorAll('[data-testid="scan-frame"]'))];
+    const measured = nodes.flatMap(n => {
+      const r = n.getBoundingClientRect?.();
+      return r ? [{ x:r.left, y:r.top, width:r.width, height:r.height }] : [];
+    });
+    return chooseWebOverlayRect(view, measured, scanAreaViewportRef.current ?? fallback);
+  };
+
   // The recognition outcome on screen (best preview / identity / no match). Nothing is
   // added or charged until the user acts on it.
   const [matchSheet, setMatchSheet] = useState<ScanPresentation | null>(null);
@@ -732,7 +745,7 @@ export default function ScanScreen({ navigation }: any) {
         const box=video.getBoundingClientRect();
         const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
         const fallback=defaultScanFrameRect(viewport,scanInsets);
-        const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
+        const frame=webFrameRect(view,{...fallback,x:view.x+fallback.x,y:view.y+fallback.y});
         const source=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
         const result=analyzeFrameWithStability(video,source);
         webLatestSignature.current=result.signature;
@@ -986,11 +999,10 @@ export default function ScanScreen({ navigation }: any) {
       width: videoRect.width || viewport.width,
       height: videoRect.height || viewport.height,
     }, scanInsets);
-    const overlayRect = scanAreaViewportRef.current || {
-      ...fallbackFrame,
-      x: videoRect.left + fallbackFrame.x,
-      y: videoRect.top + fallbackFrame.y,
-    };
+    const overlayRect = webFrameRect(
+      { x: videoRect.left, y: videoRect.top, width: videoRect.width || viewport.width, height: videoRect.height || viewport.height },
+      { ...fallbackFrame, x: videoRect.left + fallbackFrame.x, y: videoRect.top + fallbackFrame.y },
+    );
     const crop = mapViewportRectToSource(
       { x: videoRect.left, y: videoRect.top, width: videoRect.width || viewport.width, height: videoRect.height || viewport.height },
       { width: video.videoWidth, height: video.videoHeight },
@@ -1268,7 +1280,7 @@ export default function ScanScreen({ navigation }: any) {
           const box=video.getBoundingClientRect();
           const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
           const fallback=defaultScanFrameRect(viewport,scanInsets);
-          const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
+          const frame=webFrameRect(view,{...fallback,x:view.x+fallback.x,y:view.y+fallback.y});
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
           webCapturedSignature.current=analyzeFrame(video,probe).signature??webCapturedSignature.current;

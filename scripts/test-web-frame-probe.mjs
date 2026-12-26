@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { analyzePixels, frameDistance, analyzeFrameWithStability, resetAutoScan } from '../src/services/autoScanService.ts';
-import { mapViewportRectToSource } from '../src/utils/scanGeometry.ts';
+import { mapViewportRectToSource, chooseWebOverlayRect } from '../src/utils/scanGeometry.ts';
 import { frame, sceneWithCard, W,H } from './lib/web-scan-pixels.mjs';
 const samples=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
 const normal=analyzePixels(sceneWithCard(samples[1]));
@@ -58,3 +58,12 @@ assert.equal(allocations,1,'probe canvas reused');
 assert.equal(draws,3);
 assert.deepEqual(drawArgs.slice(1),[r.x,r.y,r.width,r.height,0,0,48,64]);
 console.log('Source-image boundary, foil, jitter, '+Object.keys(negative).length+' negative scenes, '+recognized+'/25 held-out positive scenes; stable 3 samples, canvas reuse: PASS');
+
+// A viewfinder transform and mode layout can move without RN onLayout. Prefer the
+// measured DOM rectangle, not a stale snapshot that clips the top of a card.
+const v={x:0,y:0,width:390,height:844}, stale={x:25,y:166,width:340,height:475}, live={x:27,y:156,width:336,height:469};
+assert.deepEqual(chooseWebOverlayRect(v,[{x:0,y:0,width:0,height:0},{...live,y:-600},live],stale),live);
+assert.deepEqual(chooseWebOverlayRect(v,[{...live,width:0}],stale),stale);
+const freshCrop=mapViewportRectToSource(v,{width:780,height:1688},live);
+assert.equal(freshCrop.y,312);assert.equal(freshCrop.height,938);
+console.log('Live visible viewfinder measurement wins over stale layout snapshot: PASS');
