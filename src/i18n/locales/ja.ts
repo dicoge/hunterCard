@@ -694,6 +694,8 @@ export const ja: Record<keyof typeof zh, string> = {
   scan_duplicate_title: '追加済みです',
   scan_duplicate_body: '{{name}} は今回のスキャン一覧に追加済みです。重複追加はしません。',
   scan_local_recognizing: '端末内で認識中…',
+  scan_local_candidates_title: 'カード候補が見つかりました。バージョンを確認してください',
+  scan_local_add: '査定リストに追加（端末内認識は無料）',
   scan_evidence_local_art: '端末内の公式カード画像照合',
   scan_cloud_fallback: 'クラウド AI で認識（画像送信の同意が必要）',
   scan_local_quota_remaining: 'クラウド AI {{count}}/50・端末内は無制限',

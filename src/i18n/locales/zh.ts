@@ -699,6 +699,8 @@ export const zh = {
   scan_duplicate_title: '已在清單中',
   scan_duplicate_body: '{{name}} 已在本次掃描清單，未重複加入。',
   scan_local_recognizing: '裝置本機辨識中…',
+  scan_local_candidates_title: '找到可能的卡牌，請確認版本',
+  scan_local_add: '加入估值清單（本機辨識免費）',
   scan_evidence_local_art: '本機官方卡圖比對',
   scan_cloud_fallback: '改用雲端 AI 辨識（需同意上傳）',
   scan_local_quota_remaining: '雲端 AI 剩餘 {{count}}/50 · 本機不限次',

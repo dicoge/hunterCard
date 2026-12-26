@@ -159,6 +159,27 @@ try {
       assert.equal(useScanQuotaStore.getState().scanCount, 50, 'local add is free even at cap');
       assert.equal(bodies.length, 0);
     });
+    await test('local-first: actual result sheet prioritizes art candidates, local adds display no charge', async () => {
+      const Sheet = (await import('../src/components/ScanMatchSheet.tsx')).default;
+      const candidateCard = { id: 'hBP10-066_R', cardNumber: 'hBP10-066', rarity: 'R', name: '鷹嶺琉衣' };
+      const sheetHost = document.createElement('div');
+      document.body.appendChild(sheetHost);
+      const sheetRoot = createRoot(sheetHost);
+      let corrections = 0, additions = 0;
+      const props = { onCorrect: () => { corrections++; }, onAdd: () => { additions++; }, onRetake(){}, onPickPrinting(){}, onManualSearch(){}, onCloudFallback(){} };
+      try {
+        await act(async () => sheetRoot.render(React.createElement(Sheet,{...props,presentation:{kind:'none',reason:'no_card_number',suggestions:[{card:candidateCard,confidence:0}],source:'local_ocr'}})));
+        assert.ok(sheetHost.textContent.includes('找到可能的卡牌，請確認版本'));
+        assert.ok(!sheetHost.textContent.includes('辨識失敗'));
+        const buttons = [...sheetHost.querySelectorAll('[role="button"]')];
+        assert.equal(buttons[0]?.getAttribute('data-testid'),'scan-match-suggestions');
+        await click(buttons[0]);
+        assert.equal(corrections,1);
+        assert.equal(additions,0);
+        await act(async () => sheetRoot.render(React.createElement(Sheet,{...props,presentation:{kind:'best',card:candidateCard,evidence:[],alternatives:[],source:'local_ocr'}})));
+        assert.ok(sheetHost.textContent.includes('本機辨識免費'));
+      } finally { await act(async()=>sheetRoot.unmount());sheetHost.remove(); }
+    });
     await test('local-first: explicit cloud retry uses held photo and charges once only on confirmation', async () => {
       globalThis.__frameStable = false; // no auto capture while initiating manual retry
       await tick(5500);
