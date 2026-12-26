@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { extendFixture, listingSetForCardNumber, FIXTURE_PATH } from './lib/frozen-price-fixture.mjs';
+import { extendFixture, listingSetForCardNumber, FIXTURE_PATH, fixtureCardNumbers, PINNED_TOURNAMENT_DECK_CODES } from './lib/frozen-price-fixture.mjs';
 
 let passed = 0;
 function check(name, fn) {
@@ -102,6 +102,19 @@ check('committed fixture: original 89 entries untouched by supplements; every su
   assert.deepEqual(plain('hBP05-080', 'SorAZセレブレーション'), [980]);
   assert.deepEqual(plain('hBP01-104', 'ふつうのパソコン'), [500]);
   assert.deepEqual(plain('hBP05-074', 'フレンドリーパソコン'), [320]);
+});
+
+check('new live tournament card lists do not expand historical frozen-price requirements', () => {
+  const snapshot=JSON.parse(fs.readFileSync(FIXTURE_PATH,'utf8'));
+  assert.equal(PINNED_TOURNAMENT_DECK_CODES.length,17);
+  const required=fixtureCardNumbers();
+  assert.ok(required.includes('hBP05-080'));
+  assert.ok(required.every(number=>Array.isArray(snapshot.cards[number])));
+  assert.ok(!PINNED_TOURNAMENT_DECK_CODES.includes('QQZXJ'));
+  // New deck is real and independently validated/priceable through live paths.
+  const live=JSON.parse(fs.readFileSync('data/tournaments/2026-12.json','utf8'));
+  const d=live.events.flatMap(e=>e.decks).find(d=>d.decklogCode==='QQZXJ');
+  assert.ok(d?.cardsVerified && d.cards.reduce((n,c)=>n+c.count,0)===71);
 });
 
 console.log(`\nPR228 frozen fixture additive extension: ${passed} checks passed`);

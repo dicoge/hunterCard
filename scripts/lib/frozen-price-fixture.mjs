@@ -21,8 +21,10 @@
  *
  * The snapshot carries only `prices[]` per card number, which is the only input to
  * printing identity and to every price this repo derives. It covers the card
- * numbers named by the regressions plus every card of every committed tournament
- * deck, so a deck total can be computed entirely from frozen data.
+ * numbers named by the regressions plus every card of the fixed tournament
+ * regression decks, so all pinned totals retain their original price snapshot.
+ * Newly published tournament records are validated against the live catalog,
+ * not required to rewrite unrelated historical frozen-price test fixtures.
  *
  * Regenerate deliberately (never as a fix for a failing assertion — a changed
  * frozen price changes what the tests mean):
@@ -56,20 +58,34 @@ export const PINNED_CARD_NUMBERS = [
   'hBP03-027', 'hSD07-003', 'hBP01-081', 'hBP02-003', 'hBP02-078', 'hBP02-102',
 ];
 
-/** Every card number appearing in a committed monthly tournament report. */
+// Freeze the already-covered, verified source decks from main 36cf061.
+// More live tournament data must not require mutating a historical price oracle.
+// When a new pinned-price case is intentionally introduced, add its code here
+// and use --extend with a reproducible database commit; never re-price an old row.
+export const PINNED_TOURNAMENT_DECK_CODES = Object.freeze([
+ '5USA7','1XQQF','4PQXH','DUKHN','2H33J8','SDC2Y','1A64C0','1ZDYLG','X9552',
+ 'QTS6U','1ZP888','1D6JF2','13QKA8','BEBEC','1VKAME','231SNC','1H1NDA',
+]);
+
+/** Every card number appearing in the fixed verified tournament regression decks. */
 export function tournamentCardNumbers(root = repoRoot) {
   const dir = path.join(root, 'data', 'tournaments');
   const numbers = new Set();
+  const pending = new Set(PINNED_TOURNAMENT_DECK_CODES);
+  const pinned = new Set(PINNED_TOURNAMENT_DECK_CODES);
   for (const file of fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}\.json$/.test(f))) {
     const month = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     for (const event of month.events ?? []) {
       for (const deck of event.decks ?? []) {
+        if (!pinned.has(deck.decklogCode) || !deck.cardsVerified) continue;
+        pending.delete(deck.decklogCode);
         for (const card of deck.cards ?? []) {
           if (card?.cardNumber) numbers.add(card.cardNumber);
         }
       }
     }
   }
+  if (pending.size) throw new Error(`missing pinned tournament regression deck(s): ${[...pending].join(', ')}`);
   return numbers;
 }
 
