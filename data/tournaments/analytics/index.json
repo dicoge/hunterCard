@@ -1,32 +1,47 @@
 {
   "algorithmVersion": "tournament-analytics-v1",
-  "generatedAt": "2026-12-26T04:49:07.257Z",
+  "generatedAt": "2026-12-26T09:58:57.204Z",
   "months": [
     {
       "inputDeckIds": [
+        "decklog:QQZXJ",
         "decklog:1H1NDA",
         "decklog:1VKAME",
         "decklog:231SNC"
       ],
       "month": "2026-12",
-      "sampleSize": 3,
+      "sampleSize": 4,
       "warnings": [
-        "21 incomplete deck(s) excluded because cardsVerified is not true.",
+        "52 incomplete deck(s) excluded because cardsVerified is not true.",
         "Unproven version label(s) C, OSR, OUR, P, R, RR, S, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     },
     {
       "inputDeckIds": [
+        "decklog:169FYC",
+        "decklog:1A0VFE",
+        "decklog:1D27GU",
         "decklog:1ZP888",
+        "decklog:2524TW",
+        "decklog:E5S9J",
         "decklog:QTS6U",
+        "decklog:T06Q0",
         "decklog:13QKA8",
+        "decklog:163VTE",
         "decklog:1D6JF2",
-        "decklog:BEBEC"
+        "decklog:1L9R8C",
+        "decklog:1XWLKJ",
+        "decklog:2P5112",
+        "decklog:BEBEC",
+        "decklog:M4ZVE",
+        "decklog:MJ9YQ",
+        "decklog:PRTRS",
+        "decklog:QFKCQ"
       ],
       "month": "2026-11",
-      "sampleSize": 5,
+      "sampleSize": 19,
       "warnings": [
-        "Unproven version label(s) C, HR, OSR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+        "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     },
     {
@@ -34,10 +49,16 @@
         "decklog:1A64C0",
         "decklog:1ZDYLG",
         "decklog:SDC2Y",
-        "decklog:X9552"
+        "decklog:X9552",
+        "decklog:1LKLHS",
+        "decklog:1TT5Z6",
+        "decklog:1UKGPE",
+        "decklog:2900W8",
+        "decklog:XC75S",
+        "decklog:YGQXE"
       ],
       "month": "2026-10",
-      "sampleSize": 4,
+      "sampleSize": 10,
       "warnings": [
         "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
@@ -45,13 +66,15 @@
     {
       "inputDeckIds": [
         "decklog:DUKHN",
-        "decklog:2H33J8"
+        "decklog:2H33J8",
+        "decklog:108R5W",
+        "decklog:H2QS8",
+        "decklog:VFNCY"
       ],
       "month": "2026-08",
-      "sampleSize": 2,
+      "sampleSize": 5,
       "warnings": [
-        "N=2: exploratory pipeline proof only; not statistically representative.",
-        "Unproven version label(s) C, OSR, P, R, RR, S, SR, SY, U were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+        "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     },
     {
@@ -64,6 +87,48 @@
       "sampleSize": 3,
       "warnings": [
         "Unproven version label(s) C, HR, OSR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+      ]
+    },
+    {
+      "inputDeckIds": [
+        "decklog:2QQ41",
+        "decklog:48Z3P",
+        "decklog:3YLNM",
+        "decklog:1U9C1",
+        "decklog:64HWM",
+        "decklog:2VNUD",
+        "decklog:494S1",
+        "decklog:4VWND",
+        "decklog:7HEED",
+        "decklog:39A8R",
+        "decklog:3QMLZ",
+        "decklog:6Y26V",
+        "decklog:Y6J9"
+      ],
+      "month": "2026-05",
+      "sampleSize": 13,
+      "warnings": [
+        "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+      ]
+    },
+    {
+      "inputDeckIds": [
+        "decklog:1CUGQ",
+        "decklog:68VSE",
+        "decklog:713NL",
+        "decklog:1ENUU",
+        "decklog:2KTA4",
+        "decklog:3RFM6",
+        "decklog:54DTE",
+        "decklog:5GXHA",
+        "decklog:69QGU",
+        "decklog:6QCNY",
+        "decklog:7AD9J"
+      ],
+      "month": "2026-02",
+      "sampleSize": 11,
+      "warnings": [
+        "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     }
   ],

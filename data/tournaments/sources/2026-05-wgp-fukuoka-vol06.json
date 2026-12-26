@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-05",
+  "publishedDate": "2026-05-29",
+  "liveDecklog": true,
+  "source": {
+    "name": "hololive OFFICIAL CARD GAME — 官方賽事報告",
+    "url": "https://hololive-official-cardgame.com/news/post/59/",
+    "disclaimer": "僅收錄原始公開賽果，不代表全體參賽者；未公開完整牌組維持未知。"
+  },
+  "events": [
+    {
+      "eventId": "wgp25-26-fukuoka-individual",
+      "name": "WGP25-26 福岡 個人戦",
+      "date": "2026-05-10",
+      "region": "福岡",
+      "format": "個人賽",
+      "entrants": null,
+      "sourceUrl": "https://hololive-official-cardgame.com/news/post/56/",
+      "sourceType": "official-column",
+      "coverageNote": "官方主辦方公開的入賞牌組連結；缺少完整排名與參賽人數時維持未知。",
+      "decks": [
+        {
+          "decklogCode": "2QQ41",
+          "rank": null,
+          "rankLabel": "A 區入賞（名次未公開）",
+          "playerName": "わんえる",
+          "oshi": "響咲リオナ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP06-002",
+              "version": "OUR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-015",
+              "version": "HR",
+              "count": 5
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-016",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-018",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-019",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-020",
+              "version": "UR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-087",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-089",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD11-002",
+              "version": "P",
+              "count": 5
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD11-005",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD11-006",
+              "version": "RR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD10-010",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-077",
+              "version": "SR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-079",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-080",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-090",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD01-016",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD10-011",
+              "version": "U",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY01-001",
+              "version": "C",
+              "count": 9
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY06-001",
+              "version": "C",
+              "count": 11
+            }
+          ],
+          "block": "A",
+          "cardsVerified": true,
+          "fetchedAt": "2026-12-26T09:59:24.244Z"
+        }
+      ]
+    },
+    {
+      "eventId": "wgp25-26-fukuoka-trio",
+      "name": "WGP25-26 福岡 トリオバトル",
+      "date": "2026-05-10",
+      "region": "福岡",
+      "format": "三人團體賽",
+      "entrants": null,
+      "sourceUrl": "https://hololive-official-cardgame.com/news/post/56/",
+      "sourceType": "official-column",
+      "coverageNote": "官方主辦方公開的入賞牌組連結；缺少完整排名與參賽人數時維持未知。",
+      "decks": [
+        {
+          "decklogCode": "7HEED",
+          "rank": null,
+          "rankLabel": "A 區入賞（名次未公開）",
+          "playerName": null,
+          "oshi": "シオリ・ノヴェラ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hSD12-001",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-053",
+              "version": "SR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-006",
+              "version": "R",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-013",
+              "version": "C",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-050",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-059",
+              "version": "C",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-061",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-062",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-003",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-004",
+              "version": "C",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-007",
+              "version": "RR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-085",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-094",
+              "version": "U",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD14-010",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "C",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-101",
+              "version": "C",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD12-015",
+              "version": "U",
+              "count": 3
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-001",
+              "version": "C",
+              "count": 20
+            }
+          ],
+          "block": "A",
+          "cardsVerified": true,
+          "fetchedAt": "2026-12-26T09:59:25.879Z"
+        },
+        {
+          "decklogCode": "39A8R",
+          "rank": 2,
+          "rankLabel": "B 區亞軍隊員",
+          "playerName": "れいん",
+          "oshi": "大神ミオ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP07-003",
+              "version": "SEC",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-024",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-026",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-023",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-024",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-025",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-027",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-028",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-029",
+              "version": "UR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-080",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-094",
+              "version": "U",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-098",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-099",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-101",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "S",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-106",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-002",
+              "version": "SY",
+              "count": 20
+            }
+          ],
+          "block": "B",
+          "cardsVerified": true,
+          "fetchedAt": "2026-12-26T09:59:27.532Z"
+        }
+      ]
+    }
+  ]
+}

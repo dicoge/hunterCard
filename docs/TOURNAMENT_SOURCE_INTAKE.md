@@ -27,10 +27,36 @@ The [public official results list](https://www.bushi-navi.com/event/result/list?
     npm run analyze:tournaments
 
 3. Existing bounded, paced public Deck Log collector validates exact catalog membership and 1/50/20 composition. New full lists only marked verified on valid schema/totals; missing/invalid data stays explicit. HTTP/auth/rate-limit errors do not bypass access controls. Review collector alerts and git changes; run tournament tests and verify the actual site before publishing. No competitor scraping or unattended publishing from intake.
-4. Existing WordPress official-column freshness probe continues to flag uncurated newer content for review independently of Bushi-Navi dates. Explicitly reviewed noncompetition vol.17/19 and Dec producer letter are excluded. New posts require checking whether actual tournament results were published; product recipes are not tournament evidence.
+4. Existing WordPress official-column freshness probe continues to flag uncurated newer content for review independently of Bushi-Navi dates. Verified noncompetition vol.13/14/19 and Sep/Dec producer letters are excluded. Vol.17 showcases actual Bloom Cup winners but should not be treated as standalone event(s) until each actual result date and organizer are independently verified; it stays an explicit manual-source backlog item. New posts require checking whether actual tournament results were published; product recipes are not tournament evidence.
 5. Repeat for recent events, prioritize attaching publicly visible Deck Log codes to existing verified ranked observations. Complete coverage requires dependable authorized bulk data source, not merely seeding more records. A failed network check or missing record must never be reported as daily refresh success.
 
 ## Verification
 
 - node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/test-tournament-explore.mjs: source standings, exact dates/counts/codes, unique placements, source filtering, separate denominators, intake rejects unsupported source or conflicting rank, mixed-art proof.
 - npm run test:tournament-pen-parity: real committed data via native-web renderer, recent source filter, observed share AZKi 3/24, actual 71-card deck drill-down, champion filter 3 ranked / 1 verified. Integration preview/production release remains a separate end-to-end gate.
+
+## 2026-12-26 primary-source expansion
+
+The competitor is a discovery lead only. Its displayed 93 events/744 places for a rolling 30-day window counts Japanese official events with at least 16 players; it is **not** our dataset, not imported, and not a denominator for our results.
+
+Independent public original sources:
+
+| Source | Facts collected |
+|---|---|
+| https://hololive-official-cardgame.com/news/post/42/ | WGP25-26 Aichi Feb 8: six individual champion links, five champion-team member links |
+| https://hololive-official-cardgame.com/news/post/56/ and https://hololive-official-cardgame.com/news/post/59/ | WGP25-26 Fukuoka May 10: ten winner decks plus three original showcased decks (one runner-up); same event IDs, two formats |
+| https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/ | Grand Stage Osaka Aug 29–30: three featured decks, two formats, exact per-format event date not established |
+| https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-16/ | Hiroshima Oct 31: official 280 teams/840 players and six final-round decks; no invented placements |
+| https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/ | Tokyo Nov 23: six individual champions, nine winning-team member decks; one matches existing code 13QKA8, no duplicate |
+| https://www.bushi-navi.com/event/result/1848697 | Dec 26 Iwate, 22 entrants, eight published ranks; public winner link QQZXJ |
+| https://www.bushi-navi.com/event/result/1854877 | Dec 26 Aichi, 28 entrants, eight ranks |
+| https://www.bushi-navi.com/event/result/1850366 | Dec 26 Kyoto, 21 entrants, eight ranks |
+| https://www.bushi-navi.com/event/result/1847144 | Dec 26 Osaka, 33 entrants, eight ranks |
+
+21 event records (distinct event/format), 117 published deck/placement records, 99 ranked deck observations, 65 unique exact verified 1/50/20 deck lists. December 7 store events / 56 placements / 4 verified full deck lists; six events have ≥16 entrants, yielding 48 rank observations. The original set of 10 event records and 17 full verified lists remains included. Team-member decks are records within one team-format event, not separate events. These are partial observed samples, not overall meta usage or true match win rate.
+
+Each new public deck reference was directly validated in Deck Log, never taken from a competitor collection. The adapter derives a missing Oshi name only from the public Oshi zone of a fully verified deck. Unknown card lists remain unknown. Duplicate same-event source posts merge before monthly replacement (regression-tested). No member/profile ID was ingested.
+
+Future source route: the daily collector checks the publisher's official news freshness and existing public deck references, regenerates analytics on success, and stops the source batch on terminal auth/limit denial. First-party event result pages can be reviewed in the browser for their factual metadata and public code links, or imported through the existing validated intake. [Bushi Navi terms](https://www.bushi-navi.com/tos), Articles 7–8, restrict unapproved use and tools. A bulk automatic collector for its standings needs an expressly authorized data feed/reuse path; do not guess its API, reverse engineer, scrape competitor files, or claim coverage is complete. Before enabling such a source, obtain explicit source permission or a supported feed. Direct links/limited factual references are not a substitute for bulk permission. The ongoing source review should look for missing dates and the actual upstream records rather than waiting for the next major tournament column.
+
+Actual official WordPress feed check 2026-12-26: 10 published entries accessible; vol.12/15/16/18 already mapped, vol.13/14/19 were product/pre-event sample lists, and both producer letters contain no individual event placements. Vol.17 (https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-17/) identifies Bloom Cup winners but not individual store event dates/IDs; review it against actual official results, and never make up an event or double count a winner. These exact entries are reviewed exclusions from automated stub generation, not general exclusion of future tournament reports.

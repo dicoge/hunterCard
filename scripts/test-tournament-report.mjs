@@ -249,6 +249,15 @@ test('mergeMonthlyReport preserves prior events and lets incoming win on conflic
   assert.equal(merged.observedSampleSize, 2);
 });
 
+test('multiple independent source reports for one event preserve all decks', () => {
+  const a = normalizeEvent({ ...rawFeatured, decks: [{ decklogCode: 'FIRST', rank: 1 }] }, NOW);
+  const b = normalizeEvent({ ...rawFeatured, decks: [{ decklogCode: 'OTHER', rank: null }] }, NOW);
+  const result = mergeMonthlyReport(null,[a,b,a],{month:'2026-07',generatedAt:NOW});
+  assert.equal(result.events.length,1);
+  assert.equal(result.events[0].decks.length,2);
+  assert.equal(result.coverage.rankedDecks,1);
+});
+
 test('source failure preserves last-known-good (empty incoming → prev intact)', () => {
   const prev = buildMonthlyReport({
     month: '2026-07',

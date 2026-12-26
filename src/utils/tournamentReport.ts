@@ -420,7 +420,10 @@ export function mergeMonthlyReport(
   const prevEvents = prev?.events ?? [];
   const byId = new Map<string, TournamentEvent>();
   for (const e of prevEvents) byId.set(e.eventId, e);
-  for (const e of incoming) byId.set(e.eventId, e); // incoming wins
+  // First consolidate multiple independently curated source articles about
+  // the same event. Overwriting each incoming record individually would lose
+  // the results from the earlier article (e.g. winner report + deck showcase).
+  for (const e of dedupeEvents(incoming)) byId.set(e.eventId, e); // incoming wins
   return buildMonthlyReport({
     month: opts.month,
     events: dedupeEvents([...byId.values()]),

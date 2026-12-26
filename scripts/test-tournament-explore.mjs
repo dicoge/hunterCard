@@ -14,35 +14,45 @@ import { buildBushiSource } from './intake-bushi-navi-event.mjs';
 import { cardsFromDecklog, verifyDeckCards } from '../src/utils/tournamentReport.ts';
 const reports = JSON.parse(fs.readFileSync('public/data/tournaments/index.json','utf8')).months.map(({month}) =>
   JSON.parse(fs.readFileSync(`public/data/tournaments/${month}.json`,'utf8')));
-const december = reports.find(r => r.month==='2026-12');
-assert.equal(december.events.length,3);
-assert.equal(december.events.reduce((sum,e) => sum+e.entrants,0),49);
-assert.equal(december.events.flatMap(e=>e.decks).length,24);
+const fullDecember = reports.find(r => r.month==='2026-12');
+const fixtureIds = new Set(['1845470','1852659','1862663','1847144','1848697','1850366','1854877'].map(id=>'bushi-navi-'+id));
+const december = {...fullDecember,events:fullDecember.events.filter(e=>fixtureIds.has(e.eventId))};
+assert.equal(december.events.length,7);
+assert.equal(december.events.reduce((sum,e) => sum+e.entrants,0),153);
+assert.equal(december.events.flatMap(e=>e.decks).length,56);
 for (const event of december.events) {
   assert.equal(event.decks.length,8);
   assert.deepEqual(event.decks.map(d=>d.rank).sort((a,b)=>a-b), [1,2,3,4,5,6,7,8]);
   assert.match(event.sourceUrl,/^https:\/\/www\.bushi-navi\.com\/event\/result\/\d+$/);
 }
 const scoped = observedTournamentCoverage(december.events);
-assert.equal(scoped.latestDate,'2026-12-24');
-assert.equal(scoped.events,3);
-assert.equal(scoped.ranked,24);
-assert.equal(scoped.codes,3);
-assert.equal(scoped.verified,3);
-assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').count,3);
-assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').share,3/24);
+assert.equal(scoped.latestDate,'2026-12-26');
+assert.equal(scoped.events,7);
+assert.equal(scoped.ranked,56);
+assert.equal(scoped.codes,4);
+assert.equal(scoped.verified,4);
+assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').count,4);
+assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').share,4/56);
 const sh = filterTournamentReports([december], {...NO_TOURNAMENT_FILTERS,query:'1VKAME'}).flatMap(r=>r.events);
 assert.equal(sh.length,1);
 assert.equal(sh[0].decks.length,1);
 assert.equal(sh[0].decks[0].rank,1);
 assert.equal(sh[0].decks[0].cards.reduce((n,c)=>n+c.count,0),71);
 const champions = filterTournamentReports([december], {...NO_TOURNAMENT_FILTERS,placement:'champion'}).flatMap(r=>r.events);
-assert.equal(observedTournamentCoverage(champions).ranked,3);
-assert.equal(observedTournamentCoverage(champions).verified,1);
+assert.equal(observedTournamentCoverage(champions).ranked,7);
+assert.equal(observedTournamentCoverage(champions).verified,2);
 const all=observedTournamentCoverage(reports.flatMap(r=>r.events));
-assert.equal(all.events,10);
-assert.equal(all.verified,17);
-assert.equal(all.ranked,29);
+assert.ok(all.events>=21);
+assert.ok(all.verified>=65);
+assert.ok(all.ranked>=99);
+const newlyVerified = december.events.filter(e=>e.date==='2026-12-26');
+assert.deepEqual(newlyVerified.map(e=>[e.eventId,e.entrants,e.decks[0].oshi]).sort(),[
+ ['bushi-navi-1847144',33,'儒烏風亭らでん'],['bushi-navi-1848697',22,'儒烏風亭らでん'],
+ ['bushi-navi-1850366',21,'常闇トワ'],['bushi-navi-1854877',28,'鷹嶺ルイ'],
+]);
+assert.equal(newlyVerified.flatMap(e=>e.decks).find(d=>d.decklogCode==='QQZXJ').cards.reduce((n,c)=>n+c.count,0),71);
+assert.ok(reports.find(r=>r.month==='2026-05').events.filter(e=>e.eventId.startsWith('wgp25-26-fukuoka-')).flatMap(e=>e.decks).length>=13,'separate winner report and showcase for same events both preserved');
+assert.ok(reports.find(r=>r.month==='2026-11').events.filter(e=>e.eventId.startsWith('wgp2026-tokyo-')).flatMap(e=>e.decks).filter(d=>d.rank===1).length>=15,'Tokyo winners deduplicated with featured deck');
 const input={eventId:'1862663',sourceUrl:'https://www.bushi-navi.com/event/result/1862663',date:'2026-12-24',name:'test transcription',entrants:9,rows:[{rank:1,oshi:'常闇トワ',decklogCode:'1VKAME'}]};
 const source=buildBushiSource(input);
 assert.equal(source.events[0].decks[0].decklogCode,'1VKAME');

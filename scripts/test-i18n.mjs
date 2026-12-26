@@ -300,8 +300,21 @@ assert.ok(fs.existsSync(julyPath), '2026-07.json must exist');
 assert.ok(fs.existsSync(augustPath), '2026-08.json must exist');
 assert.ok(fs.existsSync(indexPath), 'index.json must exist');
 
-const julyReport = JSON.parse(fs.readFileSync(julyPath, 'utf8'));
-const augustReport = JSON.parse(fs.readFileSync(augustPath, 'utf8'));
+const julyLiveReport = JSON.parse(fs.readFileSync(julyPath, 'utf8'));
+const julyReport = {...julyLiveReport, events:julyLiveReport.events.filter(e=>[
+ 'extreamer-cup-25-26-area-tohoku-a','extreamer-cup-25-26-area-kyushu-okinawa-2','extreamer-cup-25-26-area-hokkaido'
+].includes(e.eventId))};
+const augustLiveReport = JSON.parse(fs.readFileSync(augustPath, 'utf8'));
+// The language/summary oracle is scoped to its original two-deck fixture,
+// not every future official result in this month.
+const augustReport = {...augustLiveReport, events: augustLiveReport.events.filter(e=>e.eventId==='extreamer-cup-25-26-area-tokai-2')};
+test('full August data retains verified old event and newly curated Osaka results', () => {
+  const summary = buildTournamentMonthlySummary([augustLiveReport], '2026-08', 'zh');
+  assert.ok(summary.eventCount >= 3);
+  assert.ok(summary.verifiedDeckCount >= 5);
+  assert.ok(augustLiveReport.events.some(e=>e.eventId==='grand-stage-2026-osaka-individual'));
+  assert.ok(augustLiveReport.events.some(e=>e.eventId==='grand-stage-2026-osaka-trio'));
+});
 
 test('buildTournamentMonthlySummary generates real accurate stats for 2026-08', () => {
   const summaryZh = buildTournamentMonthlySummary([augustReport], '2026-08', 'zh');

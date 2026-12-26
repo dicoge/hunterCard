@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
-const codePattern = /^[A-Z0-9]{5,7}$/;
+const codePattern = /^[A-Z0-9]{4,10}$/;
 export function buildBushiSource(input, existing = null) {
   const { eventId, date, name, region, format, entrants, rows } = input;
   if (!/^\d+$/.test(String(eventId)) || !isoDate.test(date) ||

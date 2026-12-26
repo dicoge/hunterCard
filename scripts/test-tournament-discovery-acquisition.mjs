@@ -276,7 +276,7 @@ async function importCollector() {
     publishedDate: '2026-09-04T18:00:00',
     liveDecklog: false,
     events: [
-      { eventId: 'ev-1', name: 'Sample', date: '2026-09-04', decks: [] },
+      { eventId: 'ev-1', name: 'Sample', date: '2026-09-04', sourceUrl: 'https://hololive-official-cardgame.com/news/9999/', decks: [] },
     ],
   }, null, 2));
 
@@ -309,9 +309,37 @@ async function importCollector() {
   const combined = `${res.stdout ?? ''}\n${res.stderr ?? ''}`;
   ok(
     'curated source (events[] non-empty, no _stub) IS accepted as knownNewest — no discovery-error alert',
-    !/A newer official deck-showcase column was published/i.test(combined),
+    res.status === 0 && !/official publication is missing|A newer official deck-showcase column was published/i.test(combined),
     combined.slice(0, 500),
   );
+}
+
+
+// A later known source does not hide an older missing source, and the
+// publisher's migrated URL aliases must not queue duplicate work.
+{
+  const mod=await importCollector();
+  const older={date:'2026-11-06',link:'https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-16/'};
+  const newer={date:'2026-12-04',link:'https://hololive-official-cardgame.com/news/post/deck-showcase_vol-18/'};
+  const curated=[{events:[{sourceUrl:'https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-18/'}]}];
+  assert.deepEqual(mod.missingOfficialArticles([newer,older,older],curated),[older]);
+  ok('missing older publication is detected once even with a later curated publication',true);
+  assert.deepEqual(mod.missingOfficialArticles([newer,older],[...curated,{events:[{sourceUrl:older.link}]}]),[]);
+  assert.deepEqual(mod.missingOfficialArticles([{date:'2026-10-09',link:'https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-14/'}],[]),[], 'pre-event sample list not an actual event');
+  ok('once both source article identities are curated no duplicate work is queued',true);
+  assert.deepEqual(mod.missingOfficialArticles([newer,older],[...curated,{_stub:true,events:[{sourceUrl:older.link}]}]),[older]);
+  ok('an uncurated stub is never treated as complete',true);
+}
+{
+  const {sources}=makeFixture();
+  process.argv=[process.argv[0],collectorPath,'--live','--sources-dir',sources];
+  const mod=await importCollector();
+  const args={publishedDate:'2026-12-04',knownNewest:null};
+  const a=mod.ensureDiscoveryStub({...args,officialLink:'https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-18/'});
+  const b=mod.ensureDiscoveryStub({...args,officialLink:'https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/'});
+  assert.ok(a.wrote&&b.wrote&&a.absolutePath!==b.absolutePath);
+  assert.ok(!mod.ensureDiscoveryStub({...args,officialLink:'https://hololive-official-cardgame.com/news/post/report_wgp26-27_tokyo/'}).wrote);
+  ok('two same-day official articles get distinct idempotent stubs',true);
 }
 
 if ((process.exitCode ?? 0) === 0) {

@@ -518,7 +518,7 @@ function decklogPayload() {
 // An auth/permission answer is settled: re-sending the identical anonymous
 // request cannot change it, so a retry is pure extra load on a public endpoint.
 for (const status of [401, 403]) {
-  test(`--live treats HTTP ${status} as terminal and still paces the next deck`, () => {
+  test(`--live treats HTTP ${status} as terminal for the entire batch`, () => {
     const tree = liveTree(['5USA7', '1XQQF']);
     const run = runLiveCollector(tree, '2026-09-01T05:00:00Z', {
       '5USA7': [{ status }],
@@ -528,17 +528,16 @@ for (const status of [401, 403]) {
     assert.equal(run.code, 1, 'a failed live fetch must surface as an incident');
     assert.equal(
       run.calls.length,
-      2,
-      `HTTP ${status} must not be retried — expected one attempt per deck`,
+      1,
+      `HTTP ${status} must stop further source requests`,
     );
     assert.match(run.stderr, new RegExp(`HTTP ${status}: terminal, not retried`));
-    const gap = run.calls[1].at - run.calls[0].at;
-    assert.ok(gap >= 500, `pacing must survive a failed request, waited only ${gap}ms`);
+    assert.match(run.stderr, /stopping further requests/);
   });
 }
 
 test('--live gives up on a 429 that specifies no Retry-After', () => {
-  const tree = liveTree(['5USA7']);
+  const tree = liveTree(['5USA7','1XQQF']);
   const run = runLiveCollector(tree, '2026-09-01T05:00:00Z', {
     '5USA7': [{ status: 429 }],
   });

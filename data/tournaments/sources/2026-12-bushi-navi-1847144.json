@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-26",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1847144",
+      "name": "ブルームカップ「白銀ノエル」 / GIRAFULLなんば店",
+      "nameZh": null,
+      "date": "2026-12-26",
+      "region": "大阪",
+      "format": "Standard",
+      "entrants": 33,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1847144",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、0 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "decklogCode": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "playerName": null,
+          "oshi": "儒烏風亭らでん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "playerName": null,
+          "oshi": "獅白ぼたん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "playerName": null,
+          "oshi": "儒烏風亭らでん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "playerName": null,
+          "oshi": "儒烏風亭らでん",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "playerName": null,
+          "oshi": "熱千めら",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "playerName": null,
+          "oshi": "AZKi",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "playerName": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "playerName": null,
+          "oshi": "熱千めら",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}
