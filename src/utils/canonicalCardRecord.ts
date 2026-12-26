@@ -19,12 +19,9 @@
  * closed to `null` so CardDetail renders its honest unavailable state instead of
  * a borrowed number.
  *
- * Artwork follows the SAME rule as price, for the same reason. yuyu-tei
- * publishes art per listing, so the only thing that may depict a printing is
- * that printing's own listing. The card-level image is shared by every printing
- * of the number, so substituting it puts an unproven picture beside a proven
- * price — the failure mode a player cannot detect. No proven listing art
- * resolves to `''`, never the representative image and never a sibling's.
+ * Artwork follows the SAME rule as price: display the exact publisher image
+ * proved by the listing-to-catalog association, not the merchant thumbnail.
+ * No unique association resolves to an empty image, never a sibling’s art.
  */
 
 import { releaseCardFlags } from '../config/releaseFlags';
@@ -32,11 +29,12 @@ import { stripDisabledCardFields, type ReleaseCardFlags } from './cardReleaseFil
 import { normalizeCardIdentity, resolveCardColorsWithNestedFallback } from './cardNormalization';
 import { getCatalogRevision, loadCatalogSnapshot } from './staticData';
 import { adaptCardNumber, pickRepresentative, type RawCard } from './deckCardData';
-import { buildSourcePrintings, canonicalPrinting, printingFromLabel, type SourceListing } from './printingIdentity';
+import { canonicalPrinting, printingFromLabel } from './printingIdentity';
 import { printingQuoteTimes } from './priceFreshness';
 import { buildPrintingVersions, provenanceFromRow } from './printingQuotes';
 import { officialDeckGroups } from './officialDeckPrintings';
 import { scanQuoteProvenance } from './scanQuoteProvenance';
+import { officialPrintingImages } from './officialPrintingImages';
 import type { CardInfo } from '../services/cardRecognition';
 
 export const COLOR_MAP: Record<string, string> = {
@@ -85,6 +83,8 @@ export interface CardResult {
   yuyuPrice?: number | null;
   /** Official artwork that has no displayable exact quote. Never carries a price. */
   catalogPrintingsWithoutQuote?: { id: string; imageUrl: string; rarity: string; product: string }[];
+  /** Exact quoted printing → proven publisher display art (shop evidence is unchanged). */
+  officialImageByPrinting?: Record<string, string>;
   sellPrice?: number | null; buyPrice?: number | null; ytStats?: any;
   buyPriceRetained?: true;
   prices?: {
@@ -154,7 +154,7 @@ function asQuoteRow(row: CardRecord): RawCard {
   return { ...row, cardNumber: row.cardNumber || row.id || '' };
 }
 
-function getCatalogPrintingsWithoutQuote(rows: ReadonlyArray<CardRecord>): NonNullable<CardResult['catalogPrintingsWithoutQuote']> {
+function getCatalogPrintingsWithoutQuote(rows: ReadonlyArray<CardRecord>, officialArt: Readonly<Record<string, string>>): NonNullable<CardResult['catalogPrintingsWithoutQuote']> {
   if (rows.length < 2) return [];
   // Use the same alias proof as scan. Equal art alone does not merge a reprint,
   // and the shared local thumbnail is never evidence of a physical version.
@@ -171,6 +171,7 @@ function getCatalogPrintingsWithoutQuote(rows: ReadonlyArray<CardRecord>): NonNu
     if (members.some((member) => member.yuyuImage && member.prices?.some(
       (listing) => listing.imageUrl === member.yuyuImage
         && listing.name === member.yuyuName
+        && officialArt[printingFromLabel(listing.name)] === member.officialImage
         && listing.sellPrice != null && listing.sellPrice > 0 && listing.sellPrice === member.sellPrice,
     ))) return [];
     return [{ id: row.id, imageUrl: row.officialImage!, rarity: row.rarity, product: row.sourceProduct || row.series }];
@@ -215,6 +216,7 @@ export function toCanonicalCardRecord(
 
   // Use official image (400×559) first for sharp display, local image (100×140) as fallback
   const imageUrl = c.officialImage || c.localImage || '';
+  const officialArt = officialPrintingImages(quoteRows ?? [c]);
   const hasRows = !!quoteRows && quoteRows.length > 0;
   const quoteRecords = hasRows ? adaptCardNumber(quoteRows!.map(asQuoteRow)).priceRecords : [];
 
@@ -240,7 +242,8 @@ export function toCanonicalCardRecord(
     ytStats: c.ytStats ?? null,
     yuyuPriceName: c.yuyuName || '',
     prices: c.prices || [],
-    catalogPrintingsWithoutQuote: quoteRows ? getCatalogPrintingsWithoutQuote(quoteRows) : undefined,
+    catalogPrintingsWithoutQuote: quoteRows ? getCatalogPrintingsWithoutQuote(quoteRows, officialArt) : undefined,
+    officialImageByPrinting: officialArt,
     priceHistory: c.priceHistory || {},
     yuyuImage: c.yuyuImage || '',
     officialImage: c.officialImage || '',
@@ -427,30 +430,10 @@ export function buildCanonicalCardIndex(
         const record = adapted.priceRecords.find((r) => canonicalPrinting(r.version) === want);
         const exactPrice = record ? record.price : null;
 
-        // The exact printing's OWN artwork, or NONE. `base.imageUrl` is the
-        // elected representative row's card-level image, which is IDENTICAL for
-        // every printing of the number — so hBP01-024's ¥3,480 PARALLEL/HR
-        // opened showing the same picture as its ¥50 PARALLEL/hBP07 sibling.
-        // The source publishes art per LISTING, so the ONLY thing that may
-        // depict a printing is that printing's own listing.
-        //
-        // This fails closed uniformly. An earlier round let a printing with no
-        // listing art keep the card-level image, reasoning that it was "the only
-        // art the source states". That is still an unproven claim about THIS
-        // printing, and it is indistinguishable on screen from the sibling-art
-        // bug above: the picture is presented as this printing's, next to this
-        // printing's price, with nothing saying the art was never proven. A
-        // player deciding what to buy cannot tell the two apart, so neither is
-        // allowed. No proven listing image → no image, and the caller renders
-        // its honest unavailable state (see CardDetailScreen's hero fallback).
-        //
-        //   * exactly one proven image → that image;
-        //   * listings disagree (`imageAmbiguous`) → no image;
-        //   * listing published no art / no listing at all → no image.
-        const sourcePrinting = buildSourcePrintings(
-          rows.flatMap((row) => row.prices ?? []) as SourceListing[],
-        ).find((p) => canonicalPrinting(p.printing) === want);
-        const exactImage = match.officialSourceId ? match.exactImageUrl ?? '' : sourcePrinting?.imageUrl ?? '';
+        // Use the same exact publisher artwork as the deck/collection adapter.
+        // The listing's raw merchant image remains unchanged as price evidence.
+        // No unique official association means no exact image; never borrow a sibling.
+        const exactImage = match.exactImageUrl ?? '';
 
         return {
           status: 'ok',

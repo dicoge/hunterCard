@@ -534,6 +534,9 @@ jobs:
       - name: Verify a tap during canonical loading never leaks a reduced payload (DIC-1430 CR2)
         run: npm run test:favorites-canonical-loading-race
 
+      - name: Verify every display image uses the exact official card art, not merchant thumbnails
+        run: npm run test:official-printing-images
+
       - name: Verify each exact printing resolves its own artwork + price (DIC-1430 CR2)
         run: npm run test:exact-printing-artwork
 

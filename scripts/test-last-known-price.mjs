@@ -538,7 +538,7 @@ await test('E2 fresh quote and unknown time: price shown, no date / unknown-date
   }
 });
 
-await test('E3 several printings: each row keeps its own price / picture / shop name, no per-row hint; ambiguous row unpriced; row count unchanged', async () => {
+await test('E3 several printings: each row keeps its own price / shop name, no unproven picture or per-row hint; ambiguous row unpriced; row count unchanged', async () => {
   const card = searchPayload(ROWS);
   // internal per-printing provenance is untouched (never a sibling's time)
   assert.equal(card.printingQuotedAt.BASE, FRESH);
@@ -558,7 +558,8 @@ await test('E3 several printings: each row keeps its own price / picture / shop 
     assert.ok(byId.PARALLEL.includes(shown(3480)) && byId.PARALLEL.includes('テスト(パラレル)'), `PARALLEL row: own price + shop name (${byId.PARALLEL})`);
     assert.ok(byId.HEB01.includes(shown(50)), `HEB01 row: own price (${byId.HEB01})`);
     assert.ok(!byId['PARALLEL/SIGN'].includes(shown(9000)) && !byId['PARALLEL/SIGN'].includes(shown(9500)), `ambiguous printing: no price picked (${byId['PARALLEL/SIGN']})`);
-    assert.ok(container.querySelector('[data-testid="card-detail-variant-image-PARALLEL"]'), 'own picture kept');
+    assert.ok(container.querySelector('[data-testid="card-detail-variant-noimage-PARALLEL"]'), 'synthetic merchant-only fixture has no proven official picture');
+    assert.equal(container.querySelector('[data-testid="card-detail-variant-image-PARALLEL"]'), null, 'never render merchant thumbnail instead');
     assertNoQuoteHint(container, [FRESH, OLD], 'several printings');
   } finally { await cleanup(); }
 });

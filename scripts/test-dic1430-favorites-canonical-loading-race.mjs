@@ -106,9 +106,7 @@ assert.ok(dearest, 'hBP01-024 still carries a priced printing');
 const FIXTURE = { cardNumber: 'hBP01-024', printing: dearest.version, exactPrice: dearest.price };
 
 // The exact listing image the resolved payload must carry, derived from source.
-const expectedImage = fixtureRows
-  .flatMap((row) => row.prices ?? [])
-  .find((listing) => printingFromLabel(listing?.name ?? '') === FIXTURE.printing)?.imageUrl;
+const expectedImage = fixtureRows.find(row => row.yuyuImage && row.officialImage && row.prices?.some(listing => printingFromLabel(listing?.name ?? '') === FIXTURE.printing && listing.imageUrl === row.yuyuImage && listing.name === row.yuyuName && listing.sellPrice === row.sellPrice))?.officialImage;
 assert.ok(expectedImage, 'the fixture printing publishes its own listing image');
 
 console.log('── DIC-1430 CR2 · canonical-index loading race ──');

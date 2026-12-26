@@ -124,7 +124,7 @@ export interface PrintingDisplayRow {
   sourceLabel: string;
   rarity: string | null;
   sellPrice: number | null;
-  /** this printing's OWN listing picture, or null (never a sibling's) */
+  /** This printing’s own proven display picture, or null (never a sibling’s). */
   imageUrl: string | null;
   /** the printing's listings disagree on price → no price shown */
   ambiguous: boolean;
@@ -138,6 +138,7 @@ export interface PrintingDisplayRow {
 export function buildPrintingDisplayRows(
   listings: readonly (SourceListing | null | undefined)[] | null | undefined,
   language: DisplayLanguage = 'zh',
+  officialArt?: Readonly<Record<string, string>>,
 ): PrintingDisplayRow[] {
   const list = (listings ?? []).filter((l): l is SourceListing => !!l);
   return buildSourcePrintings(list).map((p) => {
@@ -153,7 +154,7 @@ export function buildPrintingDisplayRows(
       sourceLabel: p.label,
       rarity: rarities.size === 1 ? Array.from(rarities)[0] : null,
       sellPrice: p.sellPrice,
-      imageUrl: p.imageAmbiguous ? null : (p.imageUrl ?? null),
+      imageUrl: p.imageAmbiguous ? null : (officialArt ? officialArt[p.printing] ?? null : p.imageUrl ?? null),
       ambiguous: p.ambiguous,
     };
   });

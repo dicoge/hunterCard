@@ -128,8 +128,8 @@ async function webHandler(req: Request) {
       const normalized = normalizeCardIdentity(c);
       const rarity = (c.rarity || '').toUpperCase();
 
-      // Image URL: prefer local, fallback to official
-      const imageUrl = c.localImage || c.officialImage || '';
+      // Image URL: prefer official, fallback to local only if unpublished.
+      const imageUrl = c.officialImage || c.localImage || '';
 
       return {
         id,

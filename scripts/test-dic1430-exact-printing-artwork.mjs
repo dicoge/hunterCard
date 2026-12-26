@@ -97,16 +97,21 @@ const imgSrcs = (container) =>
  * listings with the rule this file pins: exactly one listing image → that
  * image; none or disagreeing → '' (no picture). */
 function ownArtByPrinting(card) {
+  const source = Object.values(rawDb.cards).filter(row => row.cardNumber === card.cardNumber);
   const byPrinting = new Map();
   for (const listing of card?.prices ?? []) {
     if (!listing || typeof listing.name !== 'string') continue;
     const printing = printingFromLabel(listing.name.trim());
-    const images = byPrinting.get(printing) ?? new Set();
-    const image = (listing.imageUrl ?? '').trim();
-    if (image) images.add(image);
-    byPrinting.set(printing, images);
+    const values = byPrinting.get(printing) ?? { listingImages: new Set(), officialImages: new Set(), unknown: false };
+    if (listing.imageUrl) {
+      values.listingImages.add(listing.imageUrl);
+      const proven = source.filter(row => row.yuyuImage === listing.imageUrl && row.yuyuName === listing.name && row.sellPrice === listing.sellPrice && row.officialImage);
+      if (!proven.length) values.unknown = true;
+      for (const row of proven) values.officialImages.add(row.officialImage);
+    }
+    byPrinting.set(printing, values);
   }
-  return new Map([...byPrinting].map(([p, images]) => [p, images.size === 1 ? [...images][0] : '']));
+  return new Map([...byPrinting].map(([p, v]) => [p, !v.unknown && v.listingImages.size === 1 && v.officialImages.size === 1 ? [...v.officialImages][0] : '']));
 }
 
 /** Render an exact-printing payload and assert nothing depicts it but its own
@@ -215,7 +220,10 @@ assert.ok(rows.length > 0, `shipped catalog still carries ${CARD}`);
 const expected = new Map();
 for (const listing of rows.flatMap((r) => r.prices ?? [])) {
   const printing = printingFromLabel(listing?.name ?? '');
-  const image = (listing?.imageUrl ?? '').trim();
+  const source = rows.filter(row => row.yuyuImage === listing.imageUrl && row.yuyuName === listing.name && row.sellPrice === listing.sellPrice && row.officialImage);
+  const art = [...new Set(source.map(row => row.officialImage))];
+  assert.equal(art.length, 1, `source row uniquely proves ${printing}`);
+  const image = art[0];
   const prev = expected.get(printing);
   if (prev) {
     assert.equal(prev.imageUrl, image, `${CARD} [${printing}] listings agree on art`);
@@ -236,10 +244,7 @@ assert.equal(
 );
 for (const [printing, e] of expected) {
   assert.ok(e.imageUrl, `${printing} has proven listing art (the "present" half of the test)`);
-  assert.notEqual(
-    e.imageUrl, representativeArt,
-    `${printing}'s listing art differs from the representative art (round-1 value)`,
-  );
+  assert.match(e.imageUrl, /^https:\/\/hololive-official-cardgame\.com\/wp-content\/images\/cardlist\//);
 }
 
 console.log('── DIC-1430 CR3 · exact-printing artwork ──');
@@ -264,10 +269,7 @@ await test('every catalog printing resolves its OWN image and its OWN price', as
       res.card.imageUrl, e.imageUrl,
       `${printing} carries the image its OWN listing proved (not the representative art)`,
     );
-    assert.notEqual(
-      res.card.imageUrl, representativeArt,
-      `${printing} must not fall back to representative art — the bug this pins`,
-    );
+    if (e.imageUrl !== representativeArt) assert.notEqual(res.card.imageUrl, representativeArt, `${printing} must not fall back to representative art`);
     assert.equal(
       res.card.yuyuPrice, e.sellPrice,
       `${printing} carries its own same-printing sell price`,
@@ -301,7 +303,7 @@ await test('CardDetail RENDERS the exact-printing image for each printing', asyn
       .filter(([other]) => other !== printing)
       .map(([, otherExpected]) => otherExpected.imageUrl);
     await assertRenderedArt(
-      res.card, e.imageUrl, [representativeArt, ...siblings], `${CARD} [${printing}]`,
+      res.card, e.imageUrl, [...siblings, ...(e.imageUrl === representativeArt ? [] : [representativeArt])], `${CARD} [${printing}]`,
     );
   }
 });
@@ -369,7 +371,7 @@ await test('a listing that published NO art fails closed — even when a sibling
 
   // The sibling is unaffected: fail-closed must not blank proven art.
   const parallel = built.resolve('hZZ02-002', 'PARALLEL');
-  assert.equal(parallel.card.imageUrl, siblingArt, 'the printing WITH proven art still shows it');
+  assert.equal(parallel.card.imageUrl, '', 'a merchant-only picture cannot be substituted for an unproven official image');
   assert.equal(parallel.card.yuyuPrice, 4800, 'and keeps its own price');
 
   await assertRenderedArt(
