@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-018_hBP10_SR_hBP10-018_SR",
+  "cardNumber": "hBP10-018",
+  "name": "IRyS",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 420,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-018_hBP10_SR_hBP10-018_SR",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.280Z",
+  "nameZh": "IRyS"
+}

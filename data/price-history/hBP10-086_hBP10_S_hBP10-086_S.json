@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-086_hBP10_S_hBP10-086_S",
+  "cardNumber": "hBP10-086",
+  "name": "アユンダモード",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 220,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-086_hBP10_S_hBP10-086_S",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.371Z",
+  "nameZh": "hBP10-086（繁中卡名待審校）"
+}

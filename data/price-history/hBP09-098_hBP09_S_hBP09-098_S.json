@@ -210,8 +210,16 @@
       "currency": "JPY",
       "cardId": "hBP09-098_hBP09_S_hBP09-098_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-26",
+      "price": 4980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-098_hBP09_S_hBP09-098_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-05T14:05:46.099Z",
+  "lastUpdated": "2026-12-26T14:08:06.222Z",
   "nameZh": "西瓜泡泡"
 }

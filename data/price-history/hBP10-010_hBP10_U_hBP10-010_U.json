@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-010_hBP10_U_hBP10-010_U",
+  "cardNumber": "hBP10-010",
+  "name": "獅白ぼたん",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-010_hBP10_U_hBP10-010_U",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.268Z",
+  "nameZh": "獅白牡丹"
+}

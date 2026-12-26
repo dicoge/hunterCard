@@ -1,11 +1,4 @@
 {
-  "updatedAt": "2026-12-25T18:25:23.456Z",
-  "missingSince": {
-    "hPR": {
-      "firstMissingAt": "2026-12-25T18:25:23.456Z",
-      "officialCount": 514,
-      "productionCount": 495,
-      "lastObservedAt": "2026-12-25T18:25:23.456Z"
-    }
-  }
+  "updatedAt": "2026-12-26T14:03:44.913Z",
+  "missingSince": {}
 }

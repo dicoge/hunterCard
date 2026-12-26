@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-100_hBP10_S_hBP10-100_S",
+  "cardNumber": "hBP10-100",
+  "name": "ティラノサウルス",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-100_hBP10_S_hBP10-100_S",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.380Z",
+  "nameZh": "hBP10-100（繁中卡名待審校）"
+}

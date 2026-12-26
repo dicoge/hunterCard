@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-070_hBP10_R_hBP10-070_R",
+  "cardNumber": "hBP10-070",
+  "name": "熱千めら",
+  "records": [
+    {
+      "date": "2026-12-26",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-070_hBP10_R_hBP10-070_R",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-26T14:08:06.349Z",
+  "nameZh": "熱千梅拉"
+}
