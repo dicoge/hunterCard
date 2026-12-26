@@ -440,6 +440,14 @@ export default function ScanScreen({ navigation }: any) {
     confidence: number;
   }>({ visible: false, card: null, confidence: 0 });
 
+  // The explicit session sheet takes priority over the transient confirmation.
+  // On short viewports the 5-second result toast can overlap its header; clear
+  // it synchronously when opening so the header is immediately operable.
+  const openScanSession = () => {
+    setResultCard({ visible: false, card: null, confidence: 0 });
+    setSessionExpanded(true);
+  };
+
   // Candidate selector (mid/low confidence — user must confirm before adding)
   const [candidateSelector, setCandidateSelector] = useState<{
     visible: boolean;
@@ -1988,7 +1996,7 @@ export default function ScanScreen({ navigation }: any) {
             onToggleAutoScan={setAutoScan}
             autoScanNeedsConsent={autoScanNeedsConsent}
             onEnableAutoScan={enableAutoScan}
-            onOpenSession={() => setSessionExpanded(true)}
+            onOpenSession={openScanSession}
             isCameraReady={isCameraReady}
             cameraError={cameraError}
             onFlash={toggleFlash}
@@ -2037,7 +2045,7 @@ export default function ScanScreen({ navigation }: any) {
               // Native crop (CR 2026-10-15 P2_1): the frame is measured in window coords at
               // capture; without this ref every native capture fell back to the full photo.
               scanAreaRef={scanFrameRef}
-              onOpenSession={() => setSessionExpanded(true)}
+              onOpenSession={openScanSession}
               isCameraReady={isCameraReady}
               cameraError={cameraError}
               onFlash={toggleFlash}
@@ -2087,7 +2095,7 @@ export default function ScanScreen({ navigation }: any) {
             // Native crop (CR 2026-10-15 P2_1): the frame is measured in window coords at
             // capture; without this ref every native capture fell back to the full photo.
             scanAreaRef={scanFrameRef}
-            onOpenSession={() => setSessionExpanded(true)}
+            onOpenSession={openScanSession}
             isCameraReady={isCameraReady}
             cameraError={cameraError}
             onFlash={toggleFlash}
@@ -2104,7 +2112,7 @@ export default function ScanScreen({ navigation }: any) {
       {/* Floating result card */}
       <ScanResultCard
         card={resultCard.card!}
-        visible={resultCard.visible}
+        visible={resultCard.visible && !sessionExpanded}
         confidence={resultCard.confidence}
         preferredCurrency={preferredCurrency}
         preferredLanguage={preferredLanguage}

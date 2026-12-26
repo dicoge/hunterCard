@@ -95,6 +95,7 @@ let page;try{
  const verifyExpanded=async(count,viaHeader=false)=>{
    await page.click('[data-testid="scan-session-entry"]');
    await page.waitForSelector('[data-testid="scan-session-panel"]');
+   assert.equal(await page.$('[data-testid="scan-result-card-overlay"]'),null,'opening session immediately dismisses the transient result overlay');
    assert.equal((await page.$$('[data-testid^="scan-session-item-"]')).length,count,'real stored cards appear in the explicit session list');
    for(const id of ['scan-session-header','scan-session-continue',...(count?['scan-session-clear']:[])])await hit(id);
    await page.click('[data-testid="'+(viaHeader?'scan-session-header':'scan-session-continue')+'"]');
@@ -139,6 +140,7 @@ let page;try{
      await page.evaluate((n,label)=>{const m=[...document.querySelectorAll('[data-testid="scan-candidate-meta"]')].find(e=>e.textContent.includes(n)&&e.textContent.replace(/\s+/g,' ').includes(label));if(!m)throw Error('missing card '+n+' '+label);(m.closest('[role="button"]')||m.parentElement.parentElement).click()},n,label);
      await page.evaluate(()=>window.__hhQaCard(null));await wait(400);
      await verifyCollapsed(i+1);
+     await page.waitForSelector('[data-testid="scan-result-card-overlay"]',{timeout:2000});
      await verifyExpanded(i+1);
      await page.click('[data-testid="scan-mode-auto"]');await wait(350);
      await verifyCollapsed(i+1);
