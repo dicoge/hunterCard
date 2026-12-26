@@ -20,6 +20,8 @@
  * Run: node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/test-deck-price-adapter.mjs
  */
 import assert from 'node:assert/strict';
+import { officialDeckToken } from '../src/utils/officialDeckPrintings.ts';
+import { buildCanonicalCardIndex } from '../src/utils/canonicalCardRecord.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -438,9 +440,51 @@ test('every real card id is unique and re-derivable from its printing', () => {
     assert.equal(ids.has(c.id), false, `duplicate card id ${c.id}`);
     ids.add(c.id);
     assert.equal(c.id, `${c.cardNumber}#${c.printing}`);
-    assert.equal(printingFromLabel(c.printingLabel), c.printing,
+    if (c.officialSourceId) {
+      const row = RAW_CARDS.find(r => r.id === c.officialSourceId);
+      assert.ok(row && row.officialImage, `${c.id}: official version must have its own proven publisher row`);
+      assert.equal(officialDeckToken(row), c.printing);
+      assert.equal(c.exactImageUrl, row.officialImage);
+    } else assert.equal(printingFromLabel(c.printingLabel), c.printing,
       `${c.id}: printing must be derivable from its own source label`);
   }
+});
+
+test('official unquoted hSD06-005 new P is independently ownable and never borrows old P pricing', () => {
+  const rows = RAW_CARDS.filter(row=>row.cardNumber==='hSD06-005');
+  const newRow = rows.find(row=>row.officialImage?.endsWith('/hSD06-005_P_02.png'));
+  assert.ok(newRow, 'the actual new publisher artwork must exist');
+  const db = adaptCardNumber(rows);
+  const fresh = db.cards.find(c=>c.officialSourceId===newRow.id);
+  const old = db.cards.find(c=>c.printing==='PARALLEL/ベーシックPRパック VOL.8');
+  assert.equal(db.cards.length,5,'all five actual printings, aliases collapsed');
+  assert.ok(fresh && old && fresh.printing!==old.printing);
+  assert.equal(fresh.exactImageUrl,newRow.officialImage);
+  assert.ok(!db.priceRecords.some(p=>p.version===fresh.printing),'new P must remain unpriced');
+  assert.equal(db.priceRecords.find(p=>p.version===old.printing)?.price,420);
+  assert.equal(resolveExactPrice(fresh.cardNumber,fresh.printing,db.priceRecords).status,'NO_EXACT_PRICE');
+  const index = buildCanonicalCardIndex(rows, {});
+  const exact = index.resolve(fresh.cardNumber,fresh.printing);
+  assert.equal(exact.status,'ok');
+  assert.equal(exact.card.imageUrl,newRow.officialImage);
+  assert.equal(exact.card.yuyuPrice,null);
+  assert.ok(exact.card.skillsZh,'collection detail must retain the actual translated skills');
+  // Synthetic future exact quote on THIS row only; the stable official key
+  // must persist, current legacy quote keys must not move or share price.
+  const listingName='風真いろは(パラレル/新PR検証用)';
+  const listingImage='https://card.yuyu-tei.jp/hocg/100_140/promo-hsd10/99999.jpg';
+  const updated=rows.map(row=>row.id===newRow.id?{...row,yuyuName:listingName,yuyuImage:listingImage,sellPrice:777,timestamp:'2026-12-26T12:00:00Z',prices:[{name:listingName,imageUrl:listingImage,sellPrice:777}]}:row);
+  const next=adaptCardNumber(updated);
+  assert.equal(next.cards.length,5,'the new quote must not duplicate the printing');
+  assert.equal(next.cards.find(c=>c.officialSourceId===newRow.id)?.printing,fresh.printing);
+  assert.equal(next.priceRecords.find(p=>p.version===fresh.printing)?.price,777);
+  assert.equal(next.priceRecords.find(p=>p.version===old.printing)?.price,420);
+});
+test('future single official unquoted card has one stable printing, not a duplicate generic BASE',()=>{
+  const row={id:'hBP99-001_hBP99_R_hBP99-001_R',cardNumber:'hBP99-001',name:'新カード',type:'ホロメン',rarity:'R',series:'hBP99',sourceProduct:'hBP99',officialImage:'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP99/hBP99-001_R.png',prices:[]};
+  const now=adaptCardNumber([row]);assert.equal(now.cards.length,1);assert.equal(now.cards[0].printing,officialDeckToken(row));assert.equal(now.priceRecords.length,0);
+  const quote={...row,sellPrice:100,yuyuName:'新カード',yuyuImage:'https://card.yuyu-tei.jp/hocg/100_140/hbp99/10001.jpg',prices:[{name:'新カード',sellPrice:100,imageUrl:'https://card.yuyu-tei.jp/hocg/100_140/hbp99/10001.jpg'}]};
+  const later=adaptCardNumber([quote]);assert.equal(later.cards.length,1);assert.equal(later.cards[0].printing,now.cards[0].printing);assert.equal(later.priceRecords[0].version,now.cards[0].printing);
 });
 
 console.log(`\nDIC-1013 deck price adapter: ${passed} tests passed`);

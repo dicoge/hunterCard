@@ -12,6 +12,14 @@ import {
 } from './printingIdentity';
 import { openingClasses, type OpeningClass } from './openingHand';
 import { buildFacetIndex, type CardFacets } from './cardCatalog';
+import { officialDeckGroups } from './officialDeckPrintings';
+import legacyOfficialDeckTokens from '../data/legacyOfficialDeckTokens.json';
+
+// Frozen once to retain existing listing-based deck/ownership keys. Any new
+// publisher version not listed here keeps a stable OFFICIAL token even when a
+// shop later quotes it; no migration or loss of the user's holdings.
+const LEGACY_OFFICIAL_TOKENS = new Set<string>(legacyOfficialDeckTokens.officialTokens);
+const LEGACY_LISTING_KEYS = new Set<string>(legacyOfficialDeckTokens.listingKeys);
 
 export interface RawPriceEntry extends SourceListing {
   /** merge-buy-prices.js provenance for the store's acquisition price. Retained
@@ -29,6 +37,10 @@ export interface RawCard {
   type?: string;
   rarity?: string;
   series?: string;
+  sourceProduct?: string;
+  physicalPrinting?: string;
+  yuyuImage?: string;
+  yuyuName?: string;
   sellPrice?: number | null;
   timestamp?: string;
   officialImage?: string;
@@ -140,9 +152,38 @@ export function adaptCardNumber(rows: RawCard[]): AdaptedCards {
     return found && oldest ? oldest : '';
   };
 
+  // The shop listing model is not a catalogue of all official artwork. Keep
+  // previously shipped listing tokens, but add every distinct official-only
+  // printing. Exact publisher art + source product + rarity determines a stable
+  // new ownership/deck key even before a shop quotes it.
+  const officialGroups = officialDeckGroups(rows);
+  const newOfficial = officialGroups.filter(g => !LEGACY_OFFICIAL_TOKENS.has(g.token));
+  const exactUseCounts = new Map<string, number>();
+  for (const g of officialGroups) for (const tok of g.exactTokens) exactUseCounts.set(tok, (exactUseCounts.get(tok) ?? 0) + 1);
+  const transferredSourceTokens = new Set<string>();
+  const officialCards: { card: DeckCard; listing?: SourcePrinting }[] = [];
+  for (const group of newOfficial) {
+    const matchedToken = group.exactTokens.length === 1 && exactUseCounts.get(group.exactTokens[0]) === 1 ? group.exactTokens[0] : undefined;
+    // The frozen legacy listing keys must never be re-keyed due to an
+    // ambiguous new shop label; an exact new official printing can only
+    // acquire a newly named, uniquely associated listing.
+    const exactListing = matchedToken && !LEGACY_LISTING_KEYS.has(`${rep.cardNumber}|${matchedToken}`)
+      ? resolvedPrintings.find(p => p.printing === matchedToken) : undefined;
+    if (exactListing) transferredSourceTokens.add(exactListing.printing);
+    const row = group.primary;
+    const file = row.officialImage?.split('/').pop() || row.id;
+    const label = exactListing?.label || `${row.nameZh || row.name || rep.cardNumber} (${row.sourceProduct || row.series || '官方'}/${row.rarity || '?'} · ${file})`;
+    const card = toDeckCard(rep, {printing: group.token, label, sellPrice: null, buyPrice: null, ambiguous: false, imageUrl: row.officialImage});
+    card.officialSourceId = row.id;
+    card.imageUrl = row.officialImage;
+    card.series = row.series || rep.series || '';
+    officialCards.push({card, listing: exactListing});
+  }
   const cards: DeckCard[] = [];
   const priceRecords: PriceRecord[] = [];
-  for (const printing of resolvedPrintings.length > 0 ? resolvedPrintings : [UNLISTED]) {
+  const allOfficialVersionsAreNew = officialGroups.length > 0 && newOfficial.length === officialGroups.length;
+  const legacyPrintings = (resolvedPrintings.length > 0 ? resolvedPrintings : [UNLISTED]).filter(p=>!transferredSourceTokens.has(p.printing) && !(allOfficialVersionsAreNew && p===UNLISTED));
+  for (const printing of legacyPrintings) {
     cards.push(toDeckCard(rep, printing));
     if (printing.sellPrice !== null) {
       priceRecords.push({
@@ -154,6 +195,10 @@ export function adaptCardNumber(rows: RawCard[]): AdaptedCards {
         timestamp: priceTimestamp(printing.printing, printing.sellPrice),
       });
     }
+  }
+  for (const {card, listing} of officialCards) {
+    cards.push(card);
+    if (listing?.sellPrice != null) priceRecords.push({cardNumber:card.cardNumber,version:card.printing,price:listing.sellPrice,currency:PRICE_CURRENCY,source:PRICE_SOURCE,timestamp:priceTimestamp(listing.printing,listing.sellPrice)});
   }
   return { cards, priceRecords };
 }

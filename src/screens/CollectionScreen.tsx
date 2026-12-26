@@ -14,6 +14,7 @@ import { useBreakpoint } from '../hooks/useBreakpoint';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { useDeckStore } from '../store/deckStore';
 import { loadCardDatabase } from '../utils/deckCardData';
+import { loadCanonicalCardIndex } from '../utils/canonicalCardRecord';
 import { eligibleZone, ownershipKey, resolveExactPrice, type DeckCard, type DeckZone, type PriceRecord } from '../utils/deckRules';
 import { PALETTE, SEMANTIC } from '../theme/tokensV2';
 import { RouteShell } from '../components/shell';
@@ -90,6 +91,17 @@ export default function CollectionScreen({ navigation }: any) {
       return `${card.name} ${card.cardNumber} ${labelOf(card)}`.toLocaleLowerCase().includes(needle);
     });
   }, [catalog, collection, filter, query]);
+
+  const openCard = async (item: DeckCard) => {
+    // Collection rows are the deck adapter's thin shape; resolve the exact
+    // canonical printing before navigation so skills, art and price survive.
+    try {
+      const index = await loadCanonicalCardIndex();
+      const resolved = index.resolve(item.cardNumber, item.printing);
+      if (resolved.status === 'ok') { navigation.navigate('CardDetail', { card: resolved.card }); return; }
+    } catch { /* an unavailable catalogue must not borrow a sibling's market data */ }
+    navigation.navigate('CardDetail', { card: {...item, imageUrl: item.exactImageUrl || '', sellPrice: null, yuyuPrice: null} });
+  };
 
   const ownedTotal = useMemo(
     () => Object.values(collection).reduce((total, quantity) => total + quantity, 0),
@@ -208,13 +220,14 @@ export default function CollectionScreen({ navigation }: any) {
             <View style={styles.cardRow} testID={`collection-card-${key}`}>
               <TouchableOpacity
                 style={styles.cardInfo}
-                onPress={() => navigation.navigate('CardDetail', { card: item })}
+                onPress={() => void openCard(item)}
+                testID={`collection-detail-${key}`}
                 accessibilityRole="button"
                 accessibilityLabel={t('collection_view_a11y', { name: item.name, version: labelOf(item) })}
               >
-                {item.imageUrl ? (
+                {item.exactImageUrl ? (
                   <Image
-                    source={{ uri: item.imageUrl }}
+                    source={{ uri: item.exactImageUrl }}
                     style={[styles.image, width <= 390 && styles.imageSmall]}
                     resizeMode="contain"
                     accessibilityLabel={t('collection_image_a11y', { name: item.name, version: labelOf(item) })}
