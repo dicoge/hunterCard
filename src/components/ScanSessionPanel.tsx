@@ -196,7 +196,7 @@ export default function ScanSessionPanel({
                         <Text style={styles.cardIndex}>#{index + 1}</Text>
                       )}
                       <View style={styles.cardDetails}>
-                        <TouchableOpacity onPress={() => onViewCard?.(card)} activeOpacity={0.7}>
+                        <TouchableOpacity onPress={() => onViewCard?.(card)} activeOpacity={0.7} testID={`scan-session-open-${index}`}>
                           <Text style={styles.cardName} numberOfLines={1}>
                             {card.name}
                           </Text>

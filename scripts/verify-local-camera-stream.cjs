@@ -68,6 +68,26 @@ let page;try{
  await enter();await page.evaluate(()=>{window.__qaDelay=1800});await page.click('[data-testid="scan-permission-allow"]');await wait(120);await page.click('[data-testid="scan-top-bar-close"]');await wait(2200);
  assert.equal(await page.evaluate(()=>window.__qaStreams.length),3);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'late permission stream must be retired');
  assert.equal(sends.length,0);console.log('PASS close, reopen, late permission cancellation; all three streams ended and no recognition POST');
+ } else if(process.argv.includes('--detail')){
+ await page.click('[data-testid="scan-mode-manual"]');await wait(300);
+ await page.evaluate(uri=>window.__hhQaCard(uri),origin+'/qa-card/hSD06-005_P_02.png');
+ await wait(500);await page.click('[data-testid="scan-primary-action"]');
+ await page.waitForSelector('[data-testid="scan-match-suggestions"],[data-testid="scan-match-pick"]',{timeout:13000});
+ await (await page.$('[data-testid="scan-match-suggestions"]')||await page.$('[data-testid="scan-match-pick"]')).click();
+ await page.waitForFunction(()=>document.body.innerText.includes('#hSD06-005'),{timeout:10000});
+ await page.evaluate(()=>{let meta=[...document.querySelectorAll('[data-testid="scan-candidate-meta"]')].find(e=>e.textContent.includes('#hSD06-005 · P')&&e.textContent.includes('尚無交易'));if(!meta)throw Error('new promo missing');(meta.closest('[role="button"]')||meta.parentElement.parentElement).click()});
+ await page.waitForFunction(()=>document.body.innerText.includes('已掃描 1 張卡牌'),{timeout:10000});
+ await page.evaluate(()=>window.__hhQaCard(null));
+ await page.click('[data-testid="scan-session-entry"]');
+ await page.waitForSelector('[data-testid="scan-session-open-0"]',{visible:true,timeout:10000});
+ await page.$eval('[data-testid="scan-session-open-0"]',e=>e.click());
+ await page.waitForSelector('[data-testid="card-detail-hero"]',{timeout:15000});
+ assert.match(await page.evaluate(()=>document.body.innerText),/暫無資料/);
+ await page.click('[data-testid="card-detail-seg-skills"]');
+ await page.waitForSelector('[data-testid="card-detail-skill-language-zh"]',{timeout:10000});
+ await page.waitForFunction(()=>document.body.innerText.includes('和風真出門'),{timeout:10000});
+ assert.equal(sends.length,0);
+ console.log('PASS actual manual scan→exact new promo detail, no sibling quote, translated canonical skill; zero recognition POST');
  } else if(process.argv.includes('--manual')){
  await page.click('[data-testid="scan-mode-manual"]');await wait(300);
  const uri=origin+'/qa-card/hBP10-036_P.png';

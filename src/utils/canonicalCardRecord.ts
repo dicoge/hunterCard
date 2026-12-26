@@ -35,6 +35,9 @@ import { adaptCardNumber, pickRepresentative, type RawCard } from './deckCardDat
 import { buildSourcePrintings, canonicalPrinting, printingFromLabel, type SourceListing } from './printingIdentity';
 import { printingQuoteTimes } from './priceFreshness';
 import { buildPrintingVersions, provenanceFromRow } from './printingQuotes';
+import { officialDeckGroups } from './officialDeckPrintings';
+import { scanQuoteProvenance } from './scanQuoteProvenance';
+import type { CardInfo } from '../services/cardRecognition';
 
 export const COLOR_MAP: Record<string, string> = {
   white: '白色', blue: '藍色', green: '綠色', red: '紅色',
@@ -285,6 +288,8 @@ export interface CanonicalCardIndex {
    * in the same turn as the press rather than resolving in a later microtask.
    */
   resolve(cardNumber: string, printing: string): CanonicalCardResolution;
+  /** Exact row AND publisher artwork proof, never a card-number fallback. */
+  resolveScannedRow(card: CardInfo): CardResult | null;
 }
 
 /**
@@ -348,6 +353,33 @@ export function buildCanonicalCardIndex(
   const memo = new Map<string, CanonicalCardResolution>();
 
   return {
+    resolveScannedRow(card) {
+      const rows = byNumber.get(card.cardNumber);
+      if (!rows || !card.id || !card.imageUrl) return null;
+      const raw = rows.find(row => row.id === card.id && row.officialImage === card.imageUrl);
+      if (!raw) return null;
+      const group = officialDeckGroups(rows).find(g => g.members.some(row => row.id === raw.id));
+      // A new official-only printing already has a stable deck/ownership key.
+      // Bind that exact ID here too, including a proven aggregate alias.
+      const adapted = adaptCardNumber(rows);
+      const official = group && adapted.cards.find(c => c.officialSourceId === group.primary.id && c.printing === group.token);
+      const resolved = official ? this.resolve(card.cardNumber, official.printing) : null;
+      const base = resolved?.status === 'ok' ? resolved.card : toCanonicalCardRecord(raw, nameMap, undefined, [raw]);
+      const quote = scanQuoteProvenance(card);
+      return stripDisabledCardFields({
+        ...base,
+        // The session's actual selected physical artwork and snapshot quote
+        // must survive; the refresh is for skills and identity, not repricing.
+        id: card.id, imageUrl: card.imageUrl,
+        sellPrice: card.sellPrice, yuyuPrice: card.sellPrice,
+        buyPrice: card.buyPrice, prices: card.prices?.map(p=>({...p,rarity:p.rarity ?? ''})),
+        priceHistory: card.priceHistory, ytStats: card.ytStats,
+        yuyuPriceName: card.yuyuName,
+        ...quote,
+        priceRetained: quote.priceRetained === true,
+        printingRetained: quote.printingRetained ?? {},
+      }, releaseCardFlags());
+    },
     resolve(cardNumber, printing) {
       const want = canonicalPrinting(printing);
       const memoKey = `${cardNumber}|${want}`;
