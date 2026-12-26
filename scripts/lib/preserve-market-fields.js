@@ -716,7 +716,19 @@ export function findPreservedMatch(index, currentId, currentCard) {
   if (!sig) return null;
   const hit = index.bySignature?.get(sig);
   if (!hit || hit.ambiguous) return null;
-  return { card: hit.cards[0] || null, matchKind: 'signature' };
+  const previous = hit.cards[0];
+  // A newly indexed parallel can share the same number/product/rarity as
+  // the previously unique printing. Different known official artwork paths
+  // are not a canonical-ID rename and cannot inherit its quote/history.
+  const artworkKey = (card) => {
+    const image = toStr(card?.officialImage);
+    if (!image) return '';
+    try { return new URL(image).pathname; } catch { return image.split(/[?#]/)[0]; }
+  };
+  const previousArt = artworkKey(previous);
+  const currentArt = artworkKey(currentCard);
+  if (previousArt && currentArt && previousArt !== currentArt) return null;
+  return { card: previous || null, matchKind: 'signature' };
 }
 
 /**
