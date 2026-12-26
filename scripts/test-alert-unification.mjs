@@ -20,6 +20,7 @@
  * Run: npm run test:alert-unification
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   dedupePriceAlerts, evaluatePriceAlerts, evaluateAlertStatus, armStateKey,
   priceAlertKey, buildAlertMessage, hasUsableInterval,
@@ -341,20 +342,23 @@ await test('the two printings keep separate arm states', () => {
 });
 
 // ── 5. Image identity ───────────────────────────────────────────────────────
-await test('BASE, PARALLEL and signed rows resolve three source-proven images', () => {
+await test('BASE, PARALLEL and signed rows resolve three distinct official images', () => {
+  // Use the actual publisher-linked rows, not the merchant-only migration fixture.
+  const raw = JSON.parse(readFileSync('data/database.json', 'utf8'));
+  const actual = adaptDatabase(Object.values(raw.cards).filter(row => row.cardNumber === 'hBP04-005' || row.cardNumber === 'hBP01-075'));
+  const actualIndex = buildPrintingIndex(actual.cards, actual.priceRecords);
+  const root = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/';
   const expected = {
-    BASE: 'https://img.test/hBP04-005_BASE.png',
-    PARALLEL: 'https://img.test/hBP04-005_PARALLEL.png',
-    'PARALLEL/SIGN': 'https://img.test/hBP04-005_PARALLEL_SIGN.png',
+    BASE: root + 'hBP04/hBP04-005_OSR.png',
+    PARALLEL: root + 'hBP04/hBP04-005_OUR.png',
+    'PARALLEL/SIGN': root + 'hBP04/hBP04-005_SEC.png',
   };
   for (const [printing, imageUrl] of Object.entries(expected)) {
-    assert.equal(
-      resolvePrintingImage('hBP04-005', printing, INDEX),
-      imageUrl,
-      `${printing} keeps its own listing image`,
-    );
+    assert.equal(resolvePrintingImage('hBP04-005', printing, actualIndex), imageUrl, `${printing} keeps its own official image`);
+    assert.equal(resolvePrintingImage('hBP04-005', printing, INDEX), undefined, 'merchant-only fixture must not render a thumbnail as official');
   }
-  assert.equal(resolvePrintingImage('hBP01-075', 'BASE', INDEX), 'https://img.test/hBP01-075-base.png');
+  assert.equal(resolvePrintingImage('hBP01-075', 'BASE', actualIndex), root + 'hBP01/hBP01-075_R.png');
+  assert.equal(resolvePrintingImage('hBP01-075', 'BASE', INDEX), undefined, 'unproven official image remains a placeholder');
 });
 
 await test('a shared card-level SEC image becomes placeholders for all three printings', () => {

@@ -157,7 +157,7 @@ await test('CardDetail renders the four printings with zh labels, source names a
   const rep = rows.find((r) => r.id === 'hBP03-029_hBP03_R_hBP03-029_R');
   // nameMap = the shipped series-names.json, as search passes it (Japanese titles).
   const nameMap = JSON.parse(readFileSync(new URL('../data/series-names.json', import.meta.url), 'utf8'));
-  const card = toCanonicalCardRecord({ ...rep, prices: originalListings }, nameMap);
+  const card = toCanonicalCardRecord({ ...rep, prices: originalListings }, nameMap, undefined, rows);
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -214,8 +214,7 @@ await test('actual grouped hBP03-029 search exposes newly indexed official artwo
     for (const row of expected.filter((r) => r.sellPrice > 0 && (r.prices ?? []).length)) {
       const marketRows = [...container.querySelectorAll('[data-testid^="card-detail-variant-"]')]
         .filter((el) => /^card-detail-variant-(?!image-|noimage-|hint)/.test(el.getAttribute('data-testid')));
-      const listingImages = row.prices.map((p) => p.imageUrl).filter(Boolean);
-      const own = marketRows.find((el) => listingImages.includes(el.querySelector('img')?.getAttribute('src')));
+      const own = marketRows.find((el) => el.querySelector('img')?.getAttribute('src') === row.officialImage);
       assert.ok(own, `${row.id}: an own listing picture is rendered`);
       const amount = row.sellPrice.toLocaleString('en-US').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       assert.match(own.textContent, new RegExp(`¥${amount}(?![0-9])`), `${row.id}: shows its own quote`);
@@ -276,7 +275,7 @@ await test('grouped hBP10 search shows original and alternate quotes independent
         if (price) {
           assert.match(quoted?.textContent ?? '', new RegExp(`¥${price}(?![0-9])`));
           assert.equal(unquoted, null, 'no duplicate market row for the same exact quote');
-          assert.match(quoted.querySelector('img').getAttribute('src'), new RegExp(`test-${row.rarity}\.jpg$`));
+          assert.equal(quoted.querySelector('img').getAttribute('src'), row.officialImage);
         } else {
           assert.equal(quoted, null, 'never show a sibling quote');
           assert.match(unquoted?.textContent ?? '', /暫無此版本報價/);

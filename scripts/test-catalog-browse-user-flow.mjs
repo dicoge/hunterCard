@@ -196,11 +196,11 @@ try {
   assert.equal(by('card-detail-preview-image').getAttribute('src') ?? by('card-detail-preview-image').querySelector('img')?.getAttribute('src'), irohaNew.officialImage);
   await click(by('card-detail-preview-close'));
   const exactOld = [...irohaDetail.container.querySelectorAll('[data-testid^="card-detail-variant-"]')]
-    .find((el) => /^card-detail-variant-(?!image-|noimage-|hint)/.test(el.getAttribute('data-testid')) && el.querySelector('img')?.getAttribute('src') === oldForTest.yuyuImage);
+    .find((el) => /^card-detail-variant-(?!image-|noimage-|hint)/.test(el.getAttribute('data-testid')) && el.querySelector('img')?.getAttribute('src') === oldForTest.officialImage);
   assert.ok(exactOld, 'original P listing rendered independently');
   await click(exactOld);
   assert.match(by('card-detail-preview-price').textContent, new RegExp(`¥${oldForTest.sellPrice.toLocaleString('en-US')}`));
-  assert.equal(by('card-detail-preview-image').getAttribute('src') ?? by('card-detail-preview-image').querySelector('img')?.getAttribute('src'), oldForTest.yuyuImage);
+  assert.equal(by('card-detail-preview-image').getAttribute('src') ?? by('card-detail-preview-image').querySelector('img')?.getAttribute('src'), oldForTest.officialImage);
   await click(by('card-detail-preview-close'));
   count++; console.log('  ✓ same card-number + same P rarity old/new Iroha art stays independently priced/unquoted');
 } finally { await irohaDetail.cleanup(); }

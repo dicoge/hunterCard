@@ -265,8 +265,8 @@ export default function CardDetailScreen({ route, navigation }: any) {
   // One row per printing with a zh label, its own listing picture and the shop's
   // original name; repeated listings of one printing collapse, SR/R and reprints never do.
   const printingRows = useMemo(
-    () => buildPrintingDisplayRows(priceVariants, preferredLanguage),
-    [priceVariants, preferredLanguage],
+    () => buildPrintingDisplayRows(priceVariants, preferredLanguage, card.officialImageByPrinting ?? {}),
+    [priceVariants, preferredLanguage, card.officialImageByPrinting],
   );
   const detailVersions = buildPriceVersions(card);
   const detailPriceTrend = detailVersions.length === 1
@@ -325,9 +325,9 @@ export default function CardDetailScreen({ route, navigation }: any) {
       printingLabel: p.label,
       sellPrice: p.sellPrice,
       currency: PRICE_CURRENCY,
-      imageUrl: p.imageUrl,
+      imageUrl: card.officialImageByPrinting?.[p.printing],
     })),
-    [priceVariants],
+    [priceVariants, card.officialImageByPrinting],
   );
 
   const cardAlerts = useMemo(

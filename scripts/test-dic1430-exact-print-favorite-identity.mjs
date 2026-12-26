@@ -128,14 +128,16 @@ const CARD_NUMBER = 'hBP01-024';
 const EXPECTED_PRINTING = 'PARALLEL/HR';
 const EXPECTED_KEY = `${CARD_NUMBER}|${EXPECTED_PRINTING}`;
 const EXPECTED_ROW_TESTID = `favorite-open-${CARD_NUMBER}-${EXPECTED_PRINTING}`;
-const EXPECTED_ART = 'https://card.yuyu-tei.jp/hocg/100_140/hbp07/10234.jpg';
+const EXPECTED_LISTING_ART = 'https://card.yuyu-tei.jp/hocg/100_140/hbp07/10234.jpg';
+const EXPECTED_ART = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP07/hBP01-024_HR.png';
 const EXPECTED_PRICE = 3480;
 const EXPECTED_LABEL = 'ベスティア・ゼータ(パラレル/HR)';
 const HERO_ART = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP07/hBP01-024_HR.png';
 // The wrong identity the regression produced. Every assertion that names the HR
 // value also rejects these, so none of them can pass vacuously.
 const DECOY_PRINTING = 'BASE';
-const DECOY_ART = 'https://card.yuyu-tei.jp/hocg/100_140/hbp01/10036.jpg';
+const DECOY_LISTING_ART = 'https://card.yuyu-tei.jp/hocg/100_140/hbp01/10036.jpg';
+const DECOY_ART = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-024_C.png';
 const DECOY_PRICE = 120;
 
 // The series the premium printing belongs to. Searching it is what elects the HR
@@ -160,6 +162,7 @@ await test('fixture: the real search route still reproduces the QA payload', asy
   const labels = (searchHit.prices || []).map((p) => p?.name || '');
   assert.ok(labels.includes(EXPECTED_LABEL), `the HR listing is present (saw: ${labels.join(' / ')})`);
   const hr = (searchHit.prices || []).find((p) => (p?.name || '') === EXPECTED_LABEL);
+  assert.equal(hr.imageUrl, EXPECTED_LISTING_ART, 'shop image remains raw quote evidence');
   assert.equal(hr.sellPrice, EXPECTED_PRICE, 'the HR listing still costs ¥3,480');
   // DIC-1482: the elected HR row publishes ONE listing of its own. The BASE and
   // パラレル/hBP07 siblings reach this payload only through the cross-row listing
@@ -530,8 +533,8 @@ const OFFICIAL = 'https://hololive-official-cardgame.com/wp-content/images/cardl
 // both the パラレル/HR printing and a signed パラレル/HR/サイン sibling, so the
 // token identifies a group, not a printing.
 const AMBIGUOUS_PRICES = [
-  { name: 'ベスティア・ゼータ', sellPrice: DECOY_PRICE, rarity: '', imageUrl: DECOY_ART },
-  { name: EXPECTED_LABEL, sellPrice: EXPECTED_PRICE, rarity: '', imageUrl: EXPECTED_ART },
+  { name: 'ベスティア・ゼータ', sellPrice: DECOY_PRICE, rarity: '', imageUrl: DECOY_LISTING_ART },
+  { name: EXPECTED_LABEL, sellPrice: EXPECTED_PRICE, rarity: '', imageUrl: EXPECTED_LISTING_ART },
   {
     name: 'ベスティア・ゼータ(パラレル/HR/サイン)',
     sellPrice: 9800,

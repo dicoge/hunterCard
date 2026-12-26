@@ -3,15 +3,16 @@ import { Image, Linking, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, 
 import { COLORS } from '../constants';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { deckStats, isDeckLegal, type Deck } from '../utils/deckRules';
+import { isOfficialCardImage, type DeckArtworkResolver } from '../utils/officialPrintingImages';
 import { OPENING_HAND_SIZE, OPENING_RULE_URL, openingPopulation, drawOpeningHand, probabilityAtLeast, probabilityBoth, type OpeningClass, type OpeningCopy } from '../utils/openingHand';
 
-type Props={deck:Deck|null;classes?:ReadonlyMap<string,OpeningClass>;onClose:()=>void};
+type Props={deck:Deck|null;classes?:ReadonlyMap<string,OpeningClass>;artworkFor?:DeckArtworkResolver;onClose:()=>void};
 type Filter='debut'|'1st'|'2nd'|'spot'|'support'|'selected';
 const FILTERS:Filter[]=['debut','1st','2nd','spot','support','selected'];
 const labels:Record<Filter,TranslationKey>={debut:'deck_hand_debut','1st':'deck_hand_first','2nd':'deck_hand_second',spot:'deck_hand_spot',support:'deck_hand_support',selected:'deck_hand_selected'};
 const percent=(x:number|null)=>x==null?'—':(x*100).toFixed(2)+'%';
 
-export default function OpeningHandSheet({deck,classes,onClose}:Props) {
+export default function OpeningHandSheet({deck,classes,artworkFor,onClose}:Props) {
   const {t}=useTranslation();
   const [hand,setHand]=useState<OpeningCopy[]|null>(null);
   const [attempts,setAttempts]=useState(0);
@@ -61,12 +62,12 @@ export default function OpeningHandSheet({deck,classes,onClose}:Props) {
             <Text style={styles.subtitle} testID="opening-hand-attempts">{t('deck_hand_attempts',{count:attempts})}</Text>
             <Text style={styles.hint} testID="opening-hand-debut-result">{t('deck_hand_drawn_debut',{count:hand.filter(c=>c.kind==='debut').length})}{hand.some(c=>c.kind==='unknown')?' · '+t('deck_hand_unknown',{count:hand.filter(c=>c.kind==='unknown').length}):''}</Text>
             <View style={styles.hand}>
-              {hand.map(({card,kind},index)=><View key={index} style={styles.card} testID={'opening-hand-card-'+index}>
-                {card.exactImageUrl||card.imageUrl?<Image source={{uri:card.exactImageUrl||card.imageUrl}} style={styles.image} resizeMode="contain"/>:null}
+              {hand.map(({card,kind},index)=>{const imageUrl=artworkFor?artworkFor(card):!card.unresolvedPrinting&&isOfficialCardImage(card.exactImageUrl)?card.exactImageUrl:undefined;return <View key={index} style={styles.card} testID={'opening-hand-card-'+index}>
+                {imageUrl?<Image source={{uri:imageUrl}} style={styles.image} resizeMode="contain"/>:null}
                 <Text style={styles.cardName} numberOfLines={2}>{card.name}</Text>
                 <Text style={styles.hint}>{card.cardNumber}</Text>
                 <Text style={styles.hint}>{kind==='unknown'?t('deck_hand_unknown',{count:1}):t(labels[kind])}</Text>
-              </View>)}
+              </View>})}
             </View>
           </View>:null}
           <View style={styles.divider}/>

@@ -4,6 +4,7 @@
 // native reads the pre-sanitized copy it ships in its own bundle. Kept out of
 // the screen component so it can be reused and reasoned about independently.
 
+import { officialPrintingImages } from './officialPrintingImages';
 import type { DeckCard, PriceRecord } from './deckRules';
 import { getCatalogRevision, loadDatabaseJson } from './staticData';
 import { eligibleZone } from './deckRules';
@@ -85,7 +86,7 @@ function toDeckCard(rep: RawCard, printing: SourcePrinting): DeckCard {
     type: rep.type || '',
     cardTypeJp: rep.skillsJp?.cardType || '',
     exactImageUrl: printing.imageUrl,
-    imageUrl: rep.officialImage || rep.localImage || undefined,
+    imageUrl: printing.imageUrl || rep.officialImage || rep.localImage || undefined,
   };
 }
 
@@ -127,6 +128,7 @@ export function adaptCardNumber(rows: RawCard[]): AdaptedCards {
   const rep = pickRepresentative(rows);
   const listings = rows.flatMap((row) => row.prices ?? []);
   const printings = buildSourcePrintings(listings);
+  const officialArt = officialPrintingImages(rows);
   const hasUnlistedBase = rows.some((row) => (row.prices ?? []).length === 0 && isClassifiable(row));
   const hasListedBase = printings.some((printing) => printing.printing === BASE_PRINTING);
   const resolvedPrintings = hasUnlistedBase && !hasListedBase
@@ -184,7 +186,7 @@ export function adaptCardNumber(rows: RawCard[]): AdaptedCards {
   const allOfficialVersionsAreNew = officialGroups.length > 0 && newOfficial.length === officialGroups.length;
   const legacyPrintings = (resolvedPrintings.length > 0 ? resolvedPrintings : [UNLISTED]).filter(p=>!transferredSourceTokens.has(p.printing) && !(allOfficialVersionsAreNew && p===UNLISTED));
   for (const printing of legacyPrintings) {
-    cards.push(toDeckCard(rep, printing));
+    cards.push(toDeckCard(rep, { ...printing, imageUrl: officialArt[printing.printing] }));
     if (printing.sellPrice !== null) {
       priceRecords.push({
         cardNumber: rep.cardNumber,
