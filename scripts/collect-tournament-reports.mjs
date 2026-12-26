@@ -378,7 +378,17 @@ export function missingOfficialArticles(feed, sources) {
       if (key) known.add(key);
     }
   }
-  const excluded = new Set(['deck-showcase_vol-19', 'producer_letter_2612']);
+  // Reviewed exact publications rather than guessed categories. Vol.17 is
+  // a real winner showcase, but does not identify each actual event. Keep its
+  // candidate links in the documented manual-source backlog, not as a fake
+  // tournament or a recurring CI failure; the daily source review revisits it.
+  const excluded = new Set([
+    'deck-showcase_vol-13', // product sample before release
+    'deck-showcase_vol-14', // pre-Final sample lists, not actual results
+    'deck-showcase_vol-17', // event-identity evidence pending
+    'deck-showcase_vol-19', // product sample
+    'producer_letter', 'producer_letter_2612',
+  ]);
   const missing = new Map();
   for (const post of feed || []) {
     const key = officialArticleKey(post.link);

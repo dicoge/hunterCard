@@ -325,6 +325,7 @@ async function importCollector() {
   assert.deepEqual(mod.missingOfficialArticles([newer,older,older],curated),[older]);
   ok('missing older publication is detected once even with a later curated publication',true);
   assert.deepEqual(mod.missingOfficialArticles([newer,older],[...curated,{events:[{sourceUrl:older.link}]}]),[]);
+  assert.deepEqual(mod.missingOfficialArticles([{date:'2026-10-09',link:'https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-14/'}],[]),[], 'pre-event sample list not an actual event');
   ok('once both source article identities are curated no duplicate work is queued',true);
   assert.deepEqual(mod.missingOfficialArticles([newer,older],[...curated,{_stub:true,events:[{sourceUrl:older.link}]}]),[older]);
   ok('an uncurated stub is never treated as complete',true);
