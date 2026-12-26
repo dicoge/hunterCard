@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { matchNativeArtwork, nativeSampleVector } from '../src/services/localArtwork.ts';
+import { matchNativeArtwork, nativeSampleVector, nativeReferenceVector } from '../src/services/localArtwork.ts';
 import imageHandler from '../api/image.ts';
 import { artworkVector, chooseArtwork } from '../src/services/localArtworkMath.ts';
 import { recognizeLocalScan, LOCAL_ART_EVIDENCE } from '../src/services/localScan.ts';
@@ -25,13 +25,13 @@ const db = JSON.parse(fs.readFileSync(new URL('../public/data/database.json',imp
 const actual = images.map(a=>({...db[a.id],imageUrl:db[a.id].officialImage}));
 const io = { readNumber:async()=> 'hBP10-066',resolveNumber:async()=>({status:'ambiguous',cardNumber:'hBP10-066',printings:actual}),matchArtwork:async()=>chooseArtwork(artworkVector(images[1]),refs) };
 let result=await recognizeLocalScan('local-photo',io);
-assert.equal(result.kind,'best');
+assert.equal(result.kind,'identity');
 assert.equal(result.card.id,actual[1].id);
-assert.equal(result.card.sellPrice,actual[1].sellPrice);
+assert.equal(result.card.sellPrice,null);
 assert.equal(result.source,'local_ocr');
-assert.ok(result.evidence.includes(LOCAL_ART_EVIDENCE));
-assert.ok(result.evidence.includes(LOCAL_OCR_EVIDENCE));
-assert.deepEqual(result.alternatives.map(c=>c.card.id),[actual[0].id]);
+assert.ok(result.printings[0].evidence.includes(LOCAL_ART_EVIDENCE));
+assert.ok(result.printings[0].evidence.includes(LOCAL_OCR_EVIDENCE));
+assert.deepEqual(result.printings.map(c=>c.card.id),[actual[1].id,actual[0].id]);
 result=await recognizeLocalScan('local-photo',{...io,matchArtwork:async()=>null});
 assert.equal(result.kind,'identity');
 assert.equal(result.card.sellPrice,null);
@@ -44,13 +44,13 @@ for(const text of ['hBP10-0660','hBP10-066 hBP10-067','unreliable name','']) {
 }
 const stop=new AbortController();stop.abort();
 assert.equal(await recognizeLocalScan('local-photo',io,stop.signal),null);
-console.log('local-first scan: publisher R/SR fixture + brightness transforms, missing rival/conflicting numbers, exact price, cancel passed');
+console.log('local-first scan: publisher R/SR fixture + brightness transforms, missing rival/conflicting numbers, no automatic exact-print price, cancel passed');
 
 const raw = i => ({width:images[i].width,height:images[i].height,pixels:Array.from(images[i].pixels)});
 let pathsRequested=[];
 assert.equal(await matchNativeArtwork('file:///private/photo.jpg',actual,{
   sampler:{sampleArtwork:async uri=>{assert.equal(uri,'file:///private/photo.jpg');return raw(1)}},
-  loadReference:async(path)=>{pathsRequested.push(path);return refs[actual.findIndex(c=>c.imageUrl.endsWith(path))].vector}
+  loadReference:async(path)=>{pathsRequested.push(path);return nativeReferenceVector(raw(actual.findIndex(c=>c.imageUrl.endsWith(path))))}
 }),actual[1].id);
 assert.equal(pathsRequested.length,2);
 assert.ok(pathsRequested.every(p=>p.startsWith('/wp-content/images/cardlist/')));
@@ -87,3 +87,17 @@ for (const t of thumbnails) {
 }
 assert.deepEqual(suggestLocalCardNumbers(null),[]);
 console.log('Existing 1,386-number thumbnail index, 5 source image suggestion checks: PASS');
+
+const {localArtworkNumberSuggestions}=await import('../src/services/robustArtworkSuggestions.ts');
+const rotate180=a=>{
+ const pixels=new Uint8Array(a.pixels.length);
+ for(let i=0;i<pixels.length;i+=4)pixels.set(a.pixels.subarray(a.pixels.length-i-4,a.pixels.length-i),i);
+ return {...a,pixels}
+};
+const dim=a=>({...a,pixels:Uint8Array.from(a.pixels,(v,i)=>i%4===3?v:Math.round(v*.62))});
+for(const a of [...images,...thumbnails.map(t=>({id:t.number,width:t.width,height:t.height,pixels:new Uint8Array(Buffer.from(t.rgba,'base64'))}))]){
+ const number=a.id.split('_')[0];
+ for(const q of [a,rotate180(a),dim(a)])assert.ok(localArtworkNumberSuggestions(q).includes(number),'robust visual number suggestions: '+number);
+}
+assert.deepEqual(localArtworkNumberSuggestions(flat),[],'flat image not suggested');
+console.log('Robust index: local publisher variants + old thumbnails, rotation/exposure, flat rejection: PASS');

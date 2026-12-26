@@ -1,15 +1,15 @@
 /**
  * One photo through the device-local path. Only exact whole catalogue numbers are
  * accepted here; name guesses, conflicting OCR tokens and missing numbers cannot
- * invent a printing. An ambiguous print can be resolved by a conservative artwork
- * matcher or by the explicit picker. Unconfirmed art never inherits a sibling price.
+ * invent a printing. An ambiguous print can be ranked by a conservative artwork
+ * matcher but must be confirmed in the explicit picker. Unconfirmed art never inherits a sibling price.
  */
 import type { CardInfo, RecognizedCandidate } from './cardRecognition';
 import { findCardNumberTokens } from '../utils/cardNumberToken';
 import { LOCAL_OCR_EVIDENCE, withoutPrintingPrice, type ScanPresentation } from './scanPresentation';
 import type { PrintingResolution } from './cardRecognition';
 
-export const LOCAL_ART_EVIDENCE = 'local official artwork';
+export const LOCAL_ART_EVIDENCE = 'local official artwork suggestion';
 export interface LocalScanIo {
   readNumber(uri: string): Promise<string>;
   resolveNumber(number: string): Promise<PrintingResolution>;
@@ -52,11 +52,12 @@ export async function recognizeLocalScan(
   try { matched = await io.matchArtwork?.(uri, resolution.printings, signal) ?? null; } catch { /* explicit picker */ }
   if (signal?.aborted) return null;
   const chosen = resolution.printings.find(card => card.id === matched);
+  // A new unindexed or same-art variant can look like a confident sibling.
+  // Recommendation orders the full picker but MUST NOT show sibling price as
+  // the recognised card nor auto-select an exact printing.
   if (chosen) {
-    return {
-      kind: 'best', card: chosen, evidence: [LOCAL_OCR_EVIDENCE, LOCAL_ART_EVIDENCE],
-      alternatives: options.filter(c => c.card.id !== chosen.id), source: 'local_ocr',
-    };
+    const first=options.find(c=>c.card.id===chosen.id)!;
+    return {kind:'identity',card:withoutPrintingPrice(chosen),printings:[{...first,evidence:[LOCAL_OCR_EVIDENCE,LOCAL_ART_EVIDENCE]},...options.filter(c=>c.card.id!==chosen.id)],source:'local_ocr'};
   }
   return { kind: 'identity', card: withoutPrintingPrice(resolution.printings[0]), printings: options, source: 'local_ocr' };
 }

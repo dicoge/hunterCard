@@ -1,7 +1,8 @@
 // Native artwork adapter: existing Android Expo module. Old binaries and iOS without
 // the optional sampler still use the exact printing chooser; never upload a photo.
 import type { CardInfo } from './cardRecognition';
-import { artworkVector, chooseArtwork, type ArtVector } from './localArtworkMath';
+import { artworkVector, type ArtVector } from './localArtworkMath';
+import { artworkGrid, descriptor, exactRecommendation, queryVectors, rankArtwork, type Artwork, type RobustVector } from './robustArtwork';
 import { referencePath } from './localArtworkReference';
 import { PRODUCTION_ORIGIN } from '../config/apiOrigin';
 
@@ -10,12 +11,18 @@ type Sampler = { sampleArtwork(uri: string): Promise<RawPixels | null> };
 type NativeIo = {
   sampler: Sampler | null;
   // Public official reference only; photo URI never enters this function.
-  loadReference(path: string, signal: AbortSignal): Promise<ArtVector | null>;
+  loadReference(path: string, signal: AbortSignal): Promise<RobustVector | null>;
 };
-export function nativeSampleVector(sample: RawPixels | null): ArtVector | null {
+function nativeSampleArtwork(sample: RawPixels | null): Artwork | null {
   if (!sample || sample.width !== 72 || sample.height !== 101 || !Array.isArray(sample.pixels)
     || sample.pixels.length !== 72 * 101 * 4 || sample.pixels.some(p => !Number.isInteger(p) || p < 0 || p > 255)) return null;
-  return artworkVector({width: 72, height: 101, pixels: Uint8Array.from(sample.pixels)});
+  return {width: 72, height: 101, pixels: Uint8Array.from(sample.pixels)};
+}
+export function nativeSampleVector(sample: RawPixels | null): ArtVector | null {
+  const art=nativeSampleArtwork(sample); return art && artworkVector(art);
+}
+export function nativeReferenceVector(sample:RawPixels | null):RobustVector|null{
+  const art=nativeSampleArtwork(sample); const grid=art && artworkGrid(art); return grid && descriptor(grid);
 }
 export async function matchNativeArtwork(uri: string, cards: CardInfo[], io: NativeIo, signal?: AbortSignal): Promise<string | null> {
   if (!io.sampler || !/^(file|content):/.test(uri) || cards.length < 2 || cards.length > 8 || signal?.aborted) return null;
@@ -29,17 +36,18 @@ export async function matchNativeArtwork(uri: string, cards: CardInfo[], io: Nat
     const result = await Promise.race([
       new Promise<null>(resolve => controller.signal.addEventListener('abort', () => resolve(null), {once:true})),
       (async () => {
-        const photo = nativeSampleVector(await io.sampler!.sampleArtwork(uri));
+        const photo = nativeSampleArtwork(await io.sampler!.sampleArtwork(uri));
         if (!photo || controller.signal.aborted) return null;
-        const refs = await Promise.all(cards.map(async (c,i) => ({id:c.id, vector:await io.loadReference(paths[i]!,controller.signal)})));
-        return controller.signal.aborted ? null : chooseArtwork(photo, refs);
+        const q=queryVectors(photo); if(!q.length)return null;
+        const refs = await Promise.all(cards.map(async (c,i) => {const vector=await io.loadReference(paths[i]!,controller.signal);return vector && {id:c.id,number:c.cardNumber,vector};}));
+        return controller.signal.aborted || refs.some(r=>!r) ? null : exactRecommendation(rankArtwork(q,refs.filter(r=>r!==null)),true);
       })()
     ]);
     return result;
   } catch { return null; }
   finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); controller.abort(); }
 }
-const refs = new Map<string, ArtVector>();
+const refs = new Map<string, RobustVector>();
 let sequence = 0;
 export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?: AbortSignal): Promise<string | null> {
   try {
@@ -62,7 +70,7 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
           if (abortSignal.aborted || reply?.status !== 200) return null;
           const info = await fs.getInfoAsync(temp);
           if (!info.exists || !('size' in info) || info.size > 3 * 1024 * 1024) return null;
-          const vector = nativeSampleVector(await sampler.sampleArtwork(temp));
+          const vector = nativeReferenceVector(await sampler.sampleArtwork(temp));
           if (vector && !abortSignal.aborted) {
             if (refs.size >= 100) refs.delete(refs.keys().next().value!);
             refs.set(path,vector);
@@ -88,11 +96,11 @@ export async function suggestArtworkNumbers(uri: string, signal?: AbortSignal): 
     let abort: (()=>void) | undefined;
     try {
       const vector = await Promise.race([
-        sampler.sampleArtwork(uri).then(nativeSampleVector),
+        sampler.sampleArtwork(uri).then(nativeSampleArtwork),
         new Promise<null>(resolve=>{abort=()=>resolve(null); timer=setTimeout(abort,2000); signal?.addEventListener('abort',abort,{once:true});})
       ]);
       if (!vector || signal?.aborted) return [];
-      return (await import('./localArtworkSuggestions')).suggestLocalCardNumbers(vector);
+      return (await import('./robustArtworkSuggestions')).localArtworkNumberSuggestions(vector);
     } finally {
       if (timer) clearTimeout(timer);
       if (abort) signal?.removeEventListener('abort',abort);
