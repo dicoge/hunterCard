@@ -434,8 +434,10 @@ await test('C6 scan → detail carries the scanned printing\'s OWN quote time; n
   assert.deepEqual(scanQuoteProvenance({ prices: scanCard.prices }), { priceQuotedAt: null, printingQuotedAt: {} },
     'an account-synced session entry (no provenance) states no time');
   const src = readFileSync(new URL('../src/screens/ScanScreen.tsx', import.meta.url), 'utf8');
-  assert.match(src, /onViewCard=\{\(card\) => navigation\?\.navigate\('CardDetail', \{ card: \{ \.\.\.card, \.\.\.scanQuoteProvenance\(card\) \} \}\)\}/,
-    'the scan session → CardDetail route attaches it');
+  assert.match(src, /const snapshot = \{ \.\.\.card, \.\.\.scanQuoteProvenance\(card\) \}/,
+    'the scan session → CardDetail fallback attaches its own quote provenance');
+  assert.match(src, /index\.resolveScannedRow\(card\)/, 'the exact row is enriched without sibling fallback');
+  assert.match(src, /navigate\('CardDetail', \{ card: detail \}\)/, 'the enriched or offline snapshot is navigated');
 });
 
 // ── D. privacy ────────────────────────────────────────────────────────────

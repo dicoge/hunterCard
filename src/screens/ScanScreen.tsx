@@ -80,6 +80,7 @@ import { useScanQuotaStore } from '../store/scanQuotaStore';
 import { canScanWithRemaining } from '../services/permissionService';
 import { stripDisabledCardFields } from '../utils/cardReleaseFilter';
 import { scanQuoteProvenance } from '../utils/scanQuoteProvenance';
+import { loadCanonicalCardIndex, type CardResult } from '../utils/canonicalCardRecord';
 import { FEATURES, releaseCardFlags, STORE_MVP } from '../config/releaseFlags';
 import { useTranslation, type TranslationKey } from '../i18n';
 
@@ -2374,7 +2375,18 @@ export default function ScanScreen({ navigation }: any) {
         expandRequest={sessionOpenRequest}
         // Last-known price: the scanned printing's OWN quote time travels with it (never
         // the representative's); unknown provenance → null → 報價日期不明 on the detail page.
-        onViewCard={(card) => navigation?.navigate('CardDetail', { card: { ...card, ...scanQuoteProvenance(card) } })}
+        onViewCard={async (card) => {
+          // Keep the captured quote; only an exact catalog row+art match may
+          // enrich this session item with canonical skills and ownership ID.
+          const snapshot = { ...card, ...scanQuoteProvenance(card) };
+          let detail: typeof snapshot | CardResult = snapshot;
+          try {
+            const index = await loadCanonicalCardIndex();
+            const exact = index.resolveScannedRow(card);
+            if (exact) detail = exact;
+          } catch { /* The verified session snapshot remains available offline. */ }
+          if (mountedRef.current && lifecycle.isFocused()) navigation?.navigate('CardDetail', { card: detail });
+        }}
         onContinueScanning={() => {
           setLastScannedCard(null);
           setScanComplete(false);

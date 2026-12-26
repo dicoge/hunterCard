@@ -469,6 +469,19 @@ test('official unquoted hSD06-005 new P is independently ownable and never borro
   assert.equal(exact.card.imageUrl,newRow.officialImage);
   assert.equal(exact.card.yuyuPrice,null);
   assert.ok(exact.card.skillsZh,'collection detail must retain the actual translated skills');
+  const snapshot={id:newRow.id,cardNumber:newRow.cardNumber,name:newRow.name,rarity:newRow.rarity,
+    series:newRow.series,type:newRow.type,color:newRow.color,yuyuName:'',imageUrl:newRow.officialImage,
+    sellPrice:null,prices:[],provenance:null};
+  const scanIndex=buildCanonicalCardIndex(rows,{});
+  const scanned=scanIndex.resolveScannedRow(snapshot);
+  assert.equal(scanned.printing,fresh.printing,'scan and collection share the exact stable key');
+  assert.equal(scanned.imageUrl,newRow.officialImage);
+  assert.equal(scanned.yuyuPrice,null,'do not borrow the old P’s price');
+  assert.equal(scanned.priceQuotedAt,null);
+  assert.deepEqual(scanned.skillsZh,newRow.skillsZh);
+  assert.equal(scanIndex.resolveScannedRow({...snapshot,imageUrl:rows.find(r=>r.officialImage?.includes('hSD06-005_P.png')).officialImage}),null,'mismatched artwork never enriches another row');
+  assert.equal(scanIndex.resolveScannedRow({...snapshot,id:'hSD06-005'}),null,'bare card number is not physical identity');
+
   // Synthetic future exact quote on THIS row only; the stable official key
   // must persist, current legacy quote keys must not move or share price.
   const listingName='風真いろは(パラレル/新PR検証用)';

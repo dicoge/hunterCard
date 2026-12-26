@@ -78,7 +78,9 @@ assertSourceIncludes(scanScreen, [
   'stripDisabledCardFields(mapApiCardToCardInfo(c), releaseCardFlags())',
   // Last-known price (2026-11-07): the WHOLE session card still travels (spread first,
   // so buyPrice/priceHistory/ytStats are untouched) plus that printing's own quote time.
-  "onViewCard={(card) => navigation?.navigate('CardDetail', { card: { ...card, ...scanQuoteProvenance(card) } })}",
+  'const snapshot = { ...card, ...scanQuoteProvenance(card) };',
+  'const exact = index.resolveScannedRow(card);',
+  "navigation?.navigate('CardDetail', { card: detail });",
   "import { scanQuoteProvenance } from '../utils/scanQuoteProvenance'",
 ], 'src/screens/ScanScreen');
 
