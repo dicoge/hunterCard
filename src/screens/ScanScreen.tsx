@@ -71,7 +71,7 @@ import { detectCardRegion } from '../utils/cardRegionDetector';
 import { findCardNumberTokens } from '../utils/cardNumberToken';
 import { useScanDiagnosticsStore } from '../store/scanDiagnosticsStore';
 import { diagnosticsFromResult, type ScanOutcome } from '../services/scanDiagnostics';
-import { analyzeFrame, analyzeFrameWithStability, frameDistance, resetAutoScan } from '../services/autoScanService';
+import { analyzeFrame, analyzeFrameWithStability, sameStableAppearance, resetAutoScan } from '../services/autoScanService';
 import { useSettingsStore } from '../store/settingsStore';
 import { mapViewportRectToSource, Rect , chooseWebOverlayRect } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
@@ -782,7 +782,7 @@ export default function ScanScreen({ navigation }: any) {
         webLatestSignature.current=result.signature;
         if (webNeedMotionRef.current) {
           const moved=result.signature && webCapturedSignature.current
-            ? !result.hasCard || frameDistance(result.signature,webCapturedSignature.current)>.075
+            ? !result.hasCard || !sameStableAppearance(result.signature,webCapturedSignature.current)
             : !result.isStable; // legacy fixture / absent signature, no inferred match
           webMotionCount.current=moved?webMotionCount.current+1:0;
           if(webMotionCount.current>=2){webNeedMotionRef.current=false;webMotionCount.current=0;}

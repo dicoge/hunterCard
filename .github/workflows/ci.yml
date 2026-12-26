@@ -770,6 +770,18 @@ jobs:
       - name: Verify Store MVP render behavior across both build profiles (DIC-1256 / DIC-1319)
         run: npm run test:store-mvp-behavior
 
+      - name: Verify real mobile scanner viewport and reflected-card auto/manual recognition
+        env:
+          EXPO_PUBLIC_STORE_MVP: '1'
+          EXPO_PUBLIC_LOCAL_FIRST_SCAN: 'true'
+          EXPO_OFFLINE: '1'
+          CI: '1'
+        run: |
+          npm run build
+          node scripts/copy-assets.js
+          node scripts/verify-scan-mobile-layout.cjs
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --marine-exposure
+
       - name: Check for console.log statements
         run: |
           CONSOLE_LOGS=$(grep -r "console.log" src/ --include="*.ts" --include="*.tsx" || true)

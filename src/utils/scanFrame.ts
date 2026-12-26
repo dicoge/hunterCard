@@ -28,13 +28,28 @@ export interface Insets { top?: number; bottom?: number; left?: number; right?: 
 
 /** Short landscape windows need the viewfinder and controls side by side. */
 export function isCompactScanLayout(viewport: Size): boolean {
-  return viewport.width >= 600 && viewport.width > viewport.height && viewport.height < 600;
+  // Desktop-web navigation can reduce an 844px landscape screen's actual
+  // camera pane to about 560px. It still has room for side-by-side controls;
+  // treating that pane as portrait collapses the frame to ~100px tall.
+  return viewport.width >= 500 && viewport.width >= viewport.height * 1.25 && viewport.height < 600;
 }
 
 /** Used when the runtime reports no usable viewport yet (0 / NaN on a first web render). */
 export const FALLBACK_VIEWPORT: Size = { width: 390, height: 844 };
 
-export function computeScanFrameSize(rawViewport: Size, insets: Insets = {}): Size {
+/** Conservative first-layout control budget; measured controls supersede it.
+ * Tips are optional on short screens, but controls keep their full touch sizes.
+ */
+export function scanOverlayLayout(rawViewport: Size, insets: Insets = {}, consent = false) {
+  const viewport = rawViewport.width > 0 && rawViewport.height > 0 ? rawViewport : FALLBACK_VIEWPORT;
+  const usableHeight = viewport.height - (insets.top ?? 0) - (insets.bottom ?? 0);
+  const tight = usableHeight < 680 || viewport.width < 360;
+  const bottomGap = 12;
+  return { tight, bottomGap, estimatedControlsHeight: (tight ? 190 : FRAME_RESERVED.bottom) + (consent ? 70 : 0) };
+}
+
+/** measuredControlsHeight excludes the OS bottom inset, includes all button margins. */
+export function computeScanFrameSize(rawViewport: Size, insets: Insets = {}, measuredControlsHeight?: number): Size {
   // An unmeasured viewport must not collapse the frame to 0×0 (nothing to aim at, and the
   // web ROI would be empty); size it for a typical phone until real dimensions arrive.
   const viewport = rawViewport.width > 0 && rawViewport.height > 0 ? rawViewport : FALLBACK_VIEWPORT;
@@ -45,11 +60,13 @@ export function computeScanFrameSize(rawViewport: Size, insets: Insets = {}): Si
     return { width: Math.round(width), height: Math.round(width * CARD_ASPECT) };
   }
   const availableHeight = viewport.height - (insets.top ?? 0) - (insets.bottom ?? 0)
-    - FRAME_RESERVED.top - FRAME_RESERVED.bottom;
+    - FRAME_RESERVED.top - (measuredControlsHeight ?? FRAME_RESERVED.bottom);
   const byWidth = Math.min(usableWidth * FRAME_MAX_WIDTH_RATIO, MAX_FRAME_WIDTH);
   const byHeight = availableHeight / CARD_ASPECT;
   let width = Math.min(byWidth, byHeight);
-  if (width < MIN_FRAME_WIDTH) {
+  if (measuredControlsHeight !== undefined) {
+    width = Math.max(0, width); // Never let the minimum frame push the shutter off-screen.
+  } else if (width < MIN_FRAME_WIDTH) {
     // Short viewport (landscape phone / small browser window): grow towards the
     // minimum, but never past the viewport itself — the controls may then overlap the
     // frame's lower edge, the frame never leaves the screen.

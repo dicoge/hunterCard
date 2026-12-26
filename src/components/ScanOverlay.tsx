@@ -29,7 +29,7 @@
  * recovery path when the camera is unavailable.
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -38,6 +38,7 @@ import {
   Animated,
   useWindowDimensions,
   LayoutChangeEvent,
+  Platform,
 } from 'react-native';
 import { COLORS } from '../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,7 +47,7 @@ import { useTranslation } from '../i18n';
 import { useScanSessionStore } from '../stores/scanSessionStore';
 import ScanTopBar, { useScanTopInset } from './ScanTopBar';
 
-import { computeScanFrameSize, FRAME_RESERVED, isCompactScanLayout } from '../utils/scanFrame';
+import { computeScanFrameSize, FRAME_RESERVED, isCompactScanLayout, scanOverlayLayout } from '../utils/scanFrame';
 // Scan frame: a PORTRAIT card window at the real 63:88 card ratio, sized per viewport
 // by computeScanFrameSize (Pen docs/pen-scan/holohunter-scan-best-match.pen, A USowC /
 // F i51Hi). v37 capped it at min(0.64 × width, 280px). The same function sizes the web
@@ -128,13 +129,44 @@ export default function ScanOverlay({
   onOpenSession,
 }: ScanOverlayProps) {
   const { t } = useTranslation();
-  const viewport = useWindowDimensions();
+  const windowSize = useWindowDimensions();
+  // iOS Safari can make the visual viewport shorter than the app's layout
+  // viewport when browser chrome is visible. Bound the overlay to the visible
+  // height too, without changing the full-bleed video or its coordinate space.
+  const [visualHeight, setVisualHeight] = useState<number | undefined>();
+  const [overlaySize, setOverlaySize] = useState<{ width: number; height: number } | null>(null);
+  const [controlsHeight, setControlsHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const visual = window.visualViewport;
+    const update = () => setVisualHeight(
+      visual && visual.scale === 1 && visual.height > 0 ? Math.floor(visual.height) : undefined,
+    );
+    update();
+    visual?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    return () => {
+      visual?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  const viewport = {
+    width: overlaySize?.width || windowSize.width,
+    height: Math.min(overlaySize?.height || windowSize.height, visualHeight ?? Infinity),
+  };
   // The frame leaves room for the status-bar inset the top bar now clears, so the bar
   // can never sit on the frame; the native crop measures the frame itself either way.
   const topInset = useScanTopInset();
   const insets = useSafeAreaInsets();
   const compact = isCompactScanLayout(viewport);
-  const frame = computeScanFrameSize(viewport, { top: topInset, bottom: insets.bottom, left: insets.left, right: insets.right });
+  const scanInsets = { top: topInset, bottom: insets.bottom, left: insets.left, right: insets.right };
+  const layout = scanOverlayLayout(viewport, scanInsets, autoScanActive && autoScanNeedsConsent && !!onEnableAutoScan);
+  const frame = computeScanFrameSize(viewport, scanInsets, compact ? undefined : (controlsHeight || layout.estimatedControlsHeight) + 8);
+  const handleOverlayLayout = ({ nativeEvent: { layout: measured } }: LayoutChangeEvent) => {
+    const { width, height } = measured;
+    if (width > 0 && height > 0) setOverlaySize((previous) =>
+      previous?.width === width && previous?.height === height ? previous : { width, height });
+  };
   // Real session size for the Pen AQf9b count box — read straight from the
   // store so the badge can never drift from the actual session.
   const sessionCount = useScanSessionStore((s) => s.cardCount);
@@ -192,9 +224,12 @@ export default function ScanOverlay({
           been moved to "native"` FATAL EXCEPTION mqt_v_native — reproduced
           by DIC-1294 on API-36 emulator. Two-node split preserves the
           full pulse UX AND fixes the crash. */}
-      <View style={[styles.overlay, { paddingLeft: insets.left ?? 0, paddingRight: insets.right ?? 0 }, compact && { flexDirection: 'row', paddingTop: topInset + FRAME_RESERVED.top, paddingBottom: insets.bottom ?? 0 }]}>
+      <View testID="scan-overlay-layout" onLayout={handleOverlayLayout} style={[styles.overlay,
+        { paddingLeft: insets.left ?? 0, paddingRight: insets.right ?? 0, paddingTop: topInset + FRAME_RESERVED.top },
+        visualHeight !== undefined && { maxHeight: visualHeight },
+        compact && { flexDirection: 'row', paddingBottom: (insets.bottom ?? 0) + layout.bottomGap }]}>
         {!compact && <View style={styles.overlayTop} />}
-        <View style={[styles.scanAreaContainer, compact && styles.compactFrame]}>
+        <View style={[styles.scanAreaContainer, compact ? styles.compactFrame : styles.portraitFrame]}>
           <View style={styles.overlaySide} />
           <Animated.View
             style={[
@@ -253,8 +288,13 @@ export default function ScanOverlay({
           </Animated.View>
           <View style={styles.overlaySide} />
         </View>
-        <View style={[styles.overlayBottom, { paddingBottom: insets.bottom ?? 0 }, compact && styles.compactBottom]}>
-          <Text style={styles.hintText} testID="scan-hint">
+        <View testID="scan-bottom-controls" onLayout={compact ? undefined : (event) => {
+          const height = event.nativeEvent.layout.height - (insets.bottom ?? 0);
+          if (height > 0) setControlsHeight((previous) => Math.abs(previous - height) < 0.5 ? previous : height);
+        }} style={[styles.overlayBottom,
+          { paddingBottom: (insets.bottom ?? 0) + layout.bottomGap },
+          layout.tight && styles.tightBottom, compact && styles.compactBottom]}>
+          <Text style={[styles.hintText, layout.tight && styles.tightHint]} testID="scan-hint">
             {autoScanActive
               ? t(autoScanNeedsConsent ? 'scan_auto_needs_consent' : autoScanPaused ? 'scan_auto_paused' : 'scan_frame_auto')
               : t(autoScanUnavailable ? 'scan_auto_unavailable' : 'scan_frame_manual')}
@@ -270,7 +310,7 @@ export default function ScanOverlay({
             </TouchableOpacity>
           ) : null}
           {/* Pen Tips row (node Cc84X): three pill chips */}
-          <View style={[styles.tipsRow, compact && styles.compactTips]} testID="scan-tips-row">
+          <View style={[styles.tipsRow, (compact || layout.tight) && styles.compactTips]} testID="scan-tips-row">
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_number')}</Text></View>
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_glare')}</Text></View>
             <View style={styles.tipChip}><Text style={styles.tipChipText}>{t('scan_tip_flat')}</Text></View>
@@ -309,7 +349,7 @@ export default function ScanOverlay({
           ) : null}
 
           {/* Shutter row (Pen BUFW2): 相簿 LEFT · shutter CENTER · 估值清單 RIGHT. */}
-          <View style={[styles.controls, compact && styles.compactControls]} testID="scan-primary-controls">
+          <View style={[styles.controls, layout.tight && styles.tightControls, compact && styles.compactControls]} testID="scan-primary-controls">
             {/* Gallery — labeled side box (Pen TOYLP). Rendered unconditionally
                 so the Android APK has a reachable gallery scan path
                 (DIC-1336); any inability to fulfil the picker is the
@@ -495,12 +535,16 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   overlayBottom: {
-    flex: 1.2,
+    flexShrink: 0,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    paddingTop: 30,
+    paddingTop: 14,
     alignItems: 'center',
   },
+  portraitFrame: { marginBottom: 8 }, // Clear the animated 1.02× pulse.
   compactFrame: { flex: 1, alignItems: 'center' },
+  tightBottom: { paddingTop: 8 },
+  tightHint: { marginBottom: 6 },
+  tightControls: { marginTop: 6, paddingHorizontal: 20 },
   compactBottom: { flex: 1, justifyContent: 'center', paddingTop: 0, paddingBottom: 0, paddingHorizontal: 8 },
   compactTips: { display: 'none' },
   compactControls: { paddingHorizontal: 12, maxWidth: 340, marginTop: 4 },
@@ -520,6 +564,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 10,
+    paddingHorizontal: 8,
+    textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.8)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 3,
@@ -528,7 +574,9 @@ const styles = StyleSheet.create({
   tipsRow: {
     flexDirection: 'row',
     gap: 7,
-    marginBottom: 16,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginBottom: 10,
   },
   tipChip: {
     backgroundColor: '#FFFFFF0F',
@@ -545,7 +593,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     width: '100%',
-    paddingHorizontal: 44,
+    paddingHorizontal: 24,
+    maxWidth: 450,
     marginTop: 10,
   },
   // Mode pill (Pen Cys7V: #00000080 r999 with 3px inset segments)

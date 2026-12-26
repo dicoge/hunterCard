@@ -73,6 +73,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: PALETTE.border,
     maxWidth: 240,
+    minWidth: 0,
+    flexShrink: 1, // The two 48px camera actions must never be pushed off a narrow screen.
   },
   pillLow: {
     borderColor: 'rgba(251,191,36,0.5)',
@@ -94,6 +96,7 @@ const styles = StyleSheet.create({
     color: SEMANTIC.onBg,
     fontSize: 12,
     fontWeight: '600',
+    minWidth: 0,
     flexShrink: 1,
     fontFamily: Platform.OS === 'web' ? FONTS.body : undefined,
   },
