@@ -220,33 +220,55 @@ await test('other real multi-printing numbers are NOT collapsed by number (hBP01
   assert.ok(res.printings.length >= rows.length - rows.filter((r) => r.provenance?.sourceProduct === 'ent07').length);
 });
 
-// 2026-10-19 user report (hBP03-029 さくらみこ): four real printings (R/SR × hBP03/hEB01)
-// plus two ent07 aggregation rows with no listing and no price whose official image and
-// rarity equal the hBP03 R / SR rows. The unlisted aliases fold into those printings
-// (ids kept, no quote added); the four printings stay four.
+// 2026-10-19 user report (hBP03-029 さくらみこ): original R/SR × hBP03/hEB01
+// plus two unpriced/unlisted ent07 aliases. The official catalog can add genuine
+// printings (Dec 25: PR art 3335). The independent publisher-row oracle must grow
+// with it, not freeze the number at four, and must never let a new art inherit a quote.
+const MIKO_NUMBER = 'hBP03-029';
+const MIKO_ORIGINAL_IDS = [
+  'hBP03-029_hBP03_R_hBP03-029_R', 'hBP03-029_hBP03_SR_hBP03-029_SR',
+  'hBP03-029_hEB01_R_hBP03-029_R_02', 'hBP03-029_hEB01_SR_hBP03-029_SR_02',
+];
+const MIKO_ALIAS_IDS = ['hBP03-029_ent07', 'hBP03-029_ent07_R_hBP03-029_R'];
+const MIKO_OFFICIAL = JSON.parse(fs.readFileSync(new URL('../data/official/all-cards.json', import.meta.url), 'utf8'))
+  .filter((row) => row.cardNumber === MIKO_NUMBER);
+const mikoRawRows = () => Object.values(RAW).filter((row) => row.cardNumber === MIKO_NUMBER);
+const mikoExpected = () => MIKO_OFFICIAL.map((official) => {
+  const matches = mikoRawRows().filter((row) => row.sourceProduct === official.sourceProduct
+    && row.rarity === official.rarity && row.officialImage === official.imageUrl);
+  assert.equal(matches.length, 1, `official printing ${official.id} has exactly one exact catalog row`);
+  return matches[0];
+});
+const exactSell = (row) => row.sellPrice == null || row.sellPrice <= 0 ? null : row.sellPrice;
 let miko;
-await test('resolver: hBP03-029 = 4 printings; unpriced unlisted ent07 rows fold into hBP03 R/SR, prices untouched', () => {
-  const rows = all.filter((c) => c.cardNumber === 'hBP03-029');
-  assert.equal(rows.length, 6);
-  miko = resolvePrintingByCardNumber(all, 'hBP03-029');
+await test('resolver: hBP03-029 retains every official printing and folds only the known unpriced ent07 aliases', () => {
+  const expected = mikoExpected();
+  const rows = all.filter((c) => c.cardNumber === MIKO_NUMBER);
+  const ids = expected.map((row) => row.id);
+  assert.equal(new Set(ids).size, MIKO_OFFICIAL.length, 'distinct official printings');
+  for (const id of MIKO_ORIGINAL_IDS) assert.ok(ids.includes(id), `original printing remains: ${id}`);
+  assert.deepEqual(rows.map((c) => c.id).sort(), [...ids, ...MIKO_ALIAS_IDS].sort());
+  miko = resolvePrintingByCardNumber(all, MIKO_NUMBER);
   assert.equal(miko.status, 'ambiguous');
   const byId = Object.fromEntries(miko.printings.map((c) => [c.id, c]));
-  assert.deepEqual(Object.keys(byId).sort(), [
-    'hBP03-029_hBP03_R_hBP03-029_R', 'hBP03-029_hBP03_SR_hBP03-029_SR',
-    'hBP03-029_hEB01_R_hBP03-029_R_02', 'hBP03-029_hEB01_SR_hBP03-029_SR_02',
-  ]);
+  assert.equal(miko.printings.length, ids.length, 'one candidate per distinct official printing');
+  assert.deepEqual(Object.keys(byId).sort(), ids.sort());
   assert.deepEqual([...byId['hBP03-029_hBP03_R_hBP03-029_R'].aliasIds].sort(), ['hBP03-029_ent07_R_hBP03-029_R', 'hBP03-029_hBP03_R_hBP03-029_R']);
   assert.deepEqual([...byId['hBP03-029_hBP03_SR_hBP03-029_SR'].aliasIds].sort(), ['hBP03-029_ent07', 'hBP03-029_hBP03_SR_hBP03-029_SR']);
-  // Per printing id: each printing ships its OWN raw row's price (reported 2026-10-19 as
-  // 180 / 1,280 / 50 / 120; the market moves, e.g. SR ¥980 on 2026-11-10). The folded ent07
-  // aliases are unpriced in the raw catalog, so folding adds no quote.
-  for (const alias of ['hBP03-029_ent07', 'hBP03-029_ent07_R_hBP03-029_R']) {
-    assert.ok(!(RAW[alias].sellPrice > 0), `oracle: alias ${alias} is unpriced`);
+  for (const alias of MIKO_ALIAS_IDS) assert.ok(!(RAW[alias].sellPrice > 0), `oracle: alias ${alias} is unpriced`);
+  for (const raw of expected) {
+    const card = byId[raw.id];
+    assert.equal(card.sellPrice, exactSell(raw), `${raw.id}: its own price or null`);
+    assert.equal(card.imageUrl, raw.officialImage, `${raw.id}: its own official art`);
+    assert.equal(card.provenance.sourceProduct, raw.sourceProduct, `${raw.id}: its own product`);
+    assert.equal(card.rarity, raw.rarity, `${raw.id}: its own rarity`);
+    if (!MIKO_ORIGINAL_IDS.slice(0, 2).includes(raw.id)) assert.equal(card.aliasIds, undefined, `${raw.id}: distinct printing never joined`);
   }
-  assert.deepEqual(Object.fromEntries(miko.printings.map((c) => [c.id, c.sellPrice])),
-    Object.fromEntries(Object.keys(byId).map((id) => [id, rawPrice(id)])), 'prices untouched, per printing');
-  assert.equal(byId['hBP03-029_hBP03_SR_hBP03-029_SR'].provenance.sourceProduct, 'hBP03', 'the real product row is the identity');
-  assert.equal(byId['hBP03-029_hEB01_SR_hBP03-029_SR_02'].aliasIds, undefined, 'the hEB01 reprint is never joined');
+  const newPromo = expected.find((row) => row.officialImage.endsWith('/hPR/hBP03-029_P.png'));
+  if (newPromo && exactSell(newPromo) == null) {
+    assert.equal(byId[newPromo.id].sellPrice, null, 'official promo without a quote is not priced from R/SR');
+    assert.deepEqual(byId[newPromo.id].prices ?? [], [], 'no sibling listing copied onto promo');
+  }
 });
 await test('unlisted alias that matches two printings joins neither (no guess)', () => {
   const base = { cardNumber: 'X-1', rarity: 'SR', imageUrl: 'same.png' };
@@ -358,11 +380,11 @@ await test('actual chooser across re-quotes: the 2026-10-22 CI quote and month /
   assert.equal(all.find((c) => c.id === ENT07_ID).provenance.quotedAt, RAW[ENT07_ID].timestamp, 'variants never leak into the loaded catalog');
   assert.equal(all.find((c) => c.id === HPR_ID).provenance.retained === true, rawRetained(HPR_ID), 'retained reset never leaks into the loaded catalog');
 });
-await test('actual chooser: hBP03-029 rows carry zh version, zh primary series (原名 kept), own picture', () => {
+await test('actual chooser: hBP03-029 rows carry their own version, source, picture and quote (or unquoted)', () => {
+  assert.ok(miko?.printings, 'resolver passed and supplied printings');
   const html = render(miko.printings);
   const metaRows = metaOf(html, 'scan-candidate-meta');
-  // Each candidate row (in render order = miko.printings order) names ITS OWN printing and
-  // shows ITS OWN raw row's price — per printing id, so swapped prices or versions fail.
+  const sourceLines = metaOf(html, 'scan-candidate-source');
   const VERSION_LABEL = {
     'hBP03-029_hBP03_R_hBP03-029_R': '· R · 一般版',
     'hBP03-029_hBP03_SR_hBP03-029_SR': '· SR · 平行版',
@@ -370,23 +392,38 @@ await test('actual chooser: hBP03-029 rows carry zh version, zh primary series (
     'hBP03-029_hEB01_SR_hBP03-029_SR_02': '· SR · 平行版・hEB01 收錄',
   };
   assert.equal(metaRows.length, miko.printings.length);
+  assert.equal(sourceLines.length, miko.printings.length);
+  const originalLabels = [];
   miko.printings.forEach((c, i) => {
+    const raw = RAW[c.id];
     const label = VERSION_LABEL[c.id];
-    assert.ok(label, `known printing ${c.id}`);
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    assert.match(metaRows[i].trim(), new RegExp(`^#hBP03-029 ${esc(label)}\\s+${esc(yen(rawPrice(c.id)))}$`), `${c.id}: own version + own raw price`);
+    const amount = exactSell(raw) === null ? '尚無交易' : yen(exactSell(raw));
+    if (label) {
+      assert.match(metaRows[i].trim(), new RegExp(`^#hBP03-029 ${esc(label)}\\s+${esc(amount)}$`), `${c.id}: own version + own raw price`);
+      originalLabels.push(metaRows[i].trim().replace(/\s+¥[\d,]+$/, ''));
+    } else {
+      assert.match(metaRows[i].trim(), new RegExp(`^#hBP03-029 · ${esc(raw.rarity)}(?: · .+)?\\s+${esc(amount)}$`), `${c.id}: new official rarity + own price or unquoted`);
+    }
+    assert.ok(sourceLines[i].includes(`（${raw.sourceProduct}）`), `${c.id}: exact product displayed`);
   });
-  // (the R rows and the SR rows are told apart by version, not by price alone)
-  assert.equal(new Set(metaRows.map((m) => m.trim().replace(/\s+¥[\d,]+$/, ''))).size, 4, 'four distinct version labels');
-  const sourceLines = metaOf(html, 'scan-candidate-source');
+  assert.equal(new Set(originalLabels).size, 4, 'four original version labels remain distinct');
   const source = sourceLines.join('|');
   assert.match(source, /補充包 第 3 彈（hBP03） · [^|]*原名：ブースターパック「エリートスパーク」/);
   assert.match(source, /額外補充包 第 1 彈（hEB01） · [^|]*原名：エクストラブースター サマー・ホログラム/);
   assertNoChooserHint([...metaRows, ...sourceLines], 'hBP03-029');
-  assert.equal((html.match(/data-testid="scan-candidate-image"/g) || []).length, 4);
-  // RN-web's static markup omits the <img> src; the source is the row's own listing picture.
-  const pics = miko.printings.map((c) => buildPrintingDisplayRows(c.prices, 'zh')[0].imageUrl).sort();
+  assert.equal((html.match(/data-testid="scan-candidate-image"/g) || []).length, miko.printings.length);
+  // Preserve the four exact original listing-picture assertions. Newly indexed art
+  // without a listing uses its own official image, never a sibling listing.
+  const pics = miko.printings.filter((c) => MIKO_ORIGINAL_IDS.includes(c.id))
+    .map((c) => buildPrintingDisplayRows(c.prices, 'zh')[0].imageUrl).sort();
   assert.deepEqual(pics.map((u) => u.replace(/^.*100_140\//, '')), ['hbp03/10062.jpg', 'hbp03/10063.jpg', 'heb01/10135.jpg', 'heb01/10136.jpg']);
+  for (const c of miko.printings.filter((row) => !MIKO_ORIGINAL_IDS.includes(row.id))) {
+    if (exactSell(RAW[c.id]) === null) {
+      assert.equal(buildPrintingDisplayRows(c.prices ?? [], 'zh').length, 0, `${c.id}: no borrowed listing picture`);
+      assert.equal(c.imageUrl, RAW[c.id].officialImage, `${c.id}: own official image fallback`);
+    }
+  }
 });
 await test('actual chooser: unproven lookalikes are told apart by their source product (+ own price), marked 版本未確認; no quote date (user override)', () => {
   const rows = caseRows('same_images_but_alias_unproven_no_blind_merge').map((r) => ({

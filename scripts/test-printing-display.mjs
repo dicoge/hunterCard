@@ -6,7 +6,7 @@
 //
 // Pinned on the SHIPPED catalog rows (public/data/database.json), merged exactly the way
 // search hands a card number to CardDetail (dedupeListings → toCanonicalCardRecord):
-//   • the four printings stay four rows (SR/R × hBP03/hEB01 — never merged by number);
+//   • the four original printings remain distinct and newly indexed official art is added;
 //   • each row has a zh label, the shop's original name and ITS OWN listing image;
 //   • the two unpriced ent07 alias rows add no phantom version;
 //   • repeated listings of one printing collapse to one row; disagreeing prices stay
@@ -59,15 +59,32 @@ const db = JSON.parse(readFileSync(new URL('../public/data/database.json', impor
 const allRows = Array.isArray(db.cards) ? db.cards : Object.values(db.cards);
 const rows = allRows.filter((r) => r.cardNumber === 'hBP03-029');
 const listings = dedupeListings(rows.flatMap((r) => r.prices ?? []));
+const originalIds = [
+  'hBP03-029_hBP03_R_hBP03-029_R', 'hBP03-029_hBP03_SR_hBP03-029_SR',
+  'hBP03-029_hEB01_R_hBP03-029_R_02', 'hBP03-029_hEB01_SR_hBP03-029_SR_02',
+];
+const aliasIds = ['hBP03-029_ent07', 'hBP03-029_ent07_R_hBP03-029_R'];
+const publisherRows = JSON.parse(readFileSync(new URL('../data/official/all-cards.json', import.meta.url), 'utf8'))
+  .filter((row) => row.cardNumber === 'hBP03-029');
+const expectedRows = () => publisherRows.map((official) => {
+  const exact = rows.filter((r) => r.sourceProduct === official.sourceProduct && r.rarity === official.rarity && r.officialImage === official.imageUrl);
+  assert.equal(exact.length, 1, `official printing ${official.id} has one exact catalog row`);
+  return exact[0];
+});
+const originalListings = dedupeListings(rows.filter((r) => originalIds.includes(r.id)).flatMap((r) => r.prices ?? []));
 
-await test('catalog: hBP03-029 has 6 rows — 4 priced printings + 2 unpriced ent07 alias rows', async () => {
-  assert.equal(rows.length, 6);
-  assert.equal(rows.filter((r) => r.sourceProduct === 'ent07' && (r.prices ?? []).length === 0).length, 2);
-  assert.equal(listings.length, 4);
+await test('catalog: hBP03-029 retains original four and all new official printings — only known ent07 aliases', async () => {
+  const expected = expectedRows();
+  const ids = expected.map((r) => r.id);
+  for (const id of originalIds) assert.ok(ids.includes(id), `original printing remains: ${id}`);
+  assert.equal(new Set(ids).size, publisherRows.length);
+  assert.deepEqual(rows.map((r) => r.id).sort(), [...ids, ...aliasIds].sort());
+  for (const id of aliasIds) assert.equal((rows.find((r) => r.id === id).prices ?? []).length, 0);
+  assert.equal(originalListings.length, 4);
 });
 
 await test('four printings stay four zh rows, each with its own listing image (SR/R never merged)', async () => {
-  const out = buildPrintingDisplayRows(listings, 'zh');
+  const out = buildPrintingDisplayRows(originalListings, 'zh');
   const byLabel = Object.fromEntries(out.map((r) => [r.sourceLabel, r]));
   assert.equal(out.length, 4);
   // Per printing (keyed by the shop listing name), each row shows ITS OWN raw listing's price.
@@ -140,7 +157,7 @@ await test('CardDetail renders the four printings with zh labels, source names a
   const rep = rows.find((r) => r.id === 'hBP03-029_hBP03_R_hBP03-029_R');
   // nameMap = the shipped series-names.json, as search passes it (Japanese titles).
   const nameMap = JSON.parse(readFileSync(new URL('../data/series-names.json', import.meta.url), 'utf8'));
-  const card = toCanonicalCardRecord({ ...rep, prices: listings }, nameMap);
+  const card = toCanonicalCardRecord({ ...rep, prices: originalListings }, nameMap);
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -168,6 +185,45 @@ await test('CardDetail renders the four printings with zh labels, source names a
   } finally {
     await act(async () => root.unmount());
     container.remove();
+  }
+});
+
+await test('actual grouped hBP03-029 search exposes newly indexed official artwork without sibling prices', async () => {
+  const { searchCards } = await import('../src/screens/SearchResultsScreen.tsx');
+  const { useSettingsStore } = await import('../src/store/settingsStore.ts');
+  const expected = expectedRows();
+  const hits = searchCards({ cards: Object.fromEntries(rows.map((r) => [r.id, r])), totalCards: rows.length, lastUpdated: '' }, 'hBP03-029', {});
+  assert.equal(hits.length, 1, 'one search tile per number');
+  useSettingsStore.getState().setCurrency('JPY');
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(React.createElement(CardDetailScreen, {
+      route: { params: { card: hits[0] } }, navigation: { navigate() {}, goBack() {} },
+    })));
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    const unquoted = expected.filter((r) => !(r.sellPrice > 0) && (r.prices ?? []).length === 0);
+    for (const row of unquoted) {
+      const detail = container.querySelector(`[data-testid="card-detail-unquoted-${row.id}"]`);
+      assert.match(detail?.textContent ?? '', /暫無此版本報價/, `${row.id}: distinct unquoted art is visible`);
+      assert.equal(detail.querySelector('img').getAttribute('src'), row.officialImage, `${row.id}: its own image`);
+    }
+    for (const id of aliasIds) assert.equal(container.querySelector(`[data-testid="card-detail-unquoted-${id}"]`), null, 'alias does not duplicate an official printing');
+    // Every source-backed listing picture survives the real grouped detail path.
+    for (const row of expected.filter((r) => r.sellPrice > 0 && (r.prices ?? []).length)) {
+      const marketRows = [...container.querySelectorAll('[data-testid^="card-detail-variant-"]')]
+        .filter((el) => /^card-detail-variant-(?!image-|noimage-|hint)/.test(el.getAttribute('data-testid')));
+      const listingImages = row.prices.map((p) => p.imageUrl).filter(Boolean);
+      const own = marketRows.find((el) => listingImages.includes(el.querySelector('img')?.getAttribute('src')));
+      assert.ok(own, `${row.id}: an own listing picture is rendered`);
+      const amount = row.sellPrice.toLocaleString('en-US').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      assert.match(own.textContent, new RegExp(`¥${amount}(?![0-9])`), `${row.id}: shows its own quote`);
+    }
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    useSettingsStore.getState().setCurrency('TWD');
   }
 });
 
