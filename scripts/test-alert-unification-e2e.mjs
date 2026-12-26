@@ -104,7 +104,7 @@ const CARD_NUMBER = 'hBP04-005';
 const CHOSEN_PRINTING = 'PARALLEL';
 const CHOSEN_LABEL = 'ラプラス・ダークネス(パラレル)';
 const CHOSEN_PRICE = 9980;
-const CHOSEN_IMAGE = 'https://card.yuyu-tei.jp/hocg/100_140/hbp04/10012.jpg';
+const CHOSEN_IMAGE = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-005_OUR.png';
 const SHARED_SIGNED_IMAGE = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-005_SEC.png';
 const OTHER_PRINTING = 'BASE';
 
@@ -306,7 +306,7 @@ await test('the source-proven PARALLEL image renders without borrowing SEC art',
     const row = byTestId(`price-alert-row-${CARD_NUMBER}|${CHOSEN_PRINTING}`);
     const img = row.querySelector(`[data-testid="price-alert-thumb-image-${CARD_NUMBER}"]`);
     assert.ok(img, 'the row shows the exact printing image');
-    assert.ok(row.innerHTML.includes(CHOSEN_IMAGE), 'the image comes from the PARALLEL source listing');
+    assert.ok(row.innerHTML.includes(CHOSEN_IMAGE), 'the image comes from the PARALLEL publisher row');
     assert.ok(!row.innerHTML.includes(SHARED_SIGNED_IMAGE), 'PARALLEL never borrows signed SEC art');
     assert.equal(storedAlert().imageUrl, CHOSEN_IMAGE, 'the proven exact-printing image is persisted');
   } finally {
