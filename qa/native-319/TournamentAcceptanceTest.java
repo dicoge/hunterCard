@@ -40,8 +40,8 @@ public final class TournamentAcceptanceTest extends Instrumentation {
     if(id(start,"shell-bottom-tab-home"))click(start);
     click(require("home tournament quick action",15000,n->id(n,"home-quick-tournament")));
     Log.i(LOG,"MARK tournament_route_opened");
-    require("all scope coverage",45000,n->id(n,"tournament-coverage-totals")&&txt(n).contains("10 場")&&txt(n).contains("38 個")&&txt(n).contains("17 副")&&txt(n).contains("29 筆"));
-    Log.i(LOG,"MARK source_coverage_10_38_17_29");
+    require("all scope coverage",45000,n->id(n,"tournament-coverage-totals")&&txt(n).contains("10 場")&&txt(n).contains("17 個不同牌組碼")&&txt(n).contains("17 副")&&txt(n).contains("29 筆"));
+    Log.i(LOG,"MARK source_coverage_10_events_17_unique_codes_17_verified_29_ranked");
     AccessibilityNodeInfo query=require("tournament search",12000,n->id(n,"tournament-query"));setText(query,PUBLIC_CODE);
     require("filtered exact code coverage",15000,n->id(n,"tournament-coverage-totals")&&txt(n).contains("1 場")&&txt(n).contains("1 副"));
     Log.i(LOG,"MARK tournament_query_X9552_filtered");
