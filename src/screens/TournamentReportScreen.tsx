@@ -14,6 +14,7 @@ import type { DrawerNavigationProp } from '@react-navigation/drawer';
 import { COLORS } from '../constants';
 import { PALETTE, SEMANTIC, CATEGORY_COLORS } from '../theme/tokensV2';
 import { openUrl } from '../utils/openUrl';
+import { tournamentDataUrl } from '../utils/tournamentDataUrl';
 import { useTranslation } from '../i18n';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import type {
@@ -120,7 +121,7 @@ async function fetchJson<T>(url: string): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(tournamentDataUrl(Platform.OS, url), { signal: controller.signal });
     if (!res.ok) throw new Error(`Failed to load ${url}`);
     return (await res.json()) as T;
   } finally {

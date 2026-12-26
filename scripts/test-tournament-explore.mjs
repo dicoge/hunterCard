@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { tournamentDataUrl } from '../src/utils/tournamentDataUrl.ts';
+import { PRODUCTION_ORIGIN } from '../src/config/apiOrigin.ts';
+for (const path of ['/data/tournaments/index.json', '/data/tournaments/2026-10.json']) {
+  assert.equal(tournamentDataUrl('web', path), path, 'preview uses same-origin public report');
+  assert.equal(tournamentDataUrl('android', path), PRODUCTION_ORIGIN + path, 'Android must use absolute HTTPS');
+  assert.equal(tournamentDataUrl('ios', path), PRODUCTION_ORIGIN + path, 'iOS must use absolute HTTPS');
+}
+for (const invalid of ['https://example.com/data/tournaments/index.json','/data/tournaments/../index.json','/data/tournaments/2026-13.json','/data/tournaments/index.json?x=1']) assert.throws(() => tournamentDataUrl('android', invalid));
+assert.match(fs.readFileSync('src/screens/TournamentReportScreen.tsx','utf8'), /fetch\(tournamentDataUrl\(Platform\.OS, url\)/, 'actual mounted screen must use URL contract');
 import { filterTournamentReports, observedTournamentCoverage, NO_TOURNAMENT_FILTERS } from '../src/utils/tournamentExplore.ts';
 import { buildBushiSource } from './intake-bushi-navi-event.mjs';
 import { cardsFromDecklog, verifyDeckCards } from '../src/utils/tournamentReport.ts';
