@@ -79,7 +79,8 @@ html = html.replace(
   const dbSource = path.join(__dirname, '..', 'data', 'database.json');
   const namesSource = path.join(__dirname, '..', 'data', 'series-names.json');
   if (fs.existsSync(dbSource) && fs.existsSync(namesSource)) {
-    const manifest = publishNativeCatalog({ canonicalPath: dbSource, seriesNamesPath: namesSource, distDir });
+    const artSource=path.join(__dirname,'..','data','local-art-robust-index.json');
+    const manifest = publishNativeCatalog({ canonicalPath: dbSource, seriesNamesPath: namesSource, artworkIndexPath:fs.existsSync(artSource)?artSource:undefined, distDir });
     console.log(
       `  ✅ native catalog ${manifest.revision} (${manifest.cardCount} cards, data observed ${manifest.dataObservedAt}) → dist/data/catalog/`,
     );

@@ -4,7 +4,9 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
 import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
-type Index={version:number;width:number;height:number;entries:string[][]};
+import type {ArtworkIndex as Index} from './artworkIndexContract';
+import {createArtworkIndexRefresh} from './artworkIndexRefresh';
+import {artworkIndexPlatform} from './artworkIndexPlatform';
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function decode(s:string):Uint8Array{
  const bytes=new Uint8Array(Math.floor(s.length*.75));let v=0,bits=0,k=0;
@@ -13,6 +15,16 @@ function decode(s:string):Uint8Array{
 }
 let cached:Reference[]|null=null;
 let regionalCache:RegionalReference[]|null=null;
+let activeIndex=indexJson as Index;
+let activeSha:string|null=null;
+const platform=artworkIndexPlatform();
+export function applyArtworkIndex(index:Index,sha:string):void{
+ if(activeSha===sha)return;
+ activeIndex=index;activeSha=sha;cached=null;regionalCache=null;
+}
+const loader=platform?createArtworkIndexRefresh(platform,applyArtworkIndex,Date.now,indexJson.entries.length):null;
+/** Warm the public index asynchronously; never wait for network to scan. */
+export function refreshArtworkIndex(force=false):void{void loader?.refresh(force)}
 function prepare(i:Index):Reference[]{
  if(i.version!==1||i.width!==12||i.height!==16)return [];
  const out:Reference[]=[];
@@ -36,20 +48,22 @@ function prepareRegional(i:Index):RegionalReference[]{
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
 export function localArtworkSuggestions(a:Artwork):LocalArtworkSuggestion[]{
  const q=queryVectors(a);
- cached??=prepare(indexJson as Index);
+ cached??=prepare(activeIndex);
  const ranked=rankArtwork(q,cached);
  const matches=numberSuggestions(ranked);
  if(!matches.length){
-   regionalCache??=prepareRegional(indexJson as Index);
+   regionalCache??=prepareRegional(activeIndex);
    const number=regionalNumber(a,regionalCache);
    // Glare evidence is number-only. No fast bypass, no printing preference.
    return number?[{number,officialArtUrls:[]}]:[];
  }
  return matches.map(({ref})=>{
    const group=ranked.filter(m=>m.ref.number===ref.number);
-   const allOfficial=group.every(m=>m.ref.id.startsWith('official:'));
-   const officialArtUrls=allOfficial?group.map(m=>m.ref.id.slice(9)):[];
-   const recommendation=allOfficial?exactRecommendation(group,true):null;
+   const officialGroup=group.filter(m=>m.ref.id.startsWith('official:'));
+   const officialArtUrls=officialGroup.map(m=>m.ref.id.slice(9));
+   // Generic thumbnail evidence may find a card number, but cannot vote on
+   // printing identity. The picker still requires every current official art.
+   const recommendation=exactRecommendation(officialGroup,true);
    // A fast visual-only result is always a candidate sheet, never a confirmed
    // result. Strict distance + separation is required before bypassing slow OCR.
    const peer=ranked.find(m=>m.ref.number!==ref.number);

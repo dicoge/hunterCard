@@ -112,7 +112,8 @@ export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal
       const work=async()=>{
         const a=nativeSampleArtwork(await sampler.sampleArtwork!(uri));
         if(!a||stopped||signal?.aborted)return [];
-        const {localArtworkSuggestions}=await import('./robustArtworkSuggestions');
+        const {localArtworkSuggestions,refreshArtworkIndex}=await import('./robustArtworkSuggestions');
+        refreshArtworkIndex();
         const first=localArtworkSuggestions(a);
         if(first.length||stopped||signal?.aborted||typeof sampler.sampleArtworkDetailed!=='function')return stopped?[]:first;
         const detailed=nativeDetailedSampleArtwork(await sampler.sampleArtworkDetailed(uri));

@@ -36,6 +36,9 @@ env:
     data/effects-jp.json
     data/effects-zh.json
     data/database.json
+    data/official-art-grid-sample.json
+    data/official-art-grid-queue.json
+    data/local-art-robust-index.json
     data/price-rejections.json
     public/data/database.json
     docs/audits/official-catalog-audit.json
@@ -87,6 +90,37 @@ jobs:
 
       - name: Merge official catalog into database
         run: node scripts/sync-official-catalog-to-database.mjs
+
+      # Visual reference data is optional and bounded. Always publish/translate
+      # the card rows even when a publisher image or local image decoder is down.
+      - name: Refresh bounded public artwork references
+        run: |
+          set -u
+          stage="$RUNNER_TEMP/official-art-grid-stage.json"
+          queue="$RUNNER_TEMP/official-art-grid-queue.json"
+          if ! python -c 'from PIL import Image' 2>/dev/null; then
+            timeout 90 python -m pip install --disable-pip-version-check Pillow==13.0.0 || {
+              echo "::warning::Artwork decoder unavailable; card catalogue sync continues."
+              exit 0
+            }
+          fi
+          if ! python scripts/test-artwork-refresh-selection.py; then
+            echo "::warning::Artwork selection self-test failed; leaving previous public index untouched."
+            exit 0
+          fi
+          python scripts/refresh-local-art-grids.py --auto --limit 12 --output "$stage" --queue-output "$queue" || echo "::warning::Some artwork sources unavailable; preserving partial verified batch."
+          if [ -f "$stage" ]; then
+            cp data/official-art-grid-sample.json "$RUNNER_TEMP/old-art-grids.json"
+            cp data/local-art-robust-index.json "$RUNNER_TEMP/old-art-index.json"
+            cp "$stage" data/official-art-grid-sample.json
+            if python scripts/generate-local-art-robust-index.py; then
+              if [ -f "$queue" ]; then cp "$queue" data/official-art-grid-queue.json; fi
+            else
+              cp "$RUNNER_TEMP/old-art-grids.json" data/official-art-grid-sample.json
+              cp "$RUNNER_TEMP/old-art-index.json" data/local-art-robust-index.json
+              echo "::warning::Artwork index generation failed; keeping previous source grids."
+            fi
+          fi
 
       # No buy scrape runs in this workflow, so no buy quote is new: merge-buy-prices.js
       # (no HUNTERCARD_RUN_STARTED_AT here) keeps every proven quote as RETAINED with its own

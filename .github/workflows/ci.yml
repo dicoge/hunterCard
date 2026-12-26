@@ -384,6 +384,9 @@ jobs:
       - name: Verify remote native catalog contract/repository/consumers (2026-11-06)
         run: npm run test:remote-catalog
 
+      - name: Verify optional remote artwork signatures can refresh without reinstall
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-artwork-index-refresh.mjs
+
       - name: Verify deck editor rules engine (DIC-945)
         run: npm run test:deck-rules
 

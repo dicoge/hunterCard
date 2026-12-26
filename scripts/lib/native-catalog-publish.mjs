@@ -72,7 +72,7 @@ export function assertNativeCatalogSafe(db) {
  * Pure: build the release (asset texts + manifest) from the canonical database
  * and the series-name map. `now` is build metadata only.
  */
-export function buildNativeCatalogRelease({ canonical, seriesNames, now }) {
+export function buildNativeCatalogRelease({ canonical, seriesNames, now, artworkIndex }) {
   if (typeof canonical?.lastUpdated !== 'string' || !Number.isFinite(Date.parse(canonical.lastUpdated))) {
     throw new Error('[native-catalog] canonical database has no valid lastUpdated observation time');
   }
@@ -115,13 +115,35 @@ export function buildNativeCatalogRelease({ canonical, seriesNames, now }) {
       seriesNames: { path: `/${namesRel}`, bytes: Buffer.byteLength(seriesNamesText, 'utf8'), sha256: namesSha },
     },
   };
-  return {
-    manifest,
-    assets: [
+  const assets = [
       { rel: databaseRel, text: databaseText, sha256: dbSha },
       { rel: namesRel, text: seriesNamesText, sha256: namesSha },
-    ],
-  };
+  ];
+  if (artworkIndex !== undefined) {
+    // Optional public signatures never carry card prices/skills/photos.
+    // A retired source ref is filtered by canonical identity, not silently
+    // attached to a different printing. Invalid schema fails this opt-in build.
+    const wanted=new Set(Object.values(canonical.cards).map(c=>c.cardNumber));
+    const sources=new Set(Object.values(canonical.cards).filter(c=>c.officialImage).map(c=>c.cardNumber+'|'+c.officialImage));
+    const seen=new Set();
+    if(!artworkIndex||artworkIndex.version!==1||artworkIndex.width!==12||artworkIndex.height!==16||!Array.isArray(artworkIndex.entries)||artworkIndex.entries.length>8000)throw Error('[art-index] malformed index');
+    const entries=[];
+    for(const row of artworkIndex.entries){
+      if(!Array.isArray(row)||row.length!==3||row.some(v=>typeof v!=='string'))throw Error('[art-index] malformed row');
+      const [number,id,grid]=row;
+      if(!/^h[A-Z]{1,3}\d{2}-\d{3}$/.test(number)||id.length>240||seen.has(id)||!(id==='thumbnail:'+number||/^official:https:\/\/hololive-official-cardgame\.com\/wp-content\/images\/cardlist\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(?:png|jpe?g)$/i.test(id))||!/^[A-Za-z0-9+/]{768}$/.test(grid))throw Error('[art-index] invalid row');
+      seen.add(id);
+      if(!wanted.has(number)||(id.startsWith('official:')&&!sources.has(number+'|'+id.slice(9))))continue;
+      entries.push(row);
+    }
+    if(entries.length<Math.max(1,Math.floor(artworkIndex.entries.length*.95)))throw Error('[art-index] excessive stale references');
+    const text=JSON.stringify({version:1,width:12,height:16,entries});
+    const bytes=Buffer.byteLength(text,'utf8');if(bytes>8*1024*1024)throw Error('[art-index] asset too large');
+    const sha=sha256(text), rel=path.posix.join('data','catalog','v1',`art-index.${sha}.json`);
+    manifest.assets.artworkIndex={path:`/${rel}`,bytes,sha256:sha};
+    assets.push({rel,text,sha256:sha});
+  }
+  return {manifest,assets};
 }
 
 function writeImmutable(absPath, text, expectedSha) {
@@ -140,10 +162,21 @@ function writeImmutable(absPath, text, expectedSha) {
  * Write the release into `distDir`: assets first (verified by readback), the
  * manifest last, so a manifest never names an asset that is not completely there.
  */
-export function publishNativeCatalog({ canonicalPath, seriesNamesPath, distDir, now = new Date() }) {
+export function publishNativeCatalog({ canonicalPath, seriesNamesPath, artworkIndexPath, distDir, now = new Date() }) {
   const canonical = JSON.parse(fs.readFileSync(canonicalPath, 'utf8'));
   const seriesNames = JSON.parse(fs.readFileSync(seriesNamesPath, 'utf8'));
-  const release = buildNativeCatalogRelease({ canonical, seriesNames, now });
+  let release;
+  if(artworkIndexPath){
+    try {
+      const artworkIndex=JSON.parse(fs.readFileSync(artworkIndexPath,'utf8'));
+      release=buildNativeCatalogRelease({canonical,seriesNames,now,artworkIndex});
+    } catch (error) {
+      // An optional index failure must never withhold the canonical card table.
+      // Core validation is repeated below and still fails closed if invalid.
+      console.warn('[art-index] optional index not published:',error?.message??error);
+    }
+  }
+  release??=buildNativeCatalogRelease({canonical,seriesNames,now});
   for (const asset of release.assets) {
     const abs = path.join(distDir, asset.rel);
     writeImmutable(abs, asset.text, asset.sha256);

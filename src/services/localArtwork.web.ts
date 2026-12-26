@@ -68,5 +68,7 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
 export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
   const image = await readArt(uri,signal,420);
   if (!image || signal?.aborted) return [];
-  return (await import('./robustArtworkSuggestions')).localArtworkSuggestions(image);
+  const {refreshArtworkIndex,localArtworkSuggestions}=await import('./robustArtworkSuggestions');
+  refreshArtworkIndex();
+  return localArtworkSuggestions(image);
 }
