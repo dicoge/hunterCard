@@ -7,6 +7,7 @@ import { useTranslation } from '../i18n';
 import { getTutorialData } from '../data/tutorialData';
 import { useTutorialStore } from '../store/tutorialStore';
 import { RouteShell } from '../components/shell';
+import CardRulings from '../components/CardRulings';
 
 const DESKTOP_BREAKPOINT = 768;
 
@@ -55,6 +56,8 @@ export default function TutorialScreen({ navigation }: any) {
             {t('tutorial_hero_progress', { done: completedCount, total })}
           </Text>
         </View>
+
+        <CardRulings navigation={navigation} />
 
         {/* 章節 (Pen ccVfh): numbered chapter rows with real states */}
         <Text style={styles.sectionHeading}>{t('tutorial_chapters_heading')}</Text>

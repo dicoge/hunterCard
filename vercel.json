@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/decklog",
+      "destination": "/api/search?__hh_public=decklog"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html"
     },

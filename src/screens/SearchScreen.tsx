@@ -21,11 +21,9 @@ interface SearchScreenProps {
 export default function SearchScreen({ navigation }: SearchScreenProps) {
   const [query, setQuery] = useState('');
   const { isDesktop } = useBreakpoint();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const handleSearch = () => {
-    if (!query.trim()) return;
-
     navigation.navigate('SearchResults', { query: query.trim() });
   };
 
@@ -44,7 +42,7 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
               <Text style={styles.inputGlyph}>⌕</Text>
               <TextInput
                 style={styles.input}
-                placeholder={t('search_landing_placeholder')}
+                placeholder={language === 'ja' ? 'カード番号・カード名・効果' : '卡號、卡名、技能效果…'}
                 placeholderTextColor={SEMANTIC.onBgDim}
                 value={query}
                 onChangeText={setQuery}
@@ -68,8 +66,14 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
           {/* 說明 */}
           <View style={styles.hintBox} testID="search-hint">
             <Text style={styles.hintTitle}>{t('search_feature_title')}</Text>
-            <Text style={styles.hintText}>{t('search_feature_hint')}</Text>
+            <Text style={styles.hintText}>{language === 'ja' ? 'カード番号、日・英・繁中の名前、効果の文章から検索できます。' : '可搜尋卡號、日文 / 英文 / 繁中卡名及技能效果。'}</Text>
           </View>
+
+          <TouchableOpacity style={[styles.searchButton, { marginBottom: SPACING.xl }]}
+            accessibilityRole="button" testID="search-browse-all"
+            onPress={() => navigation.navigate('SearchResults', { query: '' })}>
+            <Text style={styles.searchButtonText}>{language === 'ja' ? '全カードを閲覧' : '瀏覽全部卡片'}</Text>
+          </TouchableOpacity>
 
           {/* 熱門搜尋建議 */}
           <View style={styles.suggestions} testID="search-suggestions">

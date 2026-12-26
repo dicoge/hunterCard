@@ -58,7 +58,7 @@ interface DeckState {
   /** Add a NEW independent deck from a tournament import draft (DIC-1033) and
    * make it active. Never overwrites, merges into, or renames an existing deck:
    * repeat imports of the same source deck produce separate copies. */
-  importDeck: (draft: ImportedDeckDraft) => string;
+  importDeck: (draft: Omit<ImportedDeckDraft, 'origin'> & { origin?: ImportedDeckDraft['origin'] }) => string;
   renameDeck: (deckId: string, name: string) => void;
   deleteDeck: (deckId: string) => void;
   setActiveDeck: (deckId: string | null) => void;
@@ -139,11 +139,11 @@ export const useDeckStore = create<DeckState>()(
       importDeck: (draft) => {
         const deck: Deck = {
           id: newId(),
-          name: draft.name.trim() || '賽事牌組',
+          name: draft.name.trim() || (draft.origin?.kind === 'tournament' ? '賽事牌組' : '匯入牌組'),
           oshi: draft.oshi,
           main: draft.main,
           yell: draft.yell,
-          origin: draft.origin,
+          ...(draft.origin ? { origin: draft.origin } : {}),
           updatedAt: new Date().toISOString(),
         };
         set((s) => {
@@ -220,7 +220,7 @@ export const useDeckStore = create<DeckState>()(
       migrateTournamentDefaults: (index) => set((s) => {
         let changed = false;
         const decks = s.decks.map((d) => {
-          if (d.origin?.kind !== 'tournament') return d;
+          if (d.origin?.kind !== 'tournament' && d.origin?.kind !== 'decklog') return d;
           const oshi = migrateUnresolvedSlots(d.oshi, 'oshi', index);
           const main = migrateUnresolvedSlots(d.main, 'main', index);
           const yell = migrateUnresolvedSlots(d.yell, 'yell', index);

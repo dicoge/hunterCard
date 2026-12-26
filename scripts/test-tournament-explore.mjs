@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { filterTournamentReports, observedTournamentCoverage, NO_TOURNAMENT_FILTERS } from '../src/utils/tournamentExplore.ts';
+import { buildBushiSource } from './intake-bushi-navi-event.mjs';
+import { cardsFromDecklog, verifyDeckCards } from '../src/utils/tournamentReport.ts';
+const reports = JSON.parse(fs.readFileSync('public/data/tournaments/index.json','utf8')).months.map(({month}) =>
+  JSON.parse(fs.readFileSync(`public/data/tournaments/${month}.json`,'utf8')));
+const december = reports.find(r => r.month==='2026-12');
+assert.equal(december.events.length,3);
+assert.equal(december.events.reduce((sum,e) => sum+e.entrants,0),49);
+assert.equal(december.events.flatMap(e=>e.decks).length,24);
+for (const event of december.events) {
+  assert.equal(event.decks.length,8);
+  assert.deepEqual(event.decks.map(d=>d.rank).sort((a,b)=>a-b), [1,2,3,4,5,6,7,8]);
+  assert.match(event.sourceUrl,/^https:\/\/www\.bushi-navi\.com\/event\/result\/\d+$/);
+}
+const scoped = observedTournamentCoverage(december.events);
+assert.equal(scoped.latestDate,'2026-12-24');
+assert.equal(scoped.events,3);
+assert.equal(scoped.ranked,24);
+assert.equal(scoped.codes,3);
+assert.equal(scoped.verified,3);
+assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').count,3);
+assert.equal(scoped.placementShare.find(r=>r.oshi==='AZKi').share,3/24);
+const sh = filterTournamentReports([december], {...NO_TOURNAMENT_FILTERS,query:'1VKAME'}).flatMap(r=>r.events);
+assert.equal(sh.length,1);
+assert.equal(sh[0].decks.length,1);
+assert.equal(sh[0].decks[0].rank,1);
+assert.equal(sh[0].decks[0].cards.reduce((n,c)=>n+c.count,0),71);
+const champions = filterTournamentReports([december], {...NO_TOURNAMENT_FILTERS,placement:'champion'}).flatMap(r=>r.events);
+assert.equal(observedTournamentCoverage(champions).ranked,3);
+assert.equal(observedTournamentCoverage(champions).verified,1);
+const all=observedTournamentCoverage(reports.flatMap(r=>r.events));
+assert.equal(all.events,10);
+assert.equal(all.verified,17);
+assert.equal(all.ranked,29);
+const input={eventId:'1862663',sourceUrl:'https://www.bushi-navi.com/event/result/1862663',date:'2026-12-24',name:'test transcription',entrants:9,rows:[{rank:1,oshi:'常闇トワ',decklogCode:'1VKAME'}]};
+const source=buildBushiSource(input);
+assert.equal(source.events[0].decks[0].decklogCode,'1VKAME');
+assert.deepEqual(source.events[0].decks[0].cards,[]);
+assert.throws(()=>buildBushiSource({...input,sourceUrl:'https://example.com/'}));
+assert.throws(()=>buildBushiSource({...input,rows:[...input.rows,...input.rows]}));
+assert.throws(()=>buildBushiSource({...input,rows:[{rank:20}]}));
+const prev=JSON.parse(fs.readFileSync('data/tournaments/sources/2026-12-bushi-navi-1862663.json','utf8'));
+const merged=buildBushiSource(input,prev);
+assert.equal(merged.events[0].decks.length,8);
+assert.ok(merged.events[0].decks[0].cards.length>0);
+assert.throws(()=>buildBushiSource({...input,rows:[{rank:1,oshi:'made up',decklogCode:'1VKAME'}]},prev));
+// Live checked 1ZP888 publishes C and S artworks with distinct IDs and matching images.
+const raw={p_list:[{card_number:'oshi',num:1,type:3}],list:[
+  {card_number:'hBP09-079',num:3,type:1,id:3321,img:'hBP09/hBP09-079_C.png',rare:'C'},
+  {card_number:'hBP09-079',num:1,type:1,id:3466,img:'hBP09/hBP09-079_S.png',rare:'S'},
+  {card_number:'other',num:46,type:1}],sub_list:[{card_number:'yell',num:20,type:2}]};
+const cards=cardsFromDecklog(raw,{allowMixedPublishedArtSlots:true});
+assert.deepEqual(cards.find(c=>c.cardNumber==='hBP09-079'), {zone:'main',cardNumber:'hBP09-079',version:null,count:4});
+assert.ok(verifyDeckCards(cards,new Set(['oshi','hBP09-079','other','yell'])).cardsVerified);
+assert.ok(!verifyDeckCards(cardsFromDecklog(raw),new Set(['oshi','hBP09-079','other','yell'])).cardsVerified);
+raw.list[1].id=3321;
+assert.ok(!verifyDeckCards(cardsFromDecklog(raw,{allowMixedPublishedArtSlots:true}),new Set(['oshi','hBP09-079','other','yell'])).cardsVerified);
+console.log('Tournament explore, official source intake and mixed-art proof passed');

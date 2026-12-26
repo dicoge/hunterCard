@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
+import { View, Text, TextInput, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, ScrollView } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { COLORS, convertPrice } from '../constants';
 import { useSettingsStore } from '../store/settingsStore';
@@ -21,6 +21,7 @@ import {
 import { CardTile } from '../components/cards';
 import { PALETTE, SEMANTIC, FONTS, TYPE_SCALE, RADII, SPACING } from '../theme/tokensV2';
 import { Platform } from 'react-native';
+import { catalogFacetOptions, matchedCatalogRows, catalogNameRank, type CatalogBrowseFilters, type FacetKey } from '../utils/catalogBrowse';
 import {
   bloomLevelBadgeColor,
   categoryBadgeColor,
@@ -41,16 +42,6 @@ import {
 // ── Server-side search constants ──
 
 const GRADE_RARITY: Record<string, string> = { debut: 'C', '1st': 'U', '2nd': 'R', buzz: 'SR', spot: 'N' };
-
-const COLOR_TO_CN: Record<string, string[]> = {
-  'white': ['白色'],
-  'blue': ['藍色', '青色'],
-  'green': ['綠色'],
-  'red': ['紅色'],
-  'purple': ['紫色'],
-  'yellow': ['黃色'],
-  'colorless': ['無色'],
-};
 
 // Printing rarity palette — single source is PRINTING_RARITY_COLORS in
 // cardNormalization.ts. Local const kept as an alias so the rest of the file
@@ -103,29 +94,11 @@ async function fetchSearchCatalog(): Promise<{ db: DatabaseSchema; names: Record
 // Exported for the DIC-1409 Phase 3 render-evidence scripts: CardDetail
 // previews are produced from the exact card objects this production mapper
 // emits over the real bundled database — never from hand-written fixtures.
-export function searchCards(database: DatabaseSchema, query: string, nameMap: Record<string, string>): CardResult[] {
+export function searchCards(database: DatabaseSchema, query: string, nameMap: Record<string, string>, filters: CatalogBrowseFilters = {}): CardResult[] {
   const searchQ = query.toLowerCase().trim();
   const cards = database.cards || {};
 
-  // Use cardNumber (base, no series suffix) and series for matching,
-  // not the compound id (cardNumber_series) to avoid false positives.
-  const matched = Object.values(cards).filter((c: CardRecord) => {
-    const cardNum = ((c as any).cardNumber || c.id || '').toLowerCase();
-    const name = (c.name || '').toLowerCase();
-    const series = (c.series || '').toLowerCase();
-    const type = (c.type || '').toLowerCase();
-    const rarity = (c.rarity || '').toLowerCase();
-    const color = (c.color || '').toLowerCase();
-    const colorCnList = COLOR_TO_CN[color] || [];
-    const colorSearch = (color + ' ' + colorCnList.join(' ')).toLowerCase();
-
-    return cardNum.includes(searchQ) ||
-           name.includes(searchQ) ||
-           type.includes(searchQ) ||
-           rarity.includes(searchQ) ||
-           colorSearch.includes(searchQ) ||
-           series.includes(searchQ);
-  });
+  const matched = matchedCatalogRows(database, query, filters);
 
   // Deduplicate by cardNumber: keep the version whose series matches the search query,
   // or the first occurrence if none matches more specifically.
@@ -155,6 +128,7 @@ export function searchCards(database: DatabaseSchema, query: string, nameMap: Re
   // Sort: cards whose cardNumber starts with the search query first (in numeric order),
   // then other cards (reprints/cross-series) sorted by cardNumber.
   const searchPrefix = searchQ.replace(/[^a-z0-9]/g, '');
+  const nameRanks = new Map(deduped.map((row) => [row, catalogNameRank(row, query)]));
   deduped.sort((a, b) => {
     const aRaw = ((a as any).cardNumber || a.id || '').toLowerCase();
     const bRaw = ((b as any).cardNumber || b.id || '').toLowerCase();
@@ -164,6 +138,8 @@ export function searchCards(database: DatabaseSchema, query: string, nameMap: Re
     const aMatchSeries = aRaw.startsWith(searchPrefix) ? 0 : 1;
     const bMatchSeries = bRaw.startsWith(searchPrefix) ? 0 : 1;
     if (aMatchSeries !== bMatchSeries) return aMatchSeries - bMatchSeries;
+    const nameOrder = (nameRanks.get(a) ?? 2) - (nameRanks.get(b) ?? 2);
+    if (nameOrder) return nameOrder;
     // Group by prefix (hBP08 / hBP01 / hSD11 / etc.)
     if (aPrefix !== bPrefix) return aPrefix.localeCompare(bPrefix);
     // Finally sort by numeric suffix
@@ -289,6 +265,7 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   const query = route?.params?.query || '';
   const [loading, setLoading] = useState(true);
   const [results, setResults] = useState<CardResult[] | null>(null);
+  const [catalog, setCatalog] = useState<{ db: DatabaseSchema; names: Record<string, string> } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { isDesktop, isWide } = useBreakpoint();
   // DIC-1427 QA P1: the Pen `App / 02 搜尋結果` Card Tile grid (frame Z6jlE)
@@ -321,7 +298,6 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   useEffect(() => { setQueryDraft(query); }, [query]);
   const submitDraft = useCallback(() => {
     const next = queryDraft.trim();
-    if (!next) return;
     navigation.navigate('SearchResults', { query: next });
   }, [queryDraft, navigation]);
 
@@ -330,13 +306,12 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   const [colorFilters, setColorFilters] = useState<ReadonlySet<string>>(new Set());
   const [seriesFilters, setSeriesFilters] = useState<ReadonlySet<string>>(new Set());
   const [srPlus, setSrPlus] = useState(false);
+  const [extraFilters, setExtraFilters] = useState<CatalogBrowseFilters>({});
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   useEffect(() => {
-    // A new query means a new result universe — stale refinements would
-    // silently hide fresh results.
-    setColorFilters(new Set());
-    setSeriesFilters(new Set());
-    setSrPlus(false);
+    // Editing the keyword on the result screen must compose with the active
+    // facets in either order. Chips and the explicit reset remain visible.
+    // A newly mounted result screen starts with its normal empty filters.
     setFilterPanelOpen(false);
   }, [query]);
 
@@ -376,7 +351,7 @@ export default function SearchResultsScreen({ route, navigation }: any) {
               value={queryDraft}
               onChangeText={setQueryDraft}
               onSubmitEditing={submitDraft}
-              placeholder={t('search_landing_placeholder' as Parameters<typeof t>[0])}
+              placeholder={language === 'ja' ? 'カード番号・カード名・効果' : '卡號、卡名、技能效果…'}
               placeholderTextColor={PALETTE.textMuted}
               returnKeyType="search"
               autoCapitalize="none"
@@ -414,12 +389,6 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   const shownQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!query.trim()) {
-      setError(t('search_missing_query'));
-      setLoading(false);
-      return;
-    }
-
     let alive = true;
     const silent = shownQueryRef.current === query;
     const run = async () => {
@@ -431,6 +400,7 @@ export default function SearchResultsScreen({ route, navigation }: any) {
         const { db, names } = await fetchSearchCatalog();
         if (!alive) return;
         const matched = searchCards(db, query, names);
+        setCatalog({ db, names });
         setResults(matched);
         setError(null);
         shownQueryRef.current = query;
@@ -448,6 +418,25 @@ export default function SearchResultsScreen({ route, navigation }: any) {
     run();
     return () => { alive = false; };
   }, [query, language, catalogRevision]);
+
+  const filterActive = colorFilters.size > 0 || seriesFilters.size > 0 || srPlus
+    || Object.values(extraFilters).some((value) => typeof value === 'object' && value.size > 0);
+  const facetOptions = useMemo(() => catalog ? catalogFacetOptions(catalog.db, query) : null, [catalog, query]);
+  // A combined set+rarity filter must match one genuine printing. Re-elect
+  // its own catalog row (and art/price) before grouping siblings for detail.
+  const exactFiltered = useMemo(() => catalog && filterActive
+    ? searchCards(catalog.db, query, catalog.names, { ...extraFilters, colors: colorFilters, series: seriesFilters, srPlus })
+    : results, [catalog, query, results, filterActive, extraFilters, colorFilters, seriesFilters, srPlus]);
+  const extraSections: { key: FacetKey; title: string; labels?: Record<string, string> }[] = [
+    { key: 'categories', title: language === 'ja' ? '種類' : '卡牌種類', labels: { oshi: language === 'ja' ? '推し' : '主推', holomen: language === 'ja' ? 'ホロメン' : '成員', support: language === 'ja' ? 'サポート' : '支援', mascot: language === 'ja' ? 'マスコット' : '吉祥物', yell: language === 'ja' ? 'エール' : '聲援' } },
+    { key: 'stages', title: 'Bloom', labels: gradeLabels },
+    { key: 'rarities', title: language === 'ja' ? '個別レアリティ' : '指定稀有度' },
+    { key: 'supportTypes', title: language === 'ja' ? 'サポート種類' : '支援卡類型', labels: language === 'ja' ? { item: 'アイテム', event: 'イベント', tool: 'ツール', mascot: 'マスコット', fan: 'ファン', staff: 'スタッフ', limited: 'LIMITED' } : { item: '道具', event: '事件', tool: '工具', mascot: '吉祥物', fan: '粉絲', staff: '工作人員', limited: 'LIMITED' } },
+    { key: 'effectTypes', title: language === 'ja' ? '効果' : '技能 / 效果', labels: language === 'ja' ? { stageSkill: 'ステージスキル', oshiSkill: '推しスキル', spOshiSkill: 'SP推しスキル', arts: 'アーツ', keywords: 'キーワード', abilityText: '能力' } : { stageSkill: '舞台技能', oshiSkill: '主推技能', spOshiSkill: 'SP 主推技能', arts: '招式', keywords: '關鍵字', abilityText: '能力' } },
+  ];
+  const toggleExtra = (key: FacetKey, value: string) => setExtraFilters((previous) => ({
+    ...previous, [key]: toggleSetMember(previous[key] ?? new Set(), value),
+  }));
 
   if (loading) return wrapInShell(
     <View style={styles.centerContainer}>
@@ -471,24 +460,24 @@ export default function SearchResultsScreen({ route, navigation }: any) {
     </View>
   );
 
-  const visible = applySearchRefinements(results, {
-    colors: colorFilters,
-    series: seriesFilters,
-    srPlus,
+  const visible = applySearchRefinements(exactFiltered ?? [], {
+    colors: new Set(),
+    series: new Set(),
+    srPlus: false,
     sort: sortMode,
   });
 
   // Real filter options derived from the actual result universe.
-  const colorOptions = Array.from(new Set(results.flatMap((c) => c.colors || []))).filter((c) =>
+  const colorOptions = (facetOptions?.colors ?? Array.from(new Set(results.flatMap((c) => c.colors || [])))).filter((c) =>
     KNOWN_COLOR_KEYS.has(c)
   );
-  const seriesOptions = Array.from(new Set(results.flatMap((c) => c.series || [])));
+  const seriesOptions = facetOptions?.series ?? Array.from(new Set(results.flatMap((c) => c.series || [])));
 
   const cycleSort = () => {
     setSortMode((mode) => SORT_CYCLE[(SORT_CYCLE.indexOf(mode) + 1) % SORT_CYCLE.length]);
   };
 
-  const hasActiveFilters = colorFilters.size > 0 || seriesFilters.size > 0 || srPlus;
+  const hasActiveFilters = filterActive;
 
   // Pen `Active Filters` row (tTrL3): dismissible accent chips per active
   // color/series filter, neutral chip for the SR 以上 threshold (CT3mi).
@@ -524,6 +513,14 @@ export default function SearchResultsScreen({ route, navigation }: any) {
           </View>
         </TouchableOpacity>
       ))}
+      {extraSections.flatMap((section) => [...(extraFilters[section.key] ?? [])].map((value) => (
+        <TouchableOpacity key={section.key + value} style={styles.chipAccent}
+          accessibilityRole="button" onPress={() => toggleExtra(section.key, value)}
+          testID={`search-results-chip-${section.key}-${value}`}>
+          <Text style={styles.chipAccentLabel}>{section.labels?.[value] ?? value}</Text>
+          <XGlyph color={CHIP_ACCENT_FG} size={11} />
+        </TouchableOpacity>
+      )))}
       {srPlus ? (
         <TouchableOpacity
           style={styles.chipNeutral}
@@ -565,6 +562,7 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   // come from the real dataset; toggles feed the chips row above.
   const filterPanel = filterPanelOpen ? (
     <View style={styles.filterPanel} testID="search-results-filter-panel">
+      <ScrollView style={styles.filterOptionScroll} contentContainerStyle={{ gap: SPACING.md }} keyboardShouldPersistTaps="handled">
       <Text style={styles.filterSectionTitle}>{t('search_filter_color' as Parameters<typeof t>[0])}</Text>
       <View style={styles.filterOptionRow}>
         {colorOptions.map((color) => {
@@ -621,12 +619,29 @@ export default function SearchResultsScreen({ route, navigation }: any) {
           </View>
         </>
       ) : null}
+      {extraSections.map((section) => (facetOptions?.[section.key]?.length ?? 0) > 0 ? (
+        <View key={section.key} style={{ gap: SPACING.sm }}>
+          <Text style={styles.filterSectionTitle}>{section.title}</Text>
+          <View style={styles.filterOptionRow}>
+            {facetOptions![section.key].map((value) => {
+              const active = extraFilters[section.key]?.has(value) ?? false;
+              return <TouchableOpacity key={value} style={[styles.filterOption, active && styles.filterOptionActive]}
+                onPress={() => toggleExtra(section.key, value)} accessibilityRole="button" accessibilityState={{ selected: active }}
+                testID={`search-results-filter-${section.key}-${value}`}>
+                <Text style={[styles.filterOptionLabel, active && styles.filterOptionLabelActive]}>{section.labels?.[value] ?? value}</Text>
+              </TouchableOpacity>;
+            })}
+          </View>
+        </View>
+      ) : null)}
+      </ScrollView>
       <View style={styles.filterPanelFooter}>
         <TouchableOpacity
           onPress={() => {
             setColorFilters(new Set());
             setSeriesFilters(new Set());
             setSrPlus(false);
+            setExtraFilters({});
           }}
           accessibilityRole="button"
           testID="search-results-filter-reset"
@@ -663,6 +678,7 @@ export default function SearchResultsScreen({ route, navigation }: any) {
               : undefined
           }
           ListHeaderComponent={listHeader}
+          ListEmptyComponent={<Text style={styles.emptyHint} testID="search-results-no-matches">{language === "ja" ? "条件に合うカードがありません。絞り込みを解除してください。" : "沒有符合條件的卡片，請調整篩選。"}</Text>}
           renderItem={({ item }) => (
             <View style={gridItemStyle} testID="search-result-grid-item">
               {useTileGrid ? (
@@ -1024,6 +1040,7 @@ const styles = StyleSheet.create({
     borderColor: PALETTE.border,
     gap: SPACING.md,
   },
+  filterOptionScroll: { maxHeight: 320 },
   filterSectionTitle: {
     fontFamily: Platform.OS === 'web' ? FONTS.body : undefined,
     fontSize: 12,

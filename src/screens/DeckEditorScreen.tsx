@@ -29,6 +29,9 @@ import { formatInterval, priceAlertKey } from '../utils/priceAlerts';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { useSettingsStore } from '../store/settingsStore';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
+import OpeningHandSheet from '../components/OpeningHandSheet';
+import DeckTransferSheet, { type TransferMode } from '../components/DeckTransferSheet';
+import { uniqueDeckName } from '../utils/tournamentDeckImport';
 
 const ZONES: DeckZone[] = ['oshi', 'main', 'yell'];
 type MobilePanel = 'picker' | DeckZone | 'shortage';
@@ -106,6 +109,9 @@ export default function DeckEditorScreen({ route }: any = {}) {
   // (DIC-1004 §B) — null means the result sheet is closed.
   const [finalizeIssues, setFinalizeIssues] = useState<ValidationIssue[] | null>(null);
   const [alertTarget, setAlertTarget] = useState<PriceAlertTarget | null>(null);
+  const [transferMode, setTransferMode] = useState<TransferMode>(null);
+  const [openingDeckId, setOpeningDeckId] = useState<string | null>(null);
+  const [shareDeckId, setShareDeckId] = useState<string | null>(null);
   const [menuDeckId, setMenuDeckId] = useState<string | null>(null);
   const [deleteDeckId, setDeleteDeckId] = useState<string | null>(null);
   const priceAlerts = usePriceAlertStore((s) => s.alerts);
@@ -121,6 +127,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
   const activeDeckId = useDeckStore((s) => s.activeDeckId);
   const collection = useDeckStore((s) => s.collection);
   const createDeck = useDeckStore((s) => s.createDeck);
+  const importDeck = useDeckStore((s) => s.importDeck);
   const renameDeck = useDeckStore((s) => s.renameDeck);
   const deleteDeck = useDeckStore((s) => s.deleteDeck);
   const setActiveDeck = useDeckStore((s) => s.setActiveDeck);
@@ -395,6 +402,17 @@ export default function DeckEditorScreen({ route }: any = {}) {
 
   const deckOverlays = (
     <>
+      <OpeningHandSheet deck={decks.find(d=>d.id===openingDeckId)??null} classes={db?.openingHandClasses} onClose={()=>setOpeningDeckId(null)} />
+      <DeckTransferSheet mode={transferMode} catalog={db} existingNames={decks.map((d) => d.name)}
+        shareDeck={decks.find((d) => d.id === shareDeckId) ?? null}
+        onClose={() => { setTransferMode(null); setShareDeckId(null); }}
+        onImport={(draft) => {
+          const name = uniqueDeckName(draft.name, useDeckStore.getState().decks.map((d) => d.name));
+          const id = importDeck({ ...draft, name });
+          setTransferMode(null);
+          openDeck(id);
+        }} />
+
       <Modal
         visible={menuDeck != null}
         transparent
@@ -416,6 +434,19 @@ export default function DeckEditorScreen({ route }: any = {}) {
               accessibilityLabel={t('deck_open_a11y', { name: menuDeck?.name || '' })}
             >
               <Text style={styles.actionMenuText}>{t('deck_open_edit')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.actionMenuItem}
+              onPress={() => { if (menuDeck) { setShareDeckId(menuDeck.id); setMenuDeckId(null); setTransferMode('share'); } }}
+              testID="deck-menu-share"
+              accessibilityRole="button"
+              accessibilityLabel={t('deck_transfer_share')}
+            >
+              <Text style={styles.actionMenuText}>{t('deck_transfer_share')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionMenuItem} testID="deck-menu-opening-hand" accessibilityRole="button"
+              onPress={()=>{if(menuDeck){setOpeningDeckId(menuDeck.id);setMenuDeckId(null);}}}>
+              <Text style={styles.actionMenuText}>{t('deck_hand_title')}</Text>
             </TouchableOpacity>
             {menuDeck?.id === activeDeck?.id && (
               <TouchableOpacity
@@ -542,6 +573,11 @@ export default function DeckEditorScreen({ route }: any = {}) {
               <Text style={styles.primaryBtnText}>{t('deck_create')}</Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity style={[styles.secondaryBtn, { marginTop: 8, alignSelf: 'flex-start' }]}
+            accessibilityRole="button" onPress={() => setTransferMode('import')} testID="deck-transfer-open-import">
+            <Text style={styles.secondaryBtnText}>{t('deck_transfer_import')}</Text>
+          </TouchableOpacity>
 
           {decks.length > 0 && <Text style={[styles.h2, styles.libraryTitle]}>{t('deck_my_decks')}</Text>}
           <View style={styles.deckLibraryGrid} testID="deck-library-grid">
@@ -708,10 +744,10 @@ export default function DeckEditorScreen({ route }: any = {}) {
         </View>
       )}
 
-      {activeDeck.origin?.kind === 'tournament' && (
+      {activeDeck.origin && (
         <View style={styles.originBanner} testID="deck-origin-banner">
           <Text style={styles.originText}>
-            {t('deck_imported_from', {
+            {activeDeck.origin.kind === 'decklog' ? t('deck_transfer_decklog_origin', { code: activeDeck.origin.decklogCode ?? '' }) : t('deck_imported_from', {
               event: activeDeck.origin.eventName,
               code: activeDeck.origin.decklogCode ? `（${activeDeck.origin.decklogCode}）` : '',
             })}
@@ -912,10 +948,15 @@ export default function DeckEditorScreen({ route }: any = {}) {
 
   const estimatePanel = (
     <View style={styles.panel}>
-      {/* Deck gap panel — Store MVP 保留（缺卡數量對編輯有用），但拿掉
-          參考售價相關文案、每列估價、店家總計、以及到價提醒 CTA / editor。
-          FEATURES.marketData 管價格、FEATURES.watchlist 管提醒 (DIC-1256)。 */}
-      <Text style={styles.h2}>{t(FEATURES.marketData ? 'deck_gap_title' : 'deck_gap_title_store')}</Text>
+      {/* Exact-printing planning estimates are now available separately from
+          advanced market data and watchlist. Source-unknown defaults are
+          explicitly planning choices, not actual tournament printing prices. */}
+      <Text style={styles.h2}>{t(FEATURES.deckGapPrices ? 'deck_gap_title' : 'deck_gap_title_store')}</Text>
+      {activeDeck && [activeDeck.oshi, activeDeck.main, activeDeck.yell].flat().some(s => s.card.defaultedPrinting || s.card.unresolvedPrinting) && (
+        <Text style={[styles.muted, { color: COLORS.warning }]} testID="deck-gap-planning-default-warning">
+          {t('deck_gap_planning_default')}
+        </Text>
+      )}
       {gap && gap.rows.map((r) => {
         const alert = priceAlerts[priceAlertKey(r.cardNumber, r.version)] ?? null;
         const displayName = resolveCardDisplayName(
@@ -936,8 +977,9 @@ export default function DeckEditorScreen({ route }: any = {}) {
               </View>
               <View style={styles.gapNumbers}>
                 <Text style={styles.gapNeed}>{t('deck_required', { count: r.required })}</Text>
+                <Text style={styles.gapNeed} testID={`gap-owned-${r.cardNumber}|${r.version}`}>{t('deck_owned', { count: r.owned })}</Text>
                 <Text style={[styles.gapMissing, r.missing > 0 && { color: COLORS.error }]}>{t('deck_missing', { count: r.missing })}</Text>
-                {FEATURES.marketData && (
+                {FEATURES.deckGapPrices && (
                   <Text style={styles.gapPrice} testID={`gap-price-${r.cardNumber}|${r.version}`}>
                     {r.missing === 0
                       ? '—'
@@ -979,7 +1021,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
       })}
       {gap && (gap.rows.length === 0
         ? <Text style={styles.muted}>{t('deck_empty_gap')}</Text>
-        : FEATURES.marketData ? (
+        : FEATURES.deckGapPrices ? (
           <View style={styles.totalCard} testID="deck-gap-totals">
             {gap.subtotals.length === 0 ? (
               <Text style={styles.totalText}>{t('deck_gap_total_unavailable')}</Text>
@@ -1308,8 +1350,8 @@ export default function DeckEditorScreen({ route }: any = {}) {
   // an "apply low-cost variants" action. Rendered on phones only; tapping
   // the summary jumps into the shortage panel, and the button applies the
   // low-cost printings to every zone in the active deck through the same
-  // path the desktop `applyLowCostVariants` uses. Hidden under Store MVP
-  // because `FEATURES.marketData=false` strips gap pricing everywhere.
+  // path the desktop applyLowCostVariants uses. This advanced shortcut stays
+  // gated; the exact planning estimate itself is available from 缺卡 in both profiles.
   const missingCount = gap
     ? gap.rows.reduce((sum, r) => sum + Math.max(0, r.missing), 0)
     : 0;
@@ -1445,8 +1487,8 @@ function DeckLibraryCard({
             <Text style={styles.deckTileName} numberOfLines={2}>{deck.name}</Text>
             <LegalBadge deck={deck} />
           </View>
-          {deck.origin?.kind === 'tournament' && (
-            <Text style={styles.importedLabel} numberOfLines={1}>{t('deck_imported_label')}</Text>
+          {deck.origin && (
+            <Text style={styles.importedLabel} numberOfLines={1}>{t(deck.origin.kind === 'decklog' ? 'deck_transfer_decklog_label' : 'deck_imported_label')}</Text>
           )}
           <Text style={styles.oshiName} numberOfLines={2}>
             {oshiCard ? oshiCard.name : t('deck_oshi_unselected')}

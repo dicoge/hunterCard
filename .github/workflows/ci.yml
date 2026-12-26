@@ -294,6 +294,9 @@ jobs:
       - name: Verify Pen Z6jlE search-results parity (DIC-1427)
         run: npm run test:search-pen-parity
 
+      - name: Verify real catalog browse, bilingual skills and exact-print image and quote preview
+        run: npm run test:catalog-browse-user-flow
+
       - name: Verify Pen Z6jlE search-results real-browser geometry (DIC-1427)
         run: npm run test:search-pen-geometry
 
@@ -309,6 +312,9 @@ jobs:
       # 開始模擬 CTA, simulation turn bar / hint banner / action row.
       - name: Verify Pen DAQIq/rV4Za/I6WwjY tutorial parity (DIC-1427)
         run: npm run test:tutorial-pen-parity
+
+      - name: Card-linked official ruling user flow
+        run: npm run test:card-rulings-user-flow
 
       # DIC-1427 QA P0: Pen App/10 賽事月報 — month navigator, 熱門卡 hero,
       # color-distribution bars and podium bound to the real report pipeline.
@@ -410,6 +416,15 @@ jobs:
 
       - name: Verify 牌組 opens on the deck list, back returns to it, no phantom deck, open deck not persisted (2026-10-19)
         run: npm run test:deck-list-flow
+
+      - name: Verify public Deck Log import, exact-print ownership and portable deck share roundtrip
+        run: npm run test:deck-transfer
+
+      - name: Verify opening hand and exact probability simulator
+        run: npm run test:opening-hand
+
+      - name: Verify official tournament exploration and source-backed adoption
+        run: npm run test:tournament-explore
 
       - name: Verify 牌組 list/editor routes through the real navigator (tab, ‹, stack pop, web back, re-entry, handoffs) (2026-10-19)
         run: npm run test:deck-navigation

@@ -76,7 +76,14 @@ function verify() {
   const supplemented = new Set();
   for (const s of parsed.supplements ?? []) {
     if (!/^[0-9a-f]{40}$/.test(s?.commit ?? '')) problems.push(`supplement ${s?.ref}: commit must be a full SHA`);
-    if (!['rows-agree', 'per-printing-union'].includes(s?.method)) problems.push(`supplement ${s?.ref}: unknown method ${s?.method}`);
+    if (!['rows-agree', 'per-printing-union', 'per-printing-union-conflicts-unpriced'].includes(s?.method)) problems.push(`supplement ${s?.ref}: unknown method ${s?.method}`);
+    if (s?.method === 'per-printing-union-conflicts-unpriced') {
+      if (!Array.isArray(s.unpricedConflicts) || s.unpricedConflicts.length === 0) problems.push('missing conflict provenance');
+      for (const c of s.unpricedConflicts ?? []) {
+        if (!s.cardNumbers.includes(c.cardNumber) || !Array.isArray(c.labels) || c.labels.length === 0 ||
+          c.labels.some(label => (cards[c.cardNumber] ?? []).some(l => l.name === label))) problems.push(`conflicting label not safely omitted: ${c.cardNumber}`);
+      }
+    }
     for (const n of s?.cardNumbers ?? []) {
       if (supplemented.has(n)) problems.push(`${n}: listed by more than one supplement`);
       supplemented.add(n);
@@ -104,7 +111,7 @@ function main() {
       console.error('✗ --extend needs at least one --ref <git-ref>');
       process.exit(1);
     }
-    const contents = extendFixtureString({ refs });
+    const contents = extendFixtureString({ refs, omitConflicts: process.argv.includes('--omit-conflicting-labels') });
     fs.writeFileSync(FIXTURE_PATH, contents, 'utf8');
     const parsed = JSON.parse(contents);
     const added = (parsed.supplements ?? []).reduce((n, s) => n + s.cardNumbers.length, 0);

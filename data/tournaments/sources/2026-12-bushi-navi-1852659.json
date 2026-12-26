@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-24",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1852659",
+      "name": "【ホロカ】ブルームカップ「白銀ノエル」（2026年12月開催） / トレカチャンス日本橋店",
+      "nameZh": "Bloom Cup 白銀諾艾爾（大阪 トレカチャンス日本橋店）",
+      "date": "2026-12-24",
+      "region": "大阪",
+      "format": "Standard",
+      "entrants": 24,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1852659",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方賽果公布參賽 24 人與前 8 名推し；尚未取得牌組碼、完整卡表。",
+      "decks": [
+        {
+          "decklogCode": null,
+          "playerName": "灼烈のアゴウ",
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "天音かなた",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "yuzu",
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "Sugar RasK",
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "アユンダ・リス",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "たわし",
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "白銀ノエル",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "フータオ",
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "輪堂千速",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "switch",
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "かりんとう",
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": "Kiyo",
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}

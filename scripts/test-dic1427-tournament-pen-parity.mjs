@@ -37,11 +37,11 @@ Object.defineProperty(dom.window.document.documentElement, 'clientWidth', { valu
 Object.defineProperty(dom.window, 'innerWidth', { value: 390, configurable: true });
 
 // Serve the REAL committed report fixtures through fetch.
-const FIXTURES = {
-  '/data/tournaments/index.json': JSON.parse(readFileSync('public/data/tournaments/index.json', 'utf8')),
-  '/data/tournaments/2026-08.json': JSON.parse(readFileSync('public/data/tournaments/2026-08.json', 'utf8')),
-  '/data/tournaments/2026-07.json': JSON.parse(readFileSync('public/data/tournaments/2026-07.json', 'utf8')),
-};
+const index = JSON.parse(readFileSync('public/data/tournaments/index.json', 'utf8'));
+const FIXTURES = { '/data/tournaments/index.json': index };
+for (const { month } of index.months) {
+  FIXTURES[`/data/tournaments/${month}.json`] = JSON.parse(readFileSync(`public/data/tournaments/${month}.json`, 'utf8'));
+}
 globalThis.fetch = async (url) => {
   const path = String(url).replace('https://holohunter.dicoge.com', '');
   const body = FIXTURES[path];
@@ -57,7 +57,7 @@ const { buildTournamentMonthlySummary } = await import('../src/utils/tournamentS
 const { default: TournamentReportScreen } = await import('../src/screens/TournamentReportScreen.tsx');
 
 const expectedSummary = buildTournamentMonthlySummary(
-  [FIXTURES['/data/tournaments/2026-08.json'], FIXTURES['/data/tournaments/2026-07.json']],
+  index.months.map(({month}) => FIXTURES[`/data/tournaments/${month}.json`]),
   'all',
   'zh',
 );
@@ -193,6 +193,31 @@ await test('wRgD8 preserved pipeline: summary card, distribution chart and event
       container.querySelector('[data-testid="tournament-source-footer"]'),
       'source coverage footer intact',
     );
+  } finally { await cleanup(); }
+});
+
+await test('recent source scope: rank share, source filter and real complete deck drilldown', async () => {
+  const { container, cleanup } = await render(React.createElement(TournamentReportScreen));
+  try {
+    const source = container.querySelector('[data-testid="tournament-source-bushi-navi"]');
+    assert.ok(source, 'public Bushi-Navi source filter present');
+    await act(async () => source.click());
+    const coverage = container.querySelector('[data-testid="tournament-coverage-totals"]').textContent;
+    assert.match(coverage, /2026-12-24/);
+    assert.match(coverage, /24 筆公開名次/);
+    assert.match(coverage, /3 副已驗證卡表/);
+    const share=container.querySelector('[data-testid="tournament-placement-share"]').textContent;
+    assert.match(share,/AZKi：3\/24/);
+    const toggle = container.querySelector('[data-testid="deck-cards-toggle-decklog:1VKAME"]');
+    assert.ok(toggle,'public champion complete list visible');
+    await act(async () => toggle.click());
+    const details=container.querySelector('[data-testid="deck-cards-list-decklog:1VKAME"]').textContent;
+    assert.match(details,/hBP09-005/);
+    assert.match(details,/（50）/);
+    assert.match(details,/（20）/);
+    await act(async () => container.querySelector('[data-testid="tournament-rank-champion"]').click());
+    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/3 筆公開名次/);
+    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/1 副已驗證卡表/);
   } finally { await cleanup(); }
 });
 

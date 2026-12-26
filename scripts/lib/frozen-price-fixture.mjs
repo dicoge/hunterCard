@@ -151,7 +151,7 @@ export function buildFixtureString({ ref = null, root = repoRoot } = {}) {
  * resolve — it throws instead of picking one (no cross-printing borrowing, no guess).
  * Returns { listings, method } or null when the database has no row for the number.
  */
-export function listingSetForCardNumber(rawCardsByKey, cardNumber) {
+export function listingSetForCardNumber(rawCardsByKey, cardNumber, { omitConflicts = false } = {}) {
   const rows = Object.keys(rawCardsByKey)
     .sort()
     .map((key) => rawCardsByKey[key])
@@ -160,6 +160,7 @@ export function listingSetForCardNumber(rawCardsByKey, cardNumber) {
   const sets = rows.map((r) => JSON.stringify(r.prices ?? []));
   if (new Set(sets).size === 1) return { listings: JSON.parse(sets[0]), method: 'rows-agree' };
   const byLabel = new Map();
+  const conflicts = new Set();
   const listings = [];
   for (const row of rows) {
     for (const listing of row.prices ?? []) {
@@ -169,6 +170,7 @@ export function listingSetForCardNumber(rawCardsByKey, cardNumber) {
         byLabel.set(listing?.name, text);
         listings.push(listing);
       } else if (seen !== text) {
+        if (omitConflicts) { conflicts.add(listing?.name); continue; }
         throw new Error(
           `${cardNumber}: two printing rows list "${listing?.name}" with different data; `
           + 'refusing to choose one',
@@ -176,6 +178,11 @@ export function listingSetForCardNumber(rawCardsByKey, cardNumber) {
       }
     }
   }
+  if (conflicts.size) return {
+    listings: listings.filter(l => !conflicts.has(l.name)),
+    method: 'per-printing-union-conflicts-unpriced',
+    conflictingLabels: [...conflicts].sort(),
+  };
   return { listings, method: 'per-printing-union' };
 }
 
@@ -191,7 +198,7 @@ export function listingSetForCardNumber(rawCardsByKey, cardNumber) {
  * @param required  card numbers the snapshot must cover
  * @param sources   [{ ref, commit, cards }] in priority order
  */
-export function extendFixture(existing, required, sources) {
+export function extendFixture(existing, required, sources, { omitConflicts = false } = {}) {
   const cards = { ...existing.cards };
   const missing = required.filter((n) => !Array.isArray(cards[n]));
   const supplements = (existing.supplements ?? []).map((s) => ({ ...s, cardNumbers: [...s.cardNumbers] }));
@@ -200,7 +207,7 @@ export function extendFixture(existing, required, sources) {
   for (const cardNumber of missing) {
     let hit = null;
     for (const source of sources) {
-      const found = listingSetForCardNumber(source.cards, cardNumber);
+      const found = listingSetForCardNumber(source.cards, cardNumber, { omitConflicts });
       if (found) { hit = { source, ...found }; break; }
     }
     if (!hit) { unresolved.push(cardNumber); continue; }
@@ -208,6 +215,10 @@ export function extendFixture(existing, required, sources) {
     const key = `${hit.source.commit}|${hit.method}`;
     if (!added.has(key)) added.set(key, { ref: hit.source.ref, commit: hit.source.commit, method: hit.method, cardNumbers: [] });
     added.get(key).cardNumbers.push(cardNumber);
+    if (hit.conflictingLabels?.length) {
+      const entry = added.get(key);
+      (entry.unpricedConflicts ??= []).push({ cardNumber, labels: hit.conflictingLabels });
+    }
   }
   if (unresolved.length > 0) {
     throw new Error(`no source database has a row for: ${unresolved.join(', ')}`);
@@ -225,14 +236,14 @@ export function extendFixture(existing, required, sources) {
 }
 
 /** The committed fixture extended from git refs (CLI: --extend --ref A [--ref B …]). */
-export function extendFixtureString({ refs, root = repoRoot } = {}) {
+export function extendFixtureString({ refs, root = repoRoot, omitConflicts = false } = {}) {
   const existing = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8'));
   const sources = refs.map((ref) => ({
     ref,
     commit: execFileSync('git', ['rev-parse', `${ref}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(),
     cards: JSON.parse(databaseAtRef(ref, root)).cards ?? {},
   }));
-  const next = extendFixture(existing, fixtureCardNumbers(root), sources);
+  const next = extendFixture(existing, fixtureCardNumbers(root), sources, { omitConflicts });
   return `${JSON.stringify(next, null, 2)}\n`;
 }
 

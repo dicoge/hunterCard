@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Platform,
+  TextInput,
 } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
 import type { DrawerNavigationProp } from '@react-navigation/drawer';
@@ -49,6 +50,7 @@ import {
   filterEventsByColor,
   type EventHighlight,
 } from '../utils/tournamentSummary';
+import { filterTournamentReports, observedTournamentCoverage, NO_TOURNAMENT_FILTERS, type PlacementFilter } from '../utils/tournamentExplore';
 import ObservedShareDonut from '../components/ObservedShareDonut';
 import ObservedShareBar from '../components/ObservedShareBar';
 import { useDeckStore } from '../store/deckStore';
@@ -145,6 +147,7 @@ export default function TournamentReportScreen() {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [sourceExpanded, setSourceExpanded] = useState(false);
+  const [filters, setFilters] = useState(NO_TOURNAMENT_FILTERS);
 
   useEffect(() => {
     let alive = true;
@@ -218,12 +221,15 @@ export default function TournamentReportScreen() {
       if (!draft) return;
       const deckId = importDeck(draft);
       setImported(draft.name);
-      navigation.navigate('DeckEditor', { screen: 'DeckDetail', params: { deckId } });
+      navigation?.navigate('DeckEditor', { screen: 'DeckDetail', params: { deckId } });
     },
     [catalog, priceRecords, importDeck, navigation],
   );
 
-  const reports = useMemo(() => reportsInScope(state), [state]);
+  const scopedReports = useMemo(() => reportsInScope(state), [state]);
+  const reports = useMemo(() => filterTournamentReports(scopedReports, filters), [scopedReports, filters]);
+  const observed = useMemo(() => observedTournamentCoverage(reports.flatMap(r => r.events)), [reports]);
+  const sources = useMemo(() => observedTournamentCoverage(scopedReports.flatMap(r => r.events)).sources, [scopedReports]);
   const model = useMemo(
     () => buildDonutModel(reports, scope, dimension),
     [reports, scope, dimension],
@@ -266,8 +272,8 @@ export default function TournamentReportScreen() {
     () =>
       reports.reduce(
         (acc, r) => ({
-          knownEvents: acc.knownEvents + r.coverage.knownEvents,
-          rankedDecks: acc.rankedDecks + r.coverage.rankedDecks,
+          knownEvents: acc.knownEvents + r.events.length,
+          rankedDecks: acc.rankedDecks + r.events.flatMap(e => e.decks).filter(d => d.rank != null).length,
         }),
         { knownEvents: 0, rankedDecks: 0 },
       ),
@@ -400,6 +406,49 @@ export default function TournamentReportScreen() {
 
         {hasData && (
           <>
+            <View style={styles.summaryCard} testID="tournament-explore">
+              <Text style={styles.summaryTitle}>{language === 'zh' ? '賽事與上位牌組搜尋' : '大会・上位デッキ検索'}</Text>
+              <TextInput
+                value={filters.query}
+                onChangeText={query => setFilters(f => ({ ...f, query }))}
+                placeholder={language === 'zh' ? '賽事、地區、推し、卡號或牌組碼' : '大会・地域・推し・カード番号・デッキコード'}
+                accessibilityLabel={language === 'zh' ? '搜尋賽事及牌組' : '大会・デッキ検索'}
+                placeholderTextColor={COLORS.textSecondary}
+                autoCapitalize="none"
+                style={[styles.eventCoverage, { borderWidth: 1, borderColor: COLORS.border, padding: 12, borderRadius: 8, color: COLORS.text }]}
+                testID="tournament-query"
+              />
+              <View style={styles.chipRow}>
+                {([['all', '全部名次', '全順位'], ['top8', '前八名', '上位8位'], ['champion', '冠軍', '優勝']] as const).map(([key, zh, ja]) => (
+                  <TouchableOpacity key={key} testID={`tournament-rank-${key}`} accessibilityRole="button" accessibilityState={{ selected: filters.placement === key }}
+                    onPress={() => setFilters(f => ({ ...f, placement: key as PlacementFilter }))} style={[styles.summaryChip, filters.placement === key && styles.summaryChipActive]}>
+                    <Text style={[styles.summaryChipText, filters.placement === key && styles.summaryChipTextActive]}>{language === 'zh' ? zh : ja}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <View style={styles.chipRow}>
+                {[['', 0] as [string, number], ...sources].map(([key, count]) => (
+                  <TouchableOpacity key={key || 'all'} accessibilityRole="button" accessibilityState={{ selected: filters.source === key }} testID={`tournament-source-${key || 'all'}`}
+                    onPress={() => setFilters(f => ({ ...f, source: key }))} style={[styles.summaryChip, filters.source === key && styles.summaryChipActive]}>
+                    <Text style={[styles.summaryChipText, filters.source === key && styles.summaryChipTextActive]}>{!key ? (language === 'zh' ? '全部來源' : '全出典') : key === 'bushi-navi' ? 'ブシナビ' : key === 'official-column' ? (language === 'zh' ? '官方專欄' : '公式コラム') : key}{key ? ` (${count})` : ''}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity accessibilityRole="button" testID="tournament-reset" onPress={() => { setFilters(NO_TOURNAMENT_FILTERS); setSelectedKey(null); setSelectedColor(null); }} style={styles.summaryChip}>
+                  <Text style={styles.summaryChipText}>{language === 'zh' ? '清除搜尋' : '検索解除'}</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.finePrint} testID="tournament-coverage-totals">
+                {language === 'zh' ? `最新已觀測賽事：${observed.latestDate || '日期未知'}｜${observed.events} 場・${observed.codes} 個不同牌組碼・${observed.verified} 副已驗證卡表・${observed.ranked} 筆公開名次` : `最新観測日：${observed.latestDate || '不明'}｜${observed.events} 大会・${observed.codes} コード・${observed.verified} 検証済デッキ・${observed.ranked} 公開順位`}
+              </Text>
+              {observed.placementShare.length > 0 && (
+                <View testID="tournament-placement-share">
+                  <Text style={styles.summarySectionTitle}>{language === 'zh' ? '公開名次推し占比（非勝率）' : '公開順位の推し分布（勝率ではない）'}</Text>
+                  {observed.placementShare.map(row => <Text key={row.oshi || '?'} style={styles.deckCards}>{row.oshi || t('common_unknown')}：{row.count}/{observed.ranked}（{(row.share * 100).toFixed(1)}%）</Text>)}
+                </View>
+              )}
+              <Text style={styles.finePrint}>{language === 'zh' ? '僅計公開並收錄的結果，重複牌組碼只算一副卡表。採用率以下方已驗證牌組為分母；無完整參賽牌組，不計勝率。' : '公開・収録済の結果のみ。デッキコードは重複除外。採用率は下の検証済デッキが分母。全参加デッキがないため勝率は算出しません。'}</Text>
+            </View>
+
             {/* ── 熱門卡 hero (Pen RxPbs): real top representative card ── */}
             {heroCard ? (
               <View
@@ -773,7 +822,7 @@ export default function TournamentReportScreen() {
                     <View key={d.deckId} style={styles.deckRow} testID={`deck-${d.deckId}`}>
                       <View style={styles.deckHead}>
                         <Text style={styles.deckArchetype}>
-                          {d.archetypeLabel ?? t('tournament_unknown_deck')}
+                          {d.archetypeLabel ?? d.oshi ?? t('tournament_unknown_deck')}
                         </Text>
                         <Text style={styles.deckRank}>{d.rankLabel ?? t('tournament_rank_unavailable')}</Text>
                       </View>
@@ -785,6 +834,7 @@ export default function TournamentReportScreen() {
                           ? t('tournament_cards_count', { count: d.cards.length })
                           : t('tournament_cards_unavailable')}
                       </Text>
+                      {d.cardsVerified && <PublishedDeckCards deck={d} catalog={catalog} language={language} />}
                       <ImportAction deck={d} catalog={catalog} onImport={() => onImport(e, d)} />
                       {d.decklogCode ? (
                         <TouchableOpacity onPress={() => onOpen(d.sourceUrl)}>
@@ -844,6 +894,25 @@ export default function TournamentReportScreen() {
       </ScrollView>
     </View>
   );
+}
+
+function PublishedDeckCards({ deck, catalog, language }: { deck: DeckEntry; catalog: Map<string, DeckCard[]> | null; language: 'zh' | 'ja' }) {
+  const [expanded, setExpanded] = useState(false);
+  const { t } = useTranslation();
+  return <View>
+    <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded }} testID={`deck-cards-toggle-${deck.deckId}`} onPress={() => setExpanded(v => !v)}>
+      <Text style={styles.link}>{expanded ? (language === 'zh' ? '收起完整卡表' : 'デッキを閉じる') : (language === 'zh' ? '查看完整卡表（71 張）' : 'デッキ詳細（71枚）')}</Text>
+    </TouchableOpacity>
+    {expanded && <View testID={`deck-cards-list-${deck.deckId}`}>
+      {(['oshi','main','yell'] as const).map(zone => {
+        const cards = deck.cards.filter(c => c.zone === zone);
+        return <View key={zone}>
+          <Text style={styles.summarySectionTitle}>{t(`deck_zone_${zone}`)}（{cards.reduce((n,c) => n+c.count,0)}）</Text>
+          {cards.map(card => <Text key={`${card.cardNumber}:${card.version}`} style={styles.deckCards}>{pickCardName(card.cardNumber, language, catalog, t)} · {card.cardNumber} × {card.count}</Text>)}
+        </View>;
+      })}
+    </View>}
+  </View>;
 }
 
 function EventHighlightBlock({

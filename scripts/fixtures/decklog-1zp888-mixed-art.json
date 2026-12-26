@@ -1,0 +1,200 @@
+{
+  "provenance": {
+    "url": "https://decklog.bushiroad.com/system/app/api/view/1ZP888",
+    "sha256": "985ede06e48bb769b8ffa2f15e5d4fc1407fed5e8f4ae7c2bf9610416c9e097d"
+  },
+  "deck": {
+    "deck_id": "1ZP888",
+    "game_title_id": 9,
+    "p_list": [
+      {
+        "card_number": "hBP09-007",
+        "num": 1,
+        "type": 3,
+        "id": 3249,
+        "img": "hBP09/hBP09-007_OSR.png",
+        "rare": "OSR"
+      }
+    ],
+    "list": [
+      {
+        "card_number": "hBP04-043",
+        "num": 3,
+        "type": 1,
+        "id": 1929,
+        "img": "hPR/hBP04-043_P.png",
+        "rare": "P"
+      },
+      {
+        "card_number": "hBP09-077",
+        "num": 4,
+        "type": 1,
+        "id": 3319,
+        "img": "hBP09/hBP09-077_C.png",
+        "rare": "C"
+      },
+      {
+        "card_number": "hBP09-078",
+        "num": 4,
+        "type": 1,
+        "id": 3510,
+        "img": "hPR/hBP09-078_P.png",
+        "rare": "P"
+      },
+      {
+        "card_number": "hBP09-079",
+        "num": 3,
+        "type": 1,
+        "id": 3321,
+        "img": "hBP09/hBP09-079_C.png",
+        "rare": "C"
+      },
+      {
+        "card_number": "hBP09-079",
+        "num": 1,
+        "type": 1,
+        "id": 3466,
+        "img": "hBP09/hBP09-079_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hBP09-080",
+        "num": 3,
+        "type": 1,
+        "id": 3467,
+        "img": "hBP09/hBP09-080_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hBP09-081",
+        "num": 3,
+        "type": 1,
+        "id": 3370,
+        "img": "hPR/hBP09-081_P.png",
+        "rare": "P"
+      },
+      {
+        "card_number": "hBP09-082",
+        "num": 3,
+        "type": 1,
+        "id": 3468,
+        "img": "hBP09/hBP09-082_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hBP09-083",
+        "num": 3,
+        "type": 1,
+        "id": 3426,
+        "img": "hBP09/hBP09-083_SR.png",
+        "rare": "SR"
+      },
+      {
+        "card_number": "hBP03-088",
+        "num": 1,
+        "type": 1,
+        "id": 1138,
+        "img": "hBP03/hBP03-088_U.png",
+        "rare": "U"
+      },
+      {
+        "card_number": "hBP05-080",
+        "num": 2,
+        "type": 1,
+        "id": 1794,
+        "img": "hBP05/hBP05-080_U.png",
+        "rare": "U"
+      },
+      {
+        "card_number": "hBP06-090",
+        "num": 1,
+        "type": 1,
+        "id": 2091,
+        "img": "hBP06/hBP06-090_U.png",
+        "rare": "U"
+      },
+      {
+        "card_number": "hBP07-094",
+        "num": 2,
+        "type": 1,
+        "id": 2725,
+        "img": "hPR/hBP07-094_P.png",
+        "rare": "P"
+      },
+      {
+        "card_number": "hBP07-099",
+        "num": 1,
+        "type": 1,
+        "id": 2425,
+        "img": "hBP07/hBP07-099_C.png",
+        "rare": "C"
+      },
+      {
+        "card_number": "hBP09-105",
+        "num": 3,
+        "type": 1,
+        "id": 3371,
+        "img": "hPR/hBP09-105_P.png",
+        "rare": "P"
+      },
+      {
+        "card_number": "hBP01-104",
+        "num": 4,
+        "type": 1,
+        "id": 179,
+        "img": "hBP01/hBP01-104_C.png",
+        "rare": "C"
+      },
+      {
+        "card_number": "hBP05-074",
+        "num": 1,
+        "type": 1,
+        "id": 1899,
+        "img": "hBP05/hBP05-074_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hBP05-082",
+        "num": 1,
+        "type": 1,
+        "id": 1796,
+        "img": "hBP05/hBP05-082_U.png",
+        "rare": "U"
+      },
+      {
+        "card_number": "hBP09-095",
+        "num": 4,
+        "type": 1,
+        "id": 3475,
+        "img": "hBP09/hBP09-095_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hBP09-110",
+        "num": 3,
+        "type": 1,
+        "id": 3352,
+        "img": "hBP09/hBP09-110_U.png",
+        "rare": "U"
+      }
+    ],
+    "sub_list": [
+      {
+        "card_number": "hY06-001",
+        "num": 19,
+        "type": 2,
+        "id": 3109,
+        "img": "hEB01/hY06-001_S.png",
+        "rare": "S"
+      },
+      {
+        "card_number": "hY06-012",
+        "num": 1,
+        "type": 2,
+        "id": 3501,
+        "img": "hBP09/hY06-012_SY.png",
+        "rare": "SY"
+      }
+    ]
+  }
+}

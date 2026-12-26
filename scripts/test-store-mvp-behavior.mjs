@@ -142,11 +142,13 @@ const GATED_SCAN_SESSION_MARKERS = [
   ['ScanSessionPanel any price-like text (¥/NT$/$)', 'hasPriceLikeText'],
 ];
 const GATED_DECK_EDITOR_MARKERS = [
-  ['DeckEditor gap-price (marketData)', 'hasGapPrice'],
-  ['DeckEditor deck-gap-totals block (marketData)', 'hasGapTotals'],
-  ['DeckEditor gap-subtotal-JPY (marketData)', 'hasGapSubtotalJPY'],
   ['DeckEditor price-alert CTA (watchlist)', 'hasAlertOpen'],
-  ['DeckEditor "yuyu-tei.jp" source copy (marketData)', 'hasGapSourceCopy'],
+];
+const DECK_PLANNING_PRICE_MARKERS = [
+  ['per-row exact planning sell quote', 'hasGapPrice'],
+  ['gap totals', 'hasGapTotals'],
+  ['JPY subtotal', 'hasGapSubtotalJPY'],
+  ['public price source', 'hasGapSourceCopy'],
 ];
 
 // ── Must-retain markers. Card image / name / number / keyword / official
@@ -208,9 +210,13 @@ check('STORE_MVP=1: SearchResults retains card number', on.searchResult.hasCardN
 for (const [label, key] of GATED_DECK_EDITOR_MARKERS) {
   check(`STORE_MVP=1: DeckEditor hides ${label}`, on.deckEditor[key] === false, `got ${JSON.stringify(on.deckEditor[key])}`);
 }
+for (const [label, key] of DECK_PLANNING_PRICE_MARKERS) {
+  check(`STORE_MVP=1: DeckEditor retains ${label}`, on.deckEditor[key] === true);
+}
+
 check(
-  'STORE_MVP=1: DeckEditor gap panel uses store title (no 參考售價 claim)',
-  on.deckEditor.hasStoreTitle === true && on.deckEditor.hasEstimateTitle === false,
+  'STORE_MVP=1: DeckEditor gap panel uses the reference-planning sale quote title',
+  on.deckEditor.hasStoreTitle === false && on.deckEditor.hasEstimateTitle === true,
   `store=${on.deckEditor.hasStoreTitle} estimate=${on.deckEditor.hasEstimateTitle}`,
 );
 check('STORE_MVP=1: DeckEditor retains missing-card number for deck-editing help', on.deckEditor.hasCardNumber === true);
@@ -293,6 +299,9 @@ check('STORE_MVP=0: SearchResults retains card number', off.searchResult.hasCard
 for (const [label, key] of GATED_DECK_EDITOR_MARKERS) {
   check(`STORE_MVP=0: DeckEditor shows ${label}`, off.deckEditor[key] === true, `got ${JSON.stringify(off.deckEditor[key])}`);
 }
+for (const [label, key] of DECK_PLANNING_PRICE_MARKERS) {
+  check(`STORE_MVP=0: DeckEditor retains ${label}`, off.deckEditor[key] === true);
+}
 check(
   'STORE_MVP=0: DeckEditor gap panel uses estimate title (with 參考售價 claim)',
   off.deckEditor.hasEstimateTitle === true && off.deckEditor.hasStoreTitle === false,
@@ -348,9 +357,8 @@ for (const [label, key] of GATED_DECK_EDITOR_MARKERS) {
   );
 }
 check(
-  'STORE_MVP=1 vs =0: DeckEditor gap-panel title text swaps between store/estimate',
-  on.deckEditor.hasStoreTitle !== off.deckEditor.hasStoreTitle
-    && on.deckEditor.hasEstimateTitle !== off.deckEditor.hasEstimateTitle,
+  'STORE_MVP=1 vs =0: DeckEditor scoped planning reference title is retained',
+  on.deckEditor.hasEstimateTitle === true && off.deckEditor.hasEstimateTitle === true,
 );
 check(
   'STORE_MVP=1 vs =0: ScanSessionPanel header title text swaps between store/estimate',
