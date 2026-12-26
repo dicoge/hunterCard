@@ -38,7 +38,6 @@ import {
   Animated,
   useWindowDimensions,
   LayoutChangeEvent,
-  Platform,
 } from 'react-native';
 import { COLORS } from '../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -137,7 +136,7 @@ export default function ScanOverlay({
   const [overlaySize, setOverlaySize] = useState<{ width: number; height: number } | null>(null);
   const [controlsHeight, setControlsHeight] = useState(0);
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !window.visualViewport) return;
     const visual = window.visualViewport;
     const update = () => setVisualHeight(
       visual && visual.scale === 1 && visual.height > 0 ? Math.floor(visual.height) : undefined,

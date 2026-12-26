@@ -214,12 +214,43 @@ await test('wC1cO 繼續掃描 bar (Pen G3y9k) and 清除 keep their real sessio
     assert.ok(cont, '繼續掃描 bar renders');
     await act(async () => cont.click());
     assert.deepEqual(events, ['continue']);
+    assert.equal(container.querySelector('[data-testid="scan-session-continue"]'), null, 'continue actually collapses list');
+    await act(async () => container.querySelector('[data-testid="scan-session-header"]').click());
+    await flush();
 
     const clear = container.querySelector('[data-testid="scan-session-clear"]');
     assert.ok(clear, '清除 action renders');
     await act(async () => clear.click());
     await flush();
     assert.equal(useScanSessionStore.getState().cardCount, 0, '清除 really clears the session store');
+  } finally { await cleanup(); }
+});
+
+await test('real camera controlled session: populated collapsed list never covers scan controls; explicit open/close retains actual cards', async () => {
+  seedSession([CARD(1), CARD(2)]);
+  function CameraSession() {
+    const [expanded, setExpanded] = React.useState(false);
+    return React.createElement(React.Fragment, null,
+      React.createElement(ScanOverlay, overlayProps({ onOpenSession: () => setExpanded(true) })),
+      React.createElement(ScanSessionPanel, { expanded, onExpandedChange: setExpanded, onContinueScanning() {} }),
+    );
+  }
+  const { container, cleanup } = await render(React.createElement(CameraSession));
+  try {
+    const panel = () => container.querySelector('[data-testid="scan-session-panel"]');
+    const entry = () => container.querySelector('[data-testid="scan-session-entry"]');
+    assert.ok(entry().textContent.includes('2'), 'single existing badge preserves real count');
+    assert.equal(panel(), null, 'no duplicate bottom layer in live camera collapsed state');
+    await act(async () => entry().click());
+    assert.ok(panel(), 'explicit badge opens actual list');
+    assert.equal(container.querySelectorAll('[data-testid^="scan-session-item-"]').length, 2);
+    await act(async () => container.querySelector('[data-testid="scan-session-continue"]').click());
+    assert.equal(panel(), null, 'continue removes entire overlay');
+    assert.equal(useScanSessionStore.getState().cardCount, 2, 'return to scan keeps both cards');
+    await act(async () => entry().click());
+    await act(async () => container.querySelector('[data-testid="scan-session-header"]').click());
+    assert.equal(panel(), null, 'header closes entire overlay too');
+    assert.ok(entry().textContent.includes('2'));
   } finally { await cleanup(); }
 });
 

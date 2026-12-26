@@ -4,6 +4,7 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
 import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
+import {chromaticNumber,chromaticReference,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
 import type {ArtworkIndex as Index} from './artworkIndexContract';
 import {createArtworkIndexRefresh} from './artworkIndexRefresh';
 import {artworkIndexPlatform} from './artworkIndexPlatform';
@@ -15,12 +16,13 @@ function decode(s:string):Uint8Array{
 }
 let cached:Reference[]|null=null;
 let regionalCache:RegionalReference[]|null=null;
+let chromaticCache:ChromaticReference[]|null=null;
 let activeIndex=indexJson as Index;
 let activeSha:string|null=null;
 const platform=artworkIndexPlatform();
 export function applyArtworkIndex(index:Index,sha:string):void{
  if(activeSha===sha)return;
- activeIndex=index;activeSha=sha;cached=null;regionalCache=null;
+ activeIndex=index;activeSha=sha;cached=null;regionalCache=null;chromaticCache=null;
 }
 const loader=platform?createArtworkIndexRefresh(platform,applyArtworkIndex,Date.now,indexJson.entries.length):null;
 /** Warm the public index asynchronously; never wait for network to scan. */
@@ -45,15 +47,41 @@ function prepareRegional(i:Index):RegionalReference[]{
  }
  return out;
 }
+function prepareChromatic(i:Index):ChromaticReference[]{
+ if(i.version!==1||i.width!==12||i.height!==16)return [];
+ const out:ChromaticReference[]=[];
+ for(const [number,,data] of i.entries){
+  const bytes=decode(data);if(bytes.length!==576)continue;
+  const ref=chromaticReference(number,Float32Array.from(bytes,v=>v/255));if(ref)out.push(ref);
+ }
+ return out;
+}
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
-export function localArtworkSuggestions(a:Artwork):LocalArtworkSuggestion[]{
+export type PreviewArtworkGeometry={hasCard:true;bounds?:ArtworkBounds};
+export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometry):LocalArtworkSuggestion[]{
  const q=queryVectors(a);
  cached??=prepare(activeIndex);
  const ranked=rankArtwork(q,cached);
  const matches=numberSuggestions(ranked);
  if(!matches.length){
    regionalCache??=prepareRegional(activeIndex);
-   const number=regionalNumber(a,regionalCache);
+   let number=regionalNumber(a,regionalCache);
+   // Only the live padded preview can authorize this extra candidate-only
+   // path. Album and native retain their original behavior. Bounds are mapped
+   // from the independently detected card outline, not guessed from its art.
+   if(!number&&preview?.hasCard===true){
+     const cropped=preview.bounds&&cropValidatedArtwork(a,preview.bounds);
+     if(cropped){
+       const croppedMatches=numberSuggestions(rankArtwork(queryVectors(cropped),cached));
+       if(croppedMatches.length===1)number=croppedMatches[0].ref.number;
+     }
+     if(!number){
+       chromaticCache??=prepareChromatic(activeIndex);
+       const original=chromaticNumber(a,chromaticCache);
+       const refined=cropped?chromaticNumber(cropped,chromaticCache):null;
+       number=original&&refined&&original!==refined?null:original??refined;
+     }
+   }
    // Glare evidence is number-only. No fast bypass, no printing preference.
    return number?[{number,officialArtUrls:[]}]:[];
  }

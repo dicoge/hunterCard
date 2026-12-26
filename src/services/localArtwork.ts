@@ -99,7 +99,7 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
   } catch { return null; }
 }
 
-export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
+export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal, _preview?: import('./robustArtworkSuggestions').PreviewArtworkGeometry): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
   if (!/^(file|content):/.test(uri) || signal?.aborted) return [];
   try {
     const core = require('expo-modules-core');

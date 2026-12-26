@@ -686,6 +686,9 @@ jobs:
       - name: Local-first artwork evidence and native adapter
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-local-first-scan.mjs
 
+      - name: Verify number-only chromatic foil recovery and withheld negatives
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-chromatic-foil-consensus.mjs
+
       - name: Web camera bounded source probe, foil and movement
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-frame-probe.mjs
 
@@ -781,6 +784,8 @@ jobs:
           node scripts/copy-assets.js
           node scripts/verify-scan-mobile-layout.cjs
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --marine-exposure
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-exposure
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 
       - name: Check for console.log statements
         run: |

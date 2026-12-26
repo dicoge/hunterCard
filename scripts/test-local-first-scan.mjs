@@ -144,6 +144,26 @@ for(const packed of marine.rgbaZlib){
  assert.deepEqual(glareSuggestions(photo),[{number:marine.number,officialArtUrls:[]}],'regional fallback only proposes number, no printing or quick OCR bypass');
  assert.equal(regionalNumber(photo,withheld),null,'withhold true number: do not suggest another card');
 }
+// Exact official SR artwork must be in the current catalog gallery. Unlike
+// generic thumbnail evidence, this source is the distinct hCO03 illustration.
+const laplus=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-laplus-public.json',import.meta.url),'utf8'));
+assert.ok(index.some(([number,id])=>number===laplus.number&&id==='official:'+laplus.source));
+const laplusPixels=inflateSync(Buffer.from(laplus.rgbaZlib,'base64'));
+const noLaplusGallery=gallery.filter(r=>r.number!==laplus.number);
+const noLaplusRegional=index.filter(([number])=>number!==laplus.number).map(([number,,b64])=>regionalReference(number,Float32Array.from(Buffer.from(b64,'base64'),v=>v/255))).filter(Boolean);
+for(const strength of [0,.35,.75]){
+ const pixels=Uint8Array.from(laplusPixels,(v,k)=>{
+  if(k%4===3)return v;
+  const x=(k>>2)%laplus.width,y=Math.floor((k>>2)/laplus.width);
+  const alpha=Math.min(.95,strength*.25+Math.max(0,strength*(1-Math.abs(x+y*.7-143)/18))*Math.max(0,y-60)/80);
+  return Math.round(v*(1-alpha)+255*alpha);
+ });
+ const photo={width:laplus.width,height:laplus.height,pixels};
+ assert.deepEqual(glareSuggestions(photo).map(r=>r.number),[laplus.number],'source-backed Laplus card under synthetic foil reflection');
+ assert.deepEqual(numberSuggestions(rankArtwork(queryVectors(photo),noLaplusGallery)),[],'withhold true number: no false whole-image candidate');
+ assert.equal(regionalNumber(photo,noLaplusRegional),null,'withhold true number: no false regional candidate');
+}
+console.log('Exact official Laplus SR artwork and synthetic lower-half glare (three levels, withheld controls): PASS');
 const detailBytes=Buffer.alloc(300*420*4,129);
 const detail={width:300,height:420,rgbaB64:detailBytes.toString('base64')};
 assert.deepEqual(nativeDetailedSampleArtwork(detail)?.pixels,new Uint8Array(detailBytes),'bounded packed native image roundtrip');

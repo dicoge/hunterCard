@@ -70,9 +70,10 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
         assert.equal(await page.$eval(selector("scan-mode-"+mode), e=>e.getAttribute("aria-selected")), "true", "mode must actually select");
         const geometry = await page.evaluate(ids=>{
           const rect=id=>document.querySelector('[data-testid="'+id+'"]').getBoundingClientRect().toJSON();
-          return { controls:ids.map(id=>({id,...rect(id)})), frame:rect('scan-frame'), bottom:rect('scan-bottom-controls'), height:window.visualViewport.height,width:window.innerWidth };
+          return { controls:ids.map(id=>{const r=rect(id);const el=document.querySelector('[data-testid="'+id+'"]');return {id,...r,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}), frame:rect('scan-frame'), bottom:rect('scan-bottom-controls'), height:window.visualViewport.height,width:window.innerWidth };
         },ids);
         for(const r of geometry.controls){
+          assert.ok(r.hit,'control is occluded: '+JSON.stringify(r));
           assert.ok(r.height>=44 && r.width>=44, 'touch target: '+JSON.stringify(r));
           assert.ok(r.left>=0 && r.right<=geometry.width+0.5 && r.top>=0 && r.bottom<=geometry.height+0.5, 'control clipped: '+JSON.stringify({r,width,height,visible,mode}));
         }
