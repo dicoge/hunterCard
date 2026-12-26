@@ -10,6 +10,7 @@ import { useTranslation } from '../i18n';
 export interface WebCameraHandle {
   takePictureAsync: (options?: { quality?: number; crop?: {x:number;y:number;width:number;height:number}; maxDimension?:number }) => Promise<{ uri: string } | null>;
   retry: () => void;
+  stop: () => void;
 }
 
 interface WebCameraProps {
@@ -123,6 +124,12 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
       const quality = options?.quality ?? 0.8;
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
       return { uri: dataUrl };
+    },
+    stop: () => {
+      cameraIdRef.current++;
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      if (videoRef.current) { videoRef.current.pause(); videoRef.current.srcObject = null; }
     },
     retry: () => {
       if (streamRef.current) {
