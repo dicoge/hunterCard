@@ -55,6 +55,39 @@ export default async function handler(request: Request) {
   }
 
   const url = new URL(request.url);
+  // Device-side scan artwork comparisons request ONLY already-known official
+  // reference paths. No user image bytes, no arbitrary host, no guessed version.
+  const officialPath = url.searchParams.get('officialPath');
+  if (officialPath !== null) {
+    if (request.method !== 'GET' || !/^\/wp-content\/images\/cardlist\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(png|jpe?g)$/i.test(officialPath)) {
+      return new Response('Invalid reference path', { status: 400 });
+    }
+    try {
+      const res = await fetch('https://hololive-official-cardgame.com' + officialPath, { redirect: 'error', signal: request.signal });
+      const contentType = res.headers.get('content-type')?.split(';')[0];
+      if (!res.ok || !contentType || !['image/png', 'image/jpeg'].includes(contentType)) return new Response('Missing reference', { status: 404 });
+      const size = Number(res.headers.get('content-length'));
+      if (size > 3 * 1024 * 1024) return new Response('Reference too large', { status: 413 });
+      const reader = res.body?.getReader();
+      if (!reader) return new Response('Missing reference', { status: 404 });
+      let length = 0;
+      const chunks: Uint8Array[] = [];
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > 3 * 1024 * 1024) {
+          await reader.cancel();
+          return new Response('Reference too large', {status:413});
+        }
+        chunks.push(value);
+      }
+      const bytes = new Uint8Array(length);
+      let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.byteLength; }
+      return new Response(bytes, { headers: { 'Content-Type': contentType, 'Cache-Control': 'public, max-age=86400' } });
+    } catch { return new Response('Reference unavailable', { status: 502 }); }
+  }
   const cardNumber = url.searchParams.get('card');
 
   if (!cardNumber) {

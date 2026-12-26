@@ -197,7 +197,7 @@ await test('ScanScreen: gate delegates to canScanWithRemaining; no guest lockout
   assert.doesNotMatch(s, /logout\(\)/, 'blocked prompt must not log the guest out');
 });
 
-await test('ScanScreen: quota is charged only on committed cards, before recording', () => {
+await test('ScanScreen: cloud quota is charged only on committed cloud cards, before recording', () => {
   const s = src('src/screens/ScanScreen.tsx');
   const sites = [...s.matchAll(/incrementScan\(\)/g)].length;
   assert.equal(sites, 2, 'only commitCard and the explicit "add another" button charge');
@@ -205,7 +205,8 @@ await test('ScanScreen: quota is charged only on committed cards, before recordi
   assert.ok(commit.indexOf('incrementScan()') < commit.indexOf('addCard(card)'), 'charge before add');
   assert.ok(commit.indexOf('existing.some') < commit.indexOf('incrementScan()'), 'duplicate does not charge');
   const addAnother = s.slice(s.indexOf("bypasses dedup but"), s.indexOf("addCard(lastScannedCard, { force: true })"));
-  assert.match(addAnother, /if \(!incrementScan\(\)\) \{\s*promptScanBlocked\(\);\s*return;/);
+  assert.match(addAnother, /if \(!LOCAL_FIRST_SCAN && !incrementScan\(\)\) \{\s*promptScanBlocked\(\);\s*return;/);
+  assert.match(commit, /roundUsesCloudCredit.current && !incrementScan\(\)/);
   // Recognition failure / cancel paths (captureAndRecognize, gallery pick) never
   // call incrementScan directly — they reach commitCard only on a confirmed card.
   const capture = s.slice(s.indexOf('const captureAndRecognize = async'), s.indexOf('const handleScan = '));

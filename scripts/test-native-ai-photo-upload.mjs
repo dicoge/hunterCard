@@ -216,12 +216,14 @@ await check('ScanScreen wires the gate before every upload path (camera, gallery
   assert.ok(gallery.includes('await requestPhotoUploadConsent()'), 'gallery must ask before picking');
   const captureStart = scan.indexOf('const captureAndRecognize');
   const capture = scan.slice(captureStart, scan.indexOf('takePictureAsync', captureStart));
-  assert.ok(capture.includes('if (!hasUploadConsent()) return;'), 'auto-scan / capture must not upload without consent');
+  assert.ok(capture.includes('if (!LOCAL_FIRST_SCAN && !hasUploadConsent()) return;'), 'auto-scan / capture must not upload without consent');
   // v41 native automatic capture: its silent on-device probes (and so any trigger) also
   // wait for the accepted disclosure.
   const probeStart = scan.indexOf('const probeAllowed = ');
   assert.ok(probeStart > 0, 'native auto-capture probe gate not found');
-  assert.ok(scan.slice(probeStart, scan.indexOf(';', probeStart)).includes('hasUploadConsent()'), 'native auto probes must wait for consent');
+  assert.ok(scan.slice(probeStart, scan.indexOf(';', probeStart)).includes('hasUploadConsent()'), 'legacy native auto probes must wait for consent');
+  const retry = scan.slice(scan.indexOf('const retryRecognition'), scan.indexOf('const handleScan = ',scan.indexOf('const retryRecognition')));
+  assert.ok(retry.indexOf('await requestPhotoUploadConsent()') < retry.indexOf('runWebCameraScan'), 'explicit cloud retry gated by consent before upload');
   assert.ok(/takePictureAsync\(\{\s*quality: 0\.7,\s*base64: true,/.test(scan), 'native capture must request bytes');
   // Behaviour (blur / close / late result through the real navigator) is proven by
   // scripts/test-scan-cancel-lifecycle.mjs; this only pins that commitCard keeps the guard.
@@ -247,7 +249,7 @@ await check('in-app disclosure (zh + ja) names our server and Google Gemini, and
 });
 
 await check('privacy policy (zh + en) states the mobile upload and drops the on-device claim', () => {
-  for (const claim of ['手機 App（iOS / Android）與網頁版皆會上傳影像', 'The image is uploaded on mobile (iOS / Android) as well as on the web']) {
+  for (const claim of ['舊版手機 App（iOS / Android，含 v54）與使用舊辨識流程的網頁版皆會上傳影像', 'The image is uploaded on legacy mobile (iOS / Android, including v54) and web builds using the legacy scan flow']) {
     assert.ok(privacy.includes(claim), `missing: ${claim}`);
   }
   for (const stale of ['卡牌影像都不會離開您的裝置', 'the card image never leaves your device', '手機 App 的辨識在裝置端完成', 'On the mobile App recognition runs on-device']) {

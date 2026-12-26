@@ -698,6 +698,12 @@ export const zh = {
   // Scan flow
   scan_duplicate_title: '已在清單中',
   scan_duplicate_body: '{{name}} 已在本次掃描清單，未重複加入。',
+  scan_local_recognizing: '裝置本機辨識中…',
+  scan_evidence_local_art: '本機官方卡圖比對',
+  scan_cloud_fallback: '改用雲端 AI 辨識（需同意上傳）',
+  scan_local_quota_remaining: '雲端 AI 剩餘 {{count}}/50 · 本機不限次',
+  scan_local_quota_exhausted: '雲端 AI 額度用完 · 本機不限次',
+  scan_local_quota_body: '本月 50 次雲端 AI 額度已用完。本機辨識可繼續使用，下個月雲端額度會重置。',
   scan_quota_title: '掃描額度已用完',
   scan_quota_body: '本月 50 張免費掃描額度已用完（訪客與免費會員共用此裝置的額度），下個月會重置。',
   scan_quota_premium_body: '本月 50 張免費掃描額度已用完。升級訂閱即可無限掃描。',

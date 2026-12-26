@@ -83,9 +83,9 @@ await test('no stale "sync is off / coming soon" statement anywhere on the page'
 
 await test('photo statements match the recognition flow and privacy.html: uploaded after consent on mobile AND web; the automatic scan\'s local probe is never uploaded and is deleted', () => {
   assert.ok(!faq.includes('不會離開您的裝置'), 'no "photos never leave the device" claim');
-  assert.ok(faq.includes('同意後，用於辨識的照片會經 HTTPS 傳到我們的伺服器，再交給 Google Gemini 辨識，手機 App 與網頁版相同'));
+  assert.ok(faq.includes('雲端辨識的照片會在同意後經 HTTPS 傳到我們的伺服器，再交給 Google Gemini 辨識'));
   assert.ok(faq.includes('偵測用的暫存照片不會上傳，每次偵測後就刪除'));
-  assert.ok(privacy.includes('手機 App（iOS / Android）與網頁版皆會上傳影像'), 'privacy says the same (mobile + web upload)');
+  assert.ok(privacy.includes('舊版手機 App（iOS / Android，含 v54）與使用舊辨識流程的網頁版皆會上傳影像'), 'privacy says the same (mobile + web upload)');
   assert.ok(privacy.includes('偵測照片與裁切檔<strong>不會上傳</strong>'), 'privacy says the same (probe local)');
 });
 
@@ -102,7 +102,7 @@ await test('Google sign-in: both CTAs make no coming-soon claim, never mention A
 });
 
 await test('pricing: free 50 scans/month per device shared by visitors and free members; no future payment-platform promise; subscriptions not open', () => {
-  assert.ok(faq.includes('每月 50 次卡片辨識掃描免費提供，訪客與免費會員共用同一裝置的額度'));
+  assert.ok(faq.includes('每月 50 次雲端辨識免費提供，訪客與免費會員共用同一裝置的額度'));
   assert.ok(faq.includes('訂閱與 App 內購目前尚未開放'));
   for (const p of ['Stripe', 'Store API', '金流']) assert.ok(!text.includes(p), `no "${p}" promise`);
 });

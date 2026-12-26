@@ -693,6 +693,12 @@ export const ja: Record<keyof typeof zh, string> = {
   // Scan flow
   scan_duplicate_title: '追加済みです',
   scan_duplicate_body: '{{name}} は今回のスキャン一覧に追加済みです。重複追加はしません。',
+  scan_local_recognizing: '端末内で認識中…',
+  scan_evidence_local_art: '端末内の公式カード画像照合',
+  scan_cloud_fallback: 'クラウド AI で認識（画像送信の同意が必要）',
+  scan_local_quota_remaining: 'クラウド AI {{count}}/50・端末内は無制限',
+  scan_local_quota_exhausted: 'クラウド AI 上限・端末内は無制限',
+  scan_local_quota_body: '今月のクラウド AI 50 回の上限に達しました。端末内認識は引き続き利用できます。',
   scan_quota_title: 'スキャン上限に達しました',
   scan_quota_body: '今月の無料スキャン上限（50枚）に達しました（ゲストと無料会員はこの端末の上限を共有します）。翌月にリセットされます。',
   scan_quota_premium_body: '今月の無料スキャン上限（50枚）に達しました。アップグレードすると無制限でスキャンできます。',

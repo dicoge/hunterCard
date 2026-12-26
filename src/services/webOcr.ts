@@ -27,7 +27,7 @@ export async function recognizeTextWeb(imageUri: string): Promise<{ text: string
 }
 
 /**
- * 從圖片中裁切卡號區域（底部 20%，左右各留 10% 邊距）
+ * 從圖片中裁切卡號區域（底部 20%，保留右側邊緣）
  * hololive 卡牌的卡號固定印在卡片右下角，裁切後送 OCR 可大幅減少雜訊干擾。
  * @returns data URI of the cropped region
  */
@@ -43,19 +43,20 @@ async function cropCardNumberArea(imageUri: string): Promise<string> {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Failed to get 2D context for cropping');
 
-  const w = Math.min(img.width, 2048);
-  const h = Math.min(img.height, 2048);
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
 
   // 裁切區域：底部 20%，左右各裁 10%
-  const cropX = Math.round(w * 0.1);
+  const cropX = Math.round(w * 0.03);
   const cropY = Math.round(h * 0.8);
-  const cropW = Math.round(w * 0.8);
+  const cropW = w - cropX;
   const cropH = Math.round(h * 0.2);
 
-  canvas.width = cropW;
-  canvas.height = cropH;
+  const scale = Math.min(4, 2048 / Math.max(cropW, cropH));
+  canvas.width = Math.max(1, Math.round(cropW * scale));
+  canvas.height = Math.max(1, Math.round(cropH * scale));
 
-  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
   try {
     return canvas.toDataURL('image/png');
   } catch {
@@ -74,8 +75,73 @@ function extractCardId(text: string): string | null {
  * 卡號優先 OCR：先裁切底部區域找卡號，再 fallback 到全圖 OCR
  * @returns cardId 找到的卡號（如 hBP04-005），或 null；rawText 為 OCR 原始文字
  */
-export async function recognizeCardNumber(imageUri: string): Promise<{ cardId: string | null; rawText: string }> {
+// Reuse one Latin worker between scans. A slow initial model download is shared
+// rather than spawning another worker on each tap. Idle worker releases memory.
+let latinWorker: Promise<any> | null = null;
+let latinBusy = false;
+let latinIdle: ReturnType<typeof setTimeout> | null = null;
+function getLatinWorker(t: any): Promise<any> {
+  if (latinIdle) { clearTimeout(latinIdle); latinIdle=null; }
+  if (!latinWorker) {
+    const created=t.createWorker('eng') as Promise<any>;
+    latinWorker=created;
+    void created.catch(()=>{if(latinWorker===created)latinWorker=null;});
+  }
+  return latinWorker;
+}
+function disposeLatinWorker(owner: Promise<any>): void {
+  if(latinWorker!==owner)return;
+  latinWorker=null;
+  if(latinIdle){clearTimeout(latinIdle);latinIdle=null;}
+  void owner.then(w=>w.terminate()).catch(()=>{});
+}
+function releaseLatinWorker(owner: Promise<any>): void {
+  if(latinWorker!==owner)return;
+  if(latinIdle)clearTimeout(latinIdle);
+  latinIdle=setTimeout(()=>{if(!latinBusy)disposeLatinWorker(owner);},45000);
+}
+export async function recognizeCardNumber(imageUri: string, language = 'jpn+eng', signal?: AbortSignal): Promise<{ cardId: string | null; rawText: string }> {
   const t = await getTesseract();
+
+  if (language === 'eng') {
+    // Local-first card numbers are Latin. One crop/one cached worker, with bounded
+    // cancellation and no second full-frame OCR pass on a miss.
+    if(latinBusy || signal?.aborted)return {cardId:null,rawText:''};
+    latinBusy=true;
+    let owner:Promise<any>|undefined;
+    let worker:any=null;
+    let stopped=false;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let abort:(()=>void)|undefined;
+    try {
+      const work=async()=>{
+        const cropped=await cropCardNumberArea(imageUri).catch(()=>imageUri);
+        if(stopped||signal?.aborted)return {cardId:null,rawText:''};
+        owner=getLatinWorker(t);
+        worker=await owner;
+        if(stopped||signal?.aborted)return {cardId:null,rawText:''};
+        const result=await worker.recognize(cropped);
+        return {cardId:extractCardId(result.data.text),rawText:result.data.text};
+      };
+      return await Promise.race([work(),new Promise<{cardId:null;rawText:string}>(resolve=>{
+        abort=()=>{stopped=true;resolve({cardId:null,rawText:''});};
+        timer=setTimeout(abort,6500);
+        signal?.addEventListener('abort',abort,{once:true});
+      })]);
+    } catch {
+      stopped=true;return {cardId:null,rawText:''};
+    } finally {
+      if(timer)clearTimeout(timer);
+      if(abort)signal?.removeEventListener('abort',abort);
+      latinBusy=false;
+      // During active recognition, kill the timed-out worker. During model load
+      // retain the pending initialization so the next tap does not start another.
+      if(owner){
+        if(stopped&&worker)disposeLatinWorker(owner);else releaseLatinWorker(owner);
+      }
+      stopped=true;
+    }
+  }
 
   // Step 1: 裁切底部區域，對裁切區跑 OCR
   let croppedUri: string;
@@ -83,11 +149,11 @@ export async function recognizeCardNumber(imageUri: string): Promise<{ cardId: s
     croppedUri = await cropCardNumberArea(imageUri);
   } catch (e) {
     console.warn('[webOcr] crop failed, falling back to full image:', e);
-    const full = await t.recognize(imageUri, 'jpn+eng');
+    const full = await t.recognize(imageUri, language);
     return { cardId: extractCardId(full.data.text), rawText: full.data.text };
   }
 
-  const croppedResult = await t.recognize(croppedUri, 'jpn+eng', {
+  const croppedResult = await t.recognize(croppedUri, language, {
     logger: (info: any) => {
       if (info.status === 'recognizing text') {
         console.log(`[webOcr][crop] progress: ${Math.round(info.progress * 100)}%`);
@@ -104,7 +170,7 @@ export async function recognizeCardNumber(imageUri: string): Promise<{ cardId: s
   // Step 3: Fallback — 對全圖做 OCR 並提取卡號
   console.log('[webOcr] no card number in cropped area, falling back to full image OCR');
   try {
-    const fullResult = await t.recognize(imageUri, 'jpn+eng');
+    const fullResult = await t.recognize(imageUri, language);
     return { cardId: extractCardId(fullResult.data.text), rawText: fullResult.data.text };
   } catch (e) {
     console.warn('[webOcr] fallback OCR failed:', e);

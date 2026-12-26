@@ -18,6 +18,7 @@ import { useTranslation } from '../i18n';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
 import type { ScanPresentation } from '../services/scanPresentation';
 import { LOCAL_OCR_EVIDENCE } from '../services/scanPresentation';
+import { LOCAL_ART_EVIDENCE } from '../services/localScan';
 import type { CardInfo } from '../services/cardRecognition';
 
 export interface ScanMatchSheetProps {
@@ -29,6 +30,7 @@ export interface ScanMatchSheetProps {
   onRetake: () => void;
   /** No-match 「重試」: end this round and start a new capture (v41). */
   onRetry?: () => void;
+  onCloudFallback?: () => void;
   preferredCurrency?: string;
   preferredLanguage?: string;
 }
@@ -41,6 +43,7 @@ export default function ScanMatchSheet({
   onManualSearch,
   onRetake,
   onRetry,
+  onCloudFallback,
   preferredCurrency = 'TWD',
   preferredLanguage = 'zh',
 }: ScanMatchSheetProps) {
@@ -63,6 +66,7 @@ export default function ScanMatchSheet({
 
   const evidenceText = (card: CardInfo, evidence: string[]): string => evidence
     .map((e) => {
+      if (e === LOCAL_ART_EVIDENCE) return t('scan_evidence_local_art');
       if (e === LOCAL_OCR_EVIDENCE) return t('scan_evidence_local');
       if (e.startsWith('cardNumber')) return t('scan_evidence_number', { number: card.cardNumber });
       if (e === 'rarity') return t('scan_evidence_rarity', { rarity: card.rarity });
@@ -137,6 +141,11 @@ export default function ScanMatchSheet({
       <Text style={styles.title}>{t('scan_failed_title')}</Text>
       {/* v41: a short reason + 重試／取消 (same pair as the service-failure panel).
           重試 starts a new capture; 取消 ends this round (nothing sent, nothing used). */}
+      {onCloudFallback ? (
+        <TouchableOpacity style={styles.secondary} onPress={onCloudFallback} accessibilityRole="button" testID="scan-match-cloud">
+          <Text style={styles.secondaryText}>{t('scan_cloud_fallback')}</Text>
+        </TouchableOpacity>
+      ) : null}
       <TouchableOpacity style={styles.primary} onPress={onRetry ?? onRetake} accessibilityRole="button" testID="scan-match-retry">
         <Text style={styles.primaryText}>{t('scan_retry_recognition')}</Text>
       </TouchableOpacity>

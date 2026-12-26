@@ -3,6 +3,9 @@
 // fires whenever it is allowed to (scripts/test-scan-v39-web-autoscan.mjs).
 export function analyzeFrameWithStability() {
   const stable = globalThis.__frameStable !== false;
-  return { isStable: stable, confidence: stable ? 0.99 : 0.2, hasCard: true };
+  return { isStable: stable, confidence: stable ? 0.99 : 0.2, hasCard: stable, signature: Array(48).fill(stable ? 0.55 : 0.15) };
 }
 export function resetAutoScan() {}
+export function frameDistance(a,b){return Math.abs(a[0]-b[0]);}
+
+export const analyzeFrame=analyzeFrameWithStability;

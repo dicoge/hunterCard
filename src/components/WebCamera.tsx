@@ -8,7 +8,7 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from '../i18n';
 
 export interface WebCameraHandle {
-  takePictureAsync: (options?: { quality?: number }) => Promise<{ uri: string } | null>;
+  takePictureAsync: (options?: { quality?: number; crop?: {x:number;y:number;width:number;height:number}; maxDimension?:number }) => Promise<{ uri: string } | null>;
   retry: () => void;
 }
 
@@ -26,21 +26,27 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
   const { t, language } = useTranslation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const readyNotifiedRef = useRef(false);
   const cameraIdRef = useRef(0); // 避免 async race condition
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  // 使用給定的 stream（不呼叫 getUserMedia）
+  // A stream object does not mean a drawable frame exists (Safari metadata
+  // arrives later). Signal readiness once dimensions are known and video can play.
+  const notifyReady = () => {
+    const video=videoRef.current;
+    if (!video?.videoWidth || !video.videoHeight || readyNotifiedRef.current) return;
+    readyNotifiedRef.current=true; setReady(true); setError(null); props.onCameraReady?.();
+  };
   const useStream = (stream: MediaStream) => {
     streamRef.current = stream;
+    readyNotifiedRef.current=false;setReady(false);setError(null);
     if (videoRef.current) {
-      videoRef.current.srcObject = stream;
-      videoRef.current.play();
+      videoRef.current.srcObject=stream;
+      void Promise.resolve(videoRef.current.play()).then(notifyReady).catch(()=>{ /* canplay may arrive later */ });
+      notifyReady();
     }
-    setReady(true);
-    setError(null);
-    if (props.onCameraReady) props.onCameraReady();
   };
 
   const startCamera = async (facingMode: 'user' | 'environment') => {
@@ -82,11 +88,10 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
     if (props.initialStream && !initialStreamUsed.current) {
       initialStreamUsed.current = true;
       useStream(props.initialStream);
-      return;
+    } else {
+      const mode = props.facing === 'front' ? ('user' as const) : ('environment' as const);
+      void startCamera(mode);
     }
-
-    const mode = props.facing === 'front' ? ('user' as const) : ('environment' as const);
-    startCamera(mode);
     return () => {
       cameraIdRef.current++; // 標記取消進行中的 getUserMedia
       if (streamRef.current) {
@@ -97,13 +102,15 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
   }, [props.facing, retryCount]);
 
   useImperativeHandle(ref, () => ({
-    takePictureAsync: async (options?: { quality?: number }) => {
+    takePictureAsync: async (options?: { quality?: number; crop?: {x:number;y:number;width:number;height:number}; maxDimension?:number }) => {
       const video = videoRef.current;
       if (!video || !video.videoWidth) return null;
 
       const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      const crop = options?.crop ?? {x:0,y:0,width:video.videoWidth,height:video.videoHeight};
+      const scale=Math.min(1,(options?.maxDimension ?? 2048)/Math.max(crop.width,crop.height));
+      canvas.width = Math.max(1,Math.round(crop.width*scale));
+      canvas.height = Math.max(1,Math.round(crop.height*scale));
       const ctx = canvas.getContext('2d');
       if (!ctx) return null;
 
@@ -111,7 +118,7 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
         ctx.translate(canvas.width, 0);
         ctx.scale(-1, 1);
       }
-      ctx.drawImage(video, 0, 0);
+      ctx.drawImage(video,crop.x,crop.y,crop.width,crop.height,0,0,canvas.width,canvas.height);
 
       const quality = options?.quality ?? 0.8;
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
@@ -132,6 +139,8 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
     <View style={[styles.wrapper, props.style]}>
       <video
         ref={videoRef}
+        onLoadedData={notifyReady}
+        onCanPlay={notifyReady}
         autoPlay
         playsInline
         muted

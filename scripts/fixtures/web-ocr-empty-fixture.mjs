@@ -6,5 +6,5 @@ export async function recognizeTextWeb() {
 }
 export async function recognizeCardNumber() {
   if (globalThis.__webOcrThrows) throw new Error('tesseract worker failed to load');
-  return { cardId: null, rawText: '' };
+  return { cardId: globalThis.__localOcrNumber ?? null, rawText: globalThis.__localOcrNumber ?? '' };
 }

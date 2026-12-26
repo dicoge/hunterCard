@@ -75,7 +75,7 @@ check('the web preprocessor is still DOM-only and is not the native byte source'
 process.stdout.write('\nThe published policy must describe the same behaviour\n');
 
 check('the policy states that mobile uploads the image too (both languages)', () => {
-  for (const claim of ['手機 App（iOS / Android）與網頁版皆會上傳影像', 'The image is uploaded on mobile (iOS / Android) as well as on the web']) {
+  for (const claim of ['舊版手機 App（iOS / Android，含 v54）與使用舊辨識流程的網頁版皆會上傳影像', 'The image is uploaded on legacy mobile (iOS / Android, including v54) and web builds using the legacy scan flow']) {
     assert.ok(policy.includes(claim), `public/privacy.html must state "${claim}"`);
   }
 });
