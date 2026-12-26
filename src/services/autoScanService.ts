@@ -2,9 +2,11 @@
  * a card. Sample source pixels corresponding to the visible overlay (cover-fit).
  * No OCR, full-sized frame readback or photo upload on the preview loop.
  */
+import { findWebCardBoundary, type WebCardBox } from '../utils/webCardBoundary';
 export interface FrameAnalysis {
   hasCard:boolean; isStable:boolean; confidence:number; brightness:number; edgeDensity:number;
   signature?: number[];
+  box?: WebCardBox;
 }
 const W=48,H=64;
 const STABILITY_FRAMES=3;
@@ -39,23 +41,32 @@ export function analyzePixels(pixels:Uint8ClampedArray):FrameAnalysis {
   const edgeDensity=edges/(W*H);
   // Broad texture/exposure test: foil/dark/light art must not require a narrow
   // brightness or edge-density interval. Confirmation remains a separate step.
-  const hasCard=brightness>.055&&brightness<.965&&deviation>.045&&edgeDensity>.035;
+  const box=brightness>.055&&brightness<.965&&deviation>.045&&edgeDensity>.035?findWebCardBoundary(lum):null;
+  const hasCard=box!==null;
   const signature:number[]=[];
+  const rect=box??{x:0,y:0,width:W,height:H};
   for(let y=0;y<8;y++)for(let x=0;x<6;x++){
-    let s=0;for(let dy=0;dy<8;dy++)for(let dx=0;dx<8;dx++)s+=lum[(y*8+dy)*W+x*8+dx];
-    signature.push(s/64);
+    let sum=0,n=0;
+    const x0=Math.floor(rect.x+rect.width*x/6),x1=Math.min(W,Math.max(x0+1,Math.floor(rect.x+rect.width*(x+1)/6)));
+    const y0=Math.floor(rect.y+rect.height*y/8),y1=Math.min(H,Math.max(y0+1,Math.floor(rect.y+rect.height*(y+1)/8)));
+    for(let iy=y0;iy<y1;iy++)for(let ix=x0;ix<x1;ix++){sum+=lum[iy*W+ix];n++;}
+    signature.push(sum/Math.max(1,n));
   }
-  return {hasCard,isStable:false,confidence:hasCard?1:0,brightness,edgeDensity,signature};
+  return {hasCard,isStable:false,confidence:hasCard?1:0,brightness,edgeDensity,signature,box:box??undefined};
 }
 export function frameDistance(a?:number[],b?:number[]):number {
   if(!a||!b||a.length!==b.length||!a.length)return 1;
   return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
 }
+function boxDistance(a?:WebCardBox,b?:WebCardBox):number {
+  if(!a||!b)return 1;
+  return Math.max(Math.abs(a.x-b.x)/W,Math.abs(a.y-b.y)/H,Math.abs(a.width-b.width)/W,Math.abs(a.height-b.height)/H);
+}
 export function analyzeFrameWithStability(video:HTMLVideoElement,source:{x:number;y:number;width:number;height:number}):FrameAnalysis {
   const result=analyzeFrame(video,source);
   const history=histories.get(video)??[];histories.set(video,history);
   history.push(result);if(history.length>STABILITY_FRAMES)history.shift();
-  result.isStable=history.length===STABILITY_FRAMES&&history.every(f=>f.hasCard&&frameDistance(f.signature,result.signature)<.075);
+  result.isStable=history.length===STABILITY_FRAMES&&history.every(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&frameDistance(f.signature,result.signature)<.075);
   return result;
 }
 export function resetAutoScan():void {histories=new WeakMap();}

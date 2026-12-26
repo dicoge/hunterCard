@@ -723,7 +723,7 @@ export default function ScanScreen({ navigation }: any) {
         const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
         const fallback=defaultScanFrameRect(viewport,scanInsets);
         const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
-        const source=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
+        const source=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
         const result=analyzeFrameWithStability(video,source);
         webLatestSignature.current=result.signature;
         if (webNeedMotionRef.current) {
@@ -1258,7 +1258,8 @@ export default function ScanScreen({ navigation }: any) {
           const fallback=defaultScanFrameRect(viewport,scanInsets);
           const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
-          webCapturedSignature.current=analyzeFrame(video,crop).signature??webCapturedSignature.current;
+          const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
+          webCapturedSignature.current=analyzeFrame(video,probe).signature??webCapturedSignature.current;
           webMotionCount.current=0;
         }
         // Let status update before JPEG encoding on the browser main thread.

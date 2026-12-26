@@ -17,6 +17,7 @@ process.env.EXPO_PUBLIC_LOCAL_FIRST_SCAN = localFirst ? 'true' : 'false';
 import fs from 'node:fs';
 import { register } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { frame,sceneWithCard } from './lib/web-scan-pixels.mjs';
 
 register(
   'data:text/javascript,' + encodeURIComponent(`
@@ -59,16 +60,16 @@ if (!dom.window.matchMedia) {
 // New default scenario exercises the REAL frame detector (actual publisher image
 // pixels through a bounded canvas readback seam). Legacy fixture remains isolated.
 if(localFirst){
-  const source=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'))[1];
-  const rgba=Buffer.from(source.rgba,'base64');
-  const frame=new Uint8ClampedArray(48*64*4);
-  for(let y=0;y<64;y++)for(let x=0;x<48;x++){
-    const ox=Math.min(source.width-1,Math.round(x*source.width/48));
-    const oy=Math.min(source.height-1,Math.round(y*source.height/64));
-    for(let c=0;c<4;c++)frame[(y*48+x)*4+c]=rgba[(oy*source.width+ox)*4+c];
-  }
+  const sources=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
+  const positives=sources.map(source=>sceneWithCard(source));
+  const negatives=[
+    frame((x,y)=>[110+50*Math.sin(y*.6+x*.055),66+40*Math.sin(y*.6+x*.055),36+20*Math.sin(y*.6+x*.055)]),
+    frame((x,y)=>x%10>1&&x%10<8&&y%10>1&&y%10<8?95+(x*y)%40:24),
+    frame((x,y)=>x>10&&x<37&&y>2&&y<61?((x>13&&x<34&&y>6&&y<58)?85+90*Math.sin(y*.3+x*.2)**2:9):50)
+  ];
+  const absence=frame(()=>128);
   dom.window.HTMLCanvasElement.prototype.getContext=function(){
-    return {drawImage(){},getImageData(){return {data:globalThis.__frameStable===false?new Uint8ClampedArray(48*64*4).fill(128):frame}}};
+    return {drawImage(){},getImageData(){return {data:globalThis.__frameNegative!==undefined?negatives[globalThis.__frameNegative]:globalThis.__frameStable===false?absence:positives[globalThis.__frameArt??1]}}};
   };
 }
 
@@ -132,7 +133,14 @@ try {
   if (localFirst) {
     await test('local-first: auto scan with no OCR result and no remaining cloud quota never uploads automatically', async () => {
       useScanQuotaStore.setState({ scanCount: 50 });
+      globalThis.__frameNegative=0;
       await click(byTestId('scan-permission-allow'));
+      for(let i=0;i<3;i++){
+        globalThis.__frameNegative=i;
+        await tick(750);
+        assert.equal(globalThis.__webCameraTakes??0,0,'static table / keyboard / phone should not trigger '+i);
+      }
+      globalThis.__frameNegative=undefined;
       assert.ok(await waitFor(() => byTestId('scan-match-none'), 6000), 'local no-match sheet displayed');
       assert.equal(bodies.length, 0);
       assert.ok(byTestId('scan-match-cloud'));
@@ -194,6 +202,12 @@ try {
         await tick(900);
         assert.equal(globalThis.__webCameraTakes,initial+i+1,'held card did not repeat '+i);
       }
+      globalThis.__frameArt=0; // directly replace the held SR with the source-backed R, no blank gap.
+      assert.ok(await waitFor(()=>byTestId('scan-match-none'),4000),'distinct art re-arms without blank gap');
+      assert.equal(globalThis.__webCameraTakes,initial+6);
+      await click(byTestId('scan-match-cancel'));
+      await tick(900);
+      assert.equal(globalThis.__webCameraTakes,initial+6,'replacement held, no repeat');
       assert.equal(bodies.length,uploads);
     });
   } else {
