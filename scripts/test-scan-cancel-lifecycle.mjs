@@ -14,6 +14,8 @@
  * Only the network and the camera/canvas platform seams are mocked; no provider is called.
  */
 import assert from 'node:assert/strict';
+// This fixture verifies the historical cloud-first rollback path.
+process.env.EXPO_PUBLIC_LOCAL_FIRST_SCAN = 'false';
 import { JSDOM } from 'jsdom';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {

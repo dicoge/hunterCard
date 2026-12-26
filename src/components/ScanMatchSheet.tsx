@@ -18,6 +18,8 @@ import { useTranslation } from '../i18n';
 import { resolveCardDisplayName } from '../utils/cardDisplayName';
 import type { ScanPresentation } from '../services/scanPresentation';
 import { LOCAL_OCR_EVIDENCE } from '../services/scanPresentation';
+import { LOCAL_ART_EVIDENCE } from '../services/localScan';
+import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import type { CardInfo } from '../services/cardRecognition';
 
 export interface ScanMatchSheetProps {
@@ -29,6 +31,7 @@ export interface ScanMatchSheetProps {
   onRetake: () => void;
   /** No-match 「重試」: end this round and start a new capture (v41). */
   onRetry?: () => void;
+  onCloudFallback?: () => void;
   preferredCurrency?: string;
   preferredLanguage?: string;
 }
@@ -41,6 +44,7 @@ export default function ScanMatchSheet({
   onManualSearch,
   onRetake,
   onRetry,
+  onCloudFallback,
   preferredCurrency = 'TWD',
   preferredLanguage = 'zh',
 }: ScanMatchSheetProps) {
@@ -63,6 +67,7 @@ export default function ScanMatchSheet({
 
   const evidenceText = (card: CardInfo, evidence: string[]): string => evidence
     .map((e) => {
+      if (e === LOCAL_ART_EVIDENCE) return t('scan_evidence_local_art');
       if (e === LOCAL_OCR_EVIDENCE) return t('scan_evidence_local');
       if (e.startsWith('cardNumber')) return t('scan_evidence_number', { number: card.cardNumber });
       if (e === 'rarity') return t('scan_evidence_rarity', { rarity: card.rarity });
@@ -93,7 +98,7 @@ export default function ScanMatchSheet({
           accessibilityRole="button"
           testID="scan-match-add"
         >
-          <Text style={styles.primaryText}>{t('scan_match_add')}</Text>
+          <Text style={styles.primaryText}>{t(LOCAL_FIRST_SCAN && presentation.source === 'local_ocr' ? 'scan_local_add' : 'scan_match_add')}</Text>
         </TouchableOpacity>
         <View style={styles.secondaryRow}>
           <TouchableOpacity onPress={alternatives.length ? onCorrect : onManualSearch} disabled={added} testID="scan-match-correct">
@@ -129,15 +134,26 @@ export default function ScanMatchSheet({
     );
   }
 
+  const hasLocalSuggestions = LOCAL_FIRST_SCAN && presentation.source === 'local_ocr' && presentation.suggestions.length > 0;
   // v42: one short line — 辨識失敗，請再試一次. Why it failed (no number read, number
   // not in the catalogue, number/name conflict, low evidence) is in the local
   // diagnostics log only (presentation.reason), not on screen.
   return (
     <ScrollView style={[styles.sheet, sheetBounds]} contentContainerStyle={sheetContent} keyboardShouldPersistTaps="handled" testID="scan-match-none">
-      <Text style={styles.title}>{t('scan_failed_title')}</Text>
+      <Text style={styles.title}>{t(hasLocalSuggestions ? 'scan_local_candidates_title' : 'scan_failed_title')}</Text>
+      {hasLocalSuggestions ? (
+        <TouchableOpacity style={styles.primary} onPress={onCorrect} accessibilityRole="button" testID="scan-match-suggestions">
+          <Text style={styles.primaryText}>{t('scan_none_suggestions', { count: presentation.suggestions.length })}</Text>
+        </TouchableOpacity>
+      ) : null}
       {/* v41: a short reason + 重試／取消 (same pair as the service-failure panel).
           重試 starts a new capture; 取消 ends this round (nothing sent, nothing used). */}
-      <TouchableOpacity style={styles.primary} onPress={onRetry ?? onRetake} accessibilityRole="button" testID="scan-match-retry">
+      {onCloudFallback ? (
+        <TouchableOpacity style={styles.secondary} onPress={onCloudFallback} accessibilityRole="button" testID="scan-match-cloud">
+          <Text style={styles.secondaryText}>{t('scan_cloud_fallback')}</Text>
+        </TouchableOpacity>
+      ) : null}
+      <TouchableOpacity style={hasLocalSuggestions ? styles.secondary : styles.primary} onPress={onRetry ?? onRetake} accessibilityRole="button" testID="scan-match-retry">
         <Text style={styles.primaryText}>{t('scan_retry_recognition')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.secondary} onPress={onRetake} accessibilityRole="button" testID="scan-match-cancel">
@@ -146,7 +162,7 @@ export default function ScanMatchSheet({
       <TouchableOpacity onPress={onManualSearch} testID="scan-match-manual">
         <Text style={styles.link}>{t('scan_match_manual')}</Text>
       </TouchableOpacity>
-      {presentation.suggestions.length ? (
+      {presentation.suggestions.length && !hasLocalSuggestions ? (
         <TouchableOpacity onPress={onCorrect} testID="scan-match-suggestions">
           <Text style={styles.link}>{t('scan_none_suggestions', { count: presentation.suggestions.length })}</Text>
         </TouchableOpacity>

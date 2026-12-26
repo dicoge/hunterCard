@@ -10,7 +10,7 @@ const WebCamera = React.forwardRef(function WebCamera(props, ref) {
     retry() {},
   }));
   React.useEffect(() => { props.onCameraReady?.(); }, []);
-  const videoRef = React.useCallback((el) => { if (el) Object.defineProperty(el, 'readyState', { value: 4, configurable: true }); }, []);
+  const videoRef = React.useCallback((el) => { if (el) { Object.defineProperty(el, 'readyState', { value: 4, configurable: true }); Object.defineProperty(el,'videoWidth',{value:1280,configurable:true}); Object.defineProperty(el,'videoHeight',{value:960,configurable:true}); } }, []);
   return React.createElement(View, { style: props.style, testID: 'web-camera-fixture' },
     React.createElement('video', { ref: videoRef }), props.children);
 });

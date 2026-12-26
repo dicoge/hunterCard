@@ -660,7 +660,13 @@ jobs:
         run: npm run test:scan-v39-native-render
 
       - name: Verify web auto-scan stays paused on a service failure until the user acts (2026-10-16)
-        run: npm run test:scan-v39-web-autoscan
+        run: npm run test:scan-v39-web-autoscan && npm run test:scan-v39-web-autoscan -- local-first
+
+      - name: Local-first artwork evidence and native adapter
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-local-first-scan.mjs
+
+      - name: Web camera bounded source probe, foil and movement
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-frame-probe.mjs
 
       - name: Verify native automatic capture trigger rules — one stable card number in the frame, no repeat, re-arm on removal, idle pause (v41)
         run: npm run test:auto-capture

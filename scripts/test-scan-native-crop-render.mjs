@@ -21,6 +21,8 @@
  * This is a rendered-component regression, not device QA.
  */
 import assert from 'node:assert/strict';
+// This fixture verifies the historical cloud-first rollback path.
+process.env.EXPO_PUBLIC_LOCAL_FIRST_SCAN = 'false';
 import fs from 'node:fs';
 import { register } from 'node:module';
 import { JSDOM } from 'jsdom';

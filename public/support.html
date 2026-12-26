@@ -325,7 +325,7 @@
       <div class="faq-item">
         <div class="faq-question">Q: 免費版會員的每月掃描配額 (Quota) 是多少？</div>
         <div class="faq-answer">
-          訪客與登入但未付費訂閱的免費版會員，共用每台裝置每個月 <strong>50 次的卡牌掃描額度</strong>（只計入成功加入清單的掃描；辨識失敗或取消不計；在訪客與登入之間切換不會重置或增加次數）。當月額度使用完畢後將無法再掃描，直到裝置當地時間的次月 1 號自動重置；未來訂閱方案上線後，付費會員可立即解除次數限制。<br><br><strong>目前版本：</strong>掃描計數目前為裝置本機計數（清除快取或重裝 App 會重置）。伺服器端的每月額度控管將於後續版本上線；Google / Apple 登入已在後端運作；自 v41 起，登入的帳號會跨裝置同步卡牌收藏數量、牌組、估值清單與設定（掃描額度不同步）。
+          訪客與登入但未付費訂閱的免費版會員，共用每台裝置每個月 <strong>50 次的卡牌掃描額度</strong>（只計入成功加入清單的掃描；辨識失敗或取消不計；在訪客與登入之間切換不會重置或增加次數）。舊版（含 v54）當月額度使用完畢後將無法再掃描；本機優先版本仍可不限次數本機辨識，僅雲端辨識受限，直到裝置當地時間的次月 1 號自動重置；未來訂閱方案上線後，付費會員可立即解除次數限制。<br><br><strong>目前版本：</strong>掃描計數目前為裝置本機計數（清除快取或重裝 App 會重置）。伺服器端的每月額度控管將於後續版本上線；Google / Apple 登入已在後端運作；自 v41 起，登入的帳號會跨裝置同步卡牌收藏數量、牌組、估值清單與設定（掃描額度不同步）。
         </div>
       </div>
 
@@ -373,7 +373,7 @@
       <div class="faq-item">
         <div class="faq-question">Q: 我掃描的卡牌照片會被上傳或儲存嗎？</div>
         <div class="faq-answer">
-          會上傳，手機 App 與網頁版皆同：第一次掃描前 App 會先說明並請您同意，同意後照片才會經 HTTPS 傳送到我們的伺服器，再由伺服器交給第三方 AI 視覺辨識服務 Google Gemini（Google AI Studio 的 Generative Language API）辨識。我們的伺服器只在該次請求中轉送、不保存照片；Google 端依 Google 條款處理，我們無法代 Google 承諾其保存或使用方式。不同意也可以使用手動搜尋。手機 App 的自動掃描判斷卡片是否放好時，只在裝置本機讀取卡號，偵測用的暫存照片不會上傳，並會在每次偵測後刪除；判定放好後拍下的辨識照片，才會依上述方式上傳。詳見<a href="privacy.html">隱私權政策</a>。
+          本機優先版本先在裝置上辨識，僅在明確選擇雲端辨識時上傳；舊版（含 v54）第一次掃描前 App 會先說明並請您同意，同意後照片才會經 HTTPS 傳送到我們的伺服器，再由伺服器交給第三方 AI 視覺辨識服務 Google Gemini（Google AI Studio 的 Generative Language API）辨識。我們的伺服器只在該次請求中轉送、不保存照片；Google 端依 Google 條款處理，我們無法代 Google 承諾其保存或使用方式。不同意也可以使用手動搜尋。手機 App 的自動掃描判斷卡片是否放好時，只在裝置本機讀取卡號，偵測用的暫存照片不會上傳，並會在每次偵測後刪除；舊版判定放好後拍下的辨識照片，才會依上述方式上傳。本機優先版本不會自動上傳。詳見<a href="privacy.html">隱私權政策</a>。
         </div>
       </div>
     </div>
@@ -418,7 +418,7 @@
       <div class="faq-item">
         <div class="faq-question">Q: What is the monthly scan quota for Free Users?</div>
         <div class="faq-answer">
-          Guests and signed-in free tier users share <strong>50 card scans per month per device</strong> (only scans successfully added to the list count; failed or cancelled recognitions do not; switching between guest and signed-in does not reset or add scans). Once you exhaust this quota, scanning is unavailable until the 1st of the next month in the device's local time, when it resets. When a paid subscription launches, subscribers will be able to unlock the cap.<br><br><strong>Current build:</strong> the scan count is currently a per-device counter (clearing cache or reinstalling resets it). Server-side monthly quota enforcement will land in a subsequent build; Google / Apple sign-in runs on the real backend; since v41 a signed-in account syncs its collection counts, decks, valuation list and settings across devices (the scan quota is not synced).
+          Guests and signed-in free tier users share <strong>50 card scans per month per device</strong> (only scans successfully added to the list count; failed or cancelled recognitions do not; switching between guest and signed-in does not reset or add scans). Once you exhaust this quota, scanning is unavailable in legacy builds (including v54); local-first builds may still recognise locally without limit and only cloud recognition is unavailable until the 1st of the next month in the device's local time, when it resets. When a paid subscription launches, subscribers will be able to unlock the cap.<br><br><strong>Current build:</strong> the scan count is currently a per-device counter (clearing cache or reinstalling resets it). Server-side monthly quota enforcement will land in a subsequent build; Google / Apple sign-in runs on the real backend; since v41 a signed-in account syncs its collection counts, decks, valuation list and settings across devices (the scan quota is not synced).
         </div>
       </div>
 
@@ -459,7 +459,7 @@
       <div class="faq-item">
         <div class="faq-question">Q: Are my scanned card photos uploaded or stored?</div>
         <div class="faq-answer">
-          Yes, on the mobile App and on the web alike: before your first scan the App explains this and asks for your consent; only then is the photo sent over HTTPS to our server, which forwards it to the third-party AI vision service Google Gemini (Google AI Studio's Generative Language API) for recognition. Our server only forwards the photo within that request and does not keep it; Google handles it under Google's terms, and we cannot make promises on Google's behalf about retention or use. If you decline, manual search remains available. On the mobile App, automatic scanning checks whether a card is in place by reading the card number on the device only: its temporary detection photos are not uploaded and are deleted after each detection; only the recognition photo taken once the card is in place is uploaded as described above. See the <a href="privacy.html">Privacy Policy</a> for details.
+          Local-first builds recognise on-device and upload only when you explicitly select cloud recognition. In legacy builds (including v54), before your first scan the App explains this and asks for your consent; only then is the photo sent over HTTPS to our server, which forwards it to the third-party AI vision service Google Gemini (Google AI Studio's Generative Language API) for recognition. Our server only forwards the photo within that request and does not keep it; Google handles it under Google's terms, and we cannot make promises on Google's behalf about retention or use. If you decline, manual search remains available. On the mobile App, automatic scanning checks whether a card is in place by reading the card number on the device only: its temporary detection photos are not uploaded and are deleted after each detection; in legacy builds, only the recognition photo taken once the card is in place is uploaded as described above. Local-first builds never upload automatically. See the <a href="privacy.html">Privacy Policy</a> for details.
         </div>
       </div>
     </div>

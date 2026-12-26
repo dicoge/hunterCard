@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import com.google.android.gms.tasks.Task
@@ -45,8 +46,64 @@ class HoloHunterOcrGeometryModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("HoloHunterOcrGeometry")
 
+    AsyncFunction("sampleArtwork") Coroutine { uri: String ->
+      withContext(Dispatchers.IO) { sampleArtwork(uri) }
+    }
+
     AsyncFunction("recognizeGeometry") Coroutine { uri: String ->
       recognizeGeometry(uri)
+    }
+  }
+
+  /** Samples local files only; no network, app-private cache / content URI. */
+  private fun sampleArtwork(uri: String): Map<String, Any>? {
+    val parsed = Uri.parse(uri)
+    if (parsed.scheme != "file" && parsed.scheme != "content") return null
+    val resolver = requireNotNull(appContext.reactContext).contentResolver
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(parsed)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val orient = resolver.openInputStream(parsed)?.use { stream ->
+      ExifInterface(stream).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    } ?: ExifInterface.ORIENTATION_NORMAL
+    val degrees = when (orient) {
+      ExifInterface.ORIENTATION_NORMAL, ExifInterface.ORIENTATION_UNDEFINED -> 0
+      ExifInterface.ORIENTATION_ROTATE_90 -> 90
+      ExifInterface.ORIENTATION_ROTATE_180 -> 180
+      ExifInterface.ORIENTATION_ROTATE_270 -> 270
+      else -> return null // mirrored / unsupported orientation
+    }
+    val swap = degrees == 90 || degrees == 270
+    val ratio = if (swap) bounds.outHeight.toDouble() / bounds.outWidth else bounds.outWidth.toDouble() / bounds.outHeight
+    if (ratio < 0.67 || ratio > 0.79) return null
+    var sample = 1
+    while (max(bounds.outWidth, bounds.outHeight) / sample > 480) sample *= 2
+    val options = BitmapFactory.Options().apply {
+      inSampleSize = sample
+      inPreferredConfig = Bitmap.Config.ARGB_8888
+    }
+    val original = resolver.openInputStream(parsed)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+    var upright: Bitmap = original
+    var resized: Bitmap = original
+    try {
+      if (degrees != 0) upright = Bitmap.createBitmap(original, 0, 0, original.width, original.height,
+        Matrix().apply { postRotate(degrees.toFloat()) }, true)
+      if (upright.width < 24 || upright.height < 32) return null
+      resized = Bitmap.createScaledBitmap(upright, 72, 101, true)
+      val argb = IntArray(72 * 101)
+      resized.getPixels(argb, 0, 72, 0, 0, 72, 101)
+      val rgba = ArrayList<Int>(argb.size * 4)
+      for (pixel in argb) {
+        rgba.add((pixel shr 16) and 255)
+        rgba.add((pixel shr 8) and 255)
+        rgba.add(pixel and 255)
+        rgba.add((pixel ushr 24) and 255)
+      }
+      return mapOf("width" to 72, "height" to 101, "pixels" to rgba)
+    } finally {
+      if (resized !== upright && resized !== original) resized.recycle()
+      if (upright !== original) upright.recycle()
+      original.recycle()
     }
   }
 

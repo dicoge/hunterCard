@@ -12,9 +12,12 @@
  * network, no provider call.
  */
 import assert from 'node:assert/strict';
+const localFirst = process.argv.includes('local-first');
+process.env.EXPO_PUBLIC_LOCAL_FIRST_SCAN = localFirst ? 'true' : 'false';
 import fs from 'node:fs';
 import { register } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { frame,sceneWithCard } from './lib/web-scan-pixels.mjs';
 
 register(
   'data:text/javascript,' + encodeURIComponent(`
@@ -23,7 +26,7 @@ register(
     const OCR = ${JSON.stringify(new URL('./fixtures/web-ocr-empty-fixture.mjs', import.meta.url).href)};
     export async function resolve(specifier, context, next) {
       if (specifier.endsWith('/components/WebCamera')) return { url: CAM, shortCircuit: true };
-      if (specifier.endsWith('/services/autoScanService')) return { url: AUTO, shortCircuit: true };
+      if (${!localFirst} && specifier.endsWith('/services/autoScanService')) return { url: AUTO, shortCircuit: true };
       if (specifier.endsWith('/webOcr') || specifier === './webOcr') return { url: OCR, shortCircuit: true };
       return next(specifier, context);
     }
@@ -52,6 +55,22 @@ Object.defineProperty(dom.window, 'innerHeight', { value: 844, configurable: tru
 if (!dom.window.matchMedia) {
   dom.window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
   globalThis.matchMedia = dom.window.matchMedia;
+}
+
+// New default scenario exercises the REAL frame detector (actual publisher image
+// pixels through a bounded canvas readback seam). Legacy fixture remains isolated.
+if(localFirst){
+  const sources=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
+  const positives=sources.map(source=>sceneWithCard(source));
+  const negatives=[
+    frame((x,y)=>[110+50*Math.sin(y*.6+x*.055),66+40*Math.sin(y*.6+x*.055),36+20*Math.sin(y*.6+x*.055)]),
+    frame((x,y)=>x%10>1&&x%10<8&&y%10>1&&y%10<8?95+(x*y)%40:24),
+    frame((x,y)=>x>10&&x<37&&y>2&&y<61?((x>13&&x<34&&y>6&&y<58)?85+90*Math.sin(y*.3+x*.2)**2:9):50)
+  ];
+  const absence=frame(()=>128);
+  dom.window.HTMLCanvasElement.prototype.getContext=function(){
+    return {drawImage(){},getImageData(){return {data:globalThis.__frameNegative!==undefined?negatives[globalThis.__frameNegative]:globalThis.__frameStable===false?absence:positives[globalThis.__frameArt??1]}}};
+  };
 }
 
 // A legible JPEG (SOF0 640×800) as a data URL — what a web capture uploads.
@@ -111,6 +130,108 @@ await act(async () => root.render(React.createElement(ScanScreen, { navigation }
 await tick(20);
 
 try {
+  if (localFirst) {
+    await test('local-first: auto scan with no OCR result and no remaining cloud quota never uploads automatically', async () => {
+      useScanQuotaStore.setState({ scanCount: 50 });
+      globalThis.__frameNegative=0;
+      await click(byTestId('scan-permission-allow'));
+      for(let i=0;i<3;i++){
+        globalThis.__frameNegative=i;
+        await tick(750);
+        assert.equal(globalThis.__webCameraTakes??0,0,'static table / keyboard / phone should not trigger '+i);
+      }
+      globalThis.__frameNegative=undefined;
+      assert.ok(await waitFor(() => byTestId('scan-match-none'), 6000), 'local no-match sheet displayed');
+      assert.equal(bodies.length, 0);
+      assert.ok(byTestId('scan-match-cloud'));
+      await click(byTestId('scan-match-cloud'));
+      assert.equal(bodies.length, 0, 'quota exhausted blocks cloud fallback only');
+      await click(byTestId('scan-match-cancel'));
+      const counts = new Map();
+      for (const row of Object.values(DB.cards)) counts.set(row.cardNumber, (counts.get(row.cardNumber) ?? 0) + 1);
+      globalThis.__localOcrNumber = [...counts].find(([key,n]) => n === 1 && key !== 'hBP01-010' && /^hBP\d+-\d+$/.test(key))[0];
+      globalThis.__frameStable = false;
+      await tick(320);
+      globalThis.__frameStable = true;
+      assert.ok(await waitFor(() => byTestId('scan-match-best'), 6000), 'exact local card preview');
+      await click(byTestId('scan-match-add'));
+      assert.equal(useScanSessionStore.getState().cardCount, 1);
+      assert.equal(useScanQuotaStore.getState().scanCount, 50, 'local add is free even at cap');
+      assert.equal(bodies.length, 0);
+    });
+    await test('local-first: actual result sheet prioritizes art candidates, local adds display no charge', async () => {
+      const Sheet = (await import('../src/components/ScanMatchSheet.tsx')).default;
+      const candidateCard = { id: 'hBP10-066_R', cardNumber: 'hBP10-066', rarity: 'R', name: '鷹嶺琉衣' };
+      const sheetHost = document.createElement('div');
+      document.body.appendChild(sheetHost);
+      const sheetRoot = createRoot(sheetHost);
+      let corrections = 0, additions = 0;
+      const props = { onCorrect: () => { corrections++; }, onAdd: () => { additions++; }, onRetake(){}, onPickPrinting(){}, onManualSearch(){}, onCloudFallback(){} };
+      try {
+        await act(async () => sheetRoot.render(React.createElement(Sheet,{...props,presentation:{kind:'none',reason:'no_card_number',suggestions:[{card:candidateCard,confidence:0}],source:'local_ocr'}})));
+        assert.ok(sheetHost.textContent.includes('找到可能的卡牌，請確認版本'));
+        assert.ok(!sheetHost.textContent.includes('辨識失敗'));
+        const buttons = [...sheetHost.querySelectorAll('[role="button"]')];
+        assert.equal(buttons[0]?.getAttribute('data-testid'),'scan-match-suggestions');
+        await click(buttons[0]);
+        assert.equal(corrections,1);
+        assert.equal(additions,0);
+        await act(async () => sheetRoot.render(React.createElement(Sheet,{...props,presentation:{kind:'best',card:candidateCard,evidence:[],alternatives:[],source:'local_ocr'}})));
+        assert.ok(sheetHost.textContent.includes('本機辨識免費'));
+      } finally { await act(async()=>sheetRoot.unmount());sheetHost.remove(); }
+    });
+    await test('local-first: explicit cloud retry uses held photo and charges once only on confirmation', async () => {
+      globalThis.__frameStable = false; // no auto capture while initiating manual retry
+      await tick(5500);
+      await act(async () => useScanQuotaStore.getState().resetQuota());
+      globalThis.__localOcrNumber = undefined;
+      await click(byTestId('scan-mode-manual'));
+      const manualBefore=globalThis.__webCameraTakes;
+      await click(byTestId('scan-primary-action'));
+      assert.ok(await waitFor(()=>globalThis.__webCameraTakes===manualBefore+1,250),'manual shutter begins capture immediately at the mocked camera boundary');
+      assert.ok(await waitFor(() => byTestId('scan-match-none'),6000),'new local miss');
+      providerDown = false;
+      const captures=globalThis.__webCameraTakes;
+      assert.equal(bodies.length,0,'still no auto-upload');
+      await act(async()=>usePhotoUploadConsentStore.setState({acceptedVersion:null}));
+      dom.window.confirm=()=>false;
+      await click(byTestId('scan-match-cloud'));
+      assert.equal(bodies.length,0,'declined disclosure does not upload');
+      assert.ok(byTestId('scan-match-none'),'declined disclosure preserves local sheet');
+      dom.window.confirm=()=>true;
+      await click(byTestId('scan-match-cloud'));
+      assert.ok(await waitFor(() => byTestId('scan-match-best'),6000),'cloud preview');
+      assert.equal(bodies.length,1);
+      assert.equal(globalThis.__webCameraTakes,captures);
+      assert.equal(useScanQuotaStore.getState().scanCount,0);
+      await click(byTestId('scan-match-add'));
+      assert.equal(useScanQuotaStore.getState().scanCount,1);
+    });
+    await test('local-first: five sequential cards auto-captured without OCR, held card never repeats, no hidden cloud',async()=>{
+      globalThis.__frameStable=false;
+      await tick(5500);
+      await click(byTestId('scan-mode-auto'));
+      const initial=globalThis.__webCameraTakes;
+      const uploads=bodies.length;
+      for(let i=0;i<5;i++){
+        globalThis.__frameStable=false;
+        await tick(360);
+        globalThis.__frameStable=true;
+        assert.ok(await waitFor(()=>byTestId('scan-match-none'),4000),'auto capture '+i);
+        assert.equal(globalThis.__webCameraTakes,initial+i+1);
+        await click(byTestId('scan-match-cancel'));
+        await tick(900);
+        assert.equal(globalThis.__webCameraTakes,initial+i+1,'held card did not repeat '+i);
+      }
+      globalThis.__frameArt=0; // directly replace the held SR with the source-backed R, no blank gap.
+      assert.ok(await waitFor(()=>byTestId('scan-match-none'),4000),'distinct art re-arms without blank gap');
+      assert.equal(globalThis.__webCameraTakes,initial+6);
+      await click(byTestId('scan-match-cancel'));
+      await tick(900);
+      assert.equal(globalThis.__webCameraTakes,initial+6,'replacement held, no repeat');
+      assert.equal(bodies.length,uploads);
+    });
+  } else {
   await test('the harness runs the real web auto-scan: camera allowed → a stable frame captures and uploads by itself', async () => {
     await click(byTestId('scan-permission-allow'));
     assert.ok(await waitFor(() => byTestId('scan-service-failure')), 'first auto-scan ended in a service failure');
@@ -146,7 +267,7 @@ try {
     assert.equal(bodies.length, uploads);
     providerDown = true;
     globalThis.__frameStable = false;   // the card is moved / swapped
-    await tick(100);
+    await tick(320);
     globalThis.__frameStable = true;
     assert.ok(await waitFor(() => globalThis.__webCameraTakes === takes + 1, 5000), 'motion re-arms: one new capture');
     assert.ok(await waitFor(() => byTestId('scan-service-failure')), 'that round ends in the service panel (provider down)');
@@ -158,7 +279,7 @@ try {
     globalThis.__webOcrThrows = true;
     const takes = globalThis.__webCameraTakes, uploads = bodies.length;
     globalThis.__frameStable = false;   // a new card is brought in → re-armed
-    await tick(100);
+    await tick(320);
     globalThis.__frameStable = true;
     assert.ok(await waitFor(() => byTestId('scan-service-failure')), 'service panel shown although OCR threw');
     await tick(3600);
@@ -169,6 +290,7 @@ try {
     assert.ok(!host.textContent.includes('找不到'));
     globalThis.__webOcrThrows = false;
   });
+  }
 } finally {
   await act(async () => root.unmount());
   host.remove();

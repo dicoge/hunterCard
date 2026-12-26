@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { matchNativeArtwork, nativeSampleVector, nativeReferenceVector } from '../src/services/localArtwork.ts';
+import imageHandler from '../api/image.ts';
+import { artworkVector, chooseArtwork } from '../src/services/localArtworkMath.ts';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
+import { LOCAL_OCR_EVIDENCE } from '../src/services/scanPresentation.ts';
+
+const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json', import.meta.url),'utf8'));
+const images = fixtures.map(f => ({ id:f.id,width:f.width,height:f.height,pixels:new Uint8Array(Buffer.from(f.rgba,'base64')) }));
+const refs = images.map(a=>({ id:a.id, vector:artworkVector(a) }));
+assert.equal(refs.length,2);
+assert.ok(refs.every(r => r.vector));
+for (const image of images) {
+  assert.equal(chooseArtwork(artworkVector(image), refs), image.id, 'official art selects same printing');
+  const transformed = { ...image, pixels: Uint8Array.from(image.pixels, (p,i) => i%4===3 ? p : Math.max(0, Math.min(255, Math.round(p*.91+8)))) };
+  assert.equal(chooseArtwork(artworkVector(transformed), refs), image.id, 'brightness adjusted photo still resolves exact print');
+}
+const flat = { ...images[0], pixels: new Uint8Array(images[0].pixels.length).fill(100) };
+assert.equal(chooseArtwork(artworkVector(flat), refs), null, 'flat frame no match');
+assert.equal(chooseArtwork(artworkVector(images[0]), [refs[0], {...refs[0],id:'different printing same art'}]), null, 'same art cannot disambiguate');
+assert.equal(chooseArtwork(artworkVector(images[0]), [refs[0], {...refs[1],vector:null}]), null, 'missing rival ref => no guess');
+assert.equal(artworkVector({...images[0],width:101,height:72}),null,'non portrait => picker');
+const db = JSON.parse(fs.readFileSync(new URL('../public/data/database.json',import.meta.url),'utf8')).cards;
+const actual = images.map(a=>({...db[a.id],imageUrl:db[a.id].officialImage}));
+const io = { readNumber:async()=> 'hBP10-066',resolveNumber:async()=>({status:'ambiguous',cardNumber:'hBP10-066',printings:actual}),matchArtwork:async()=>chooseArtwork(artworkVector(images[1]),refs) };
+let result=await recognizeLocalScan('local-photo',io);
+assert.equal(result.kind,'identity');
+assert.equal(result.card.id,actual[1].id);
+assert.equal(result.card.sellPrice,null);
+assert.equal(result.source,'local_ocr');
+assert.ok(result.printings[0].evidence.includes(LOCAL_ART_EVIDENCE));
+assert.ok(result.printings[0].evidence.includes(LOCAL_OCR_EVIDENCE));
+assert.deepEqual(result.printings.map(c=>c.card.id),[actual[1].id,actual[0].id]);
+result=await recognizeLocalScan('local-photo',{...io,matchArtwork:async()=>null});
+assert.equal(result.kind,'identity');
+assert.equal(result.card.sellPrice,null);
+assert.equal(result.card.buyPrice,null);
+assert.deepEqual(result.printings.map(c=>[c.card.id,c.card.sellPrice]),actual.map(c=>[c.id,c.sellPrice]));
+for(const text of ['hBP10-0660','hBP10-066 hBP10-067','unreliable name','']) {
+  let calls=0;
+  assert.equal(await recognizeLocalScan('local-photo',{...io,readNumber:async()=>text,resolveNumber:async()=>{calls++; return {status:'none'};}}),null);
+  assert.equal(calls,0,'cannot search guesses or ambiguous OCR');
+}
+const stop=new AbortController();stop.abort();
+assert.equal(await recognizeLocalScan('local-photo',io,stop.signal),null);
+console.log('local-first scan: publisher R/SR fixture + brightness transforms, missing rival/conflicting numbers, no automatic exact-print price, cancel passed');
+
+const raw = i => ({width:images[i].width,height:images[i].height,pixels:Array.from(images[i].pixels)});
+let pathsRequested=[];
+assert.equal(await matchNativeArtwork('file:///private/photo.jpg',actual,{
+  sampler:{sampleArtwork:async uri=>{assert.equal(uri,'file:///private/photo.jpg');return raw(1)}},
+  loadReference:async(path)=>{pathsRequested.push(path);return nativeReferenceVector(raw(actual.findIndex(c=>c.imageUrl.endsWith(path))))}
+}),actual[1].id);
+assert.equal(pathsRequested.length,2);
+assert.ok(pathsRequested.every(p=>p.startsWith('/wp-content/images/cardlist/')));
+assert.equal(await matchNativeArtwork('file:///private/photo.jpg',actual,{sampler:null,loadReference:async()=>{throw Error('old binary must not fetch')}}),null);
+assert.equal(nativeSampleVector({...raw(1),pixels:[1,2,3]}),null);
+assert.equal(await matchNativeArtwork('https://fake-photo.invalid',actual,{sampler:{sampleArtwork:async()=>{throw Error('network URI forbidden')}},loadReference:async()=>null}),null);
+const kt = fs.readFileSync(new URL('../modules/holohunter-ocr-geometry/android/src/main/java/com/holohunter/ocrgeometry/HoloHunterOcrGeometryModule.kt',import.meta.url),'utf8');
+assert.match(kt,/AsyncFunction\("sampleArtwork"\)/);
+assert.match(kt,/withContext\(Dispatchers.IO\)/);
+assert.match(kt,/Bitmap.createScaledBitmap\(upright, 72, 101, true\)/);
+assert.match(kt,/resized.getPixels/);
+const fetchOrig = globalThis.fetch;
+let fetched=[];
+globalThis.fetch=async(uri,opt)=>{fetched.push([uri,opt]);return new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'image/png'}})};
+try {
+ const request=path=>new Request('https://holohunter.dicoge.com/api/image?officialPath='+encodeURIComponent(path));
+ const path = new URL(actual[1].imageUrl).pathname;
+ assert.equal((await imageHandler(request(path))).status,200);
+ assert.equal(fetched[0][0],actual[1].imageUrl);
+ assert.equal(fetched[0][1].redirect,'error');
+ assert.equal((await imageHandler(request('https://bad.invalid/image.png'))).status,400);
+ assert.equal((await imageHandler(request('/wp-content/images/cardlist/../foo.png'))).status,400);
+ assert.equal(fetched.length,1);
+} finally {globalThis.fetch=fetchOrig;}
+console.log('Native optional sampler adapter, old-binary fail closed, source contract, public exact-art proxy: PASS');
+
+const { suggestLocalCardNumbers } = await import('../src/services/localArtworkSuggestions.ts');
+const thumbnails = JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-thumbnails.json',import.meta.url),'utf8'));
+for (const t of thumbnails) {
+  const pixels=new Uint8Array(Buffer.from(t.rgba,'base64'));
+  const vector=artworkVector({width:t.width,height:t.height,pixels});
+  const suggestions=suggestLocalCardNumbers(vector);
+  assert.ok(suggestions.includes(t.number),t.number+' must be among local suggestions: '+suggestions);
+}
+assert.deepEqual(suggestLocalCardNumbers(null),[]);
+console.log('Existing 1,386-number thumbnail index, 5 source image suggestion checks: PASS');
+
+const {localArtworkNumberSuggestions}=await import('../src/services/robustArtworkSuggestions.ts');
+const rotate180=a=>{
+ const pixels=new Uint8Array(a.pixels.length);
+ for(let i=0;i<pixels.length;i+=4)pixels.set(a.pixels.subarray(a.pixels.length-i-4,a.pixels.length-i),i);
+ return {...a,pixels}
+};
+const dim=a=>({...a,pixels:Uint8Array.from(a.pixels,(v,i)=>i%4===3?v:Math.round(v*.62))});
+for(const a of [...images,...thumbnails.map(t=>({id:t.number,width:t.width,height:t.height,pixels:new Uint8Array(Buffer.from(t.rgba,'base64'))}))]){
+ const number=a.id.split('_')[0];
+ for(const q of [a,rotate180(a),dim(a)])assert.ok(localArtworkNumberSuggestions(q).includes(number),'robust visual number suggestions: '+number);
+}
+assert.deepEqual(localArtworkNumberSuggestions(flat),[],'flat image not suggested');
+console.log('Robust index: local publisher variants + old thumbnails, rotation/exposure, flat rejection: PASS');
+
+const {localArtworkSuggestions}=await import('../src/services/robustArtworkSuggestions.ts');
+for(const im of images){
+ const match=localArtworkSuggestions(im).find(m=>m.number==='hBP10-066');
+ assert.ok(match);
+ const rows=rankLocalPrintingSuggestions(actual,match);
+ assert.equal(rows[0].card.id,im.id,'visual-only exact art recommendation ranks correct official printing first');
+ assert.ok(rows[0].evidence?.includes(LOCAL_ART_EVIDENCE),'recommendation requires complete sibling gallery');
+ assert.equal(rows.length,2);
+ const missing=[...actual,{...actual[0],id:'new-unindexed',imageUrl:'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/new.png'}];
+ assert.ok(rankLocalPrintingSuggestions(missing,match).every(c=>!c.evidence),'new or unseen art must not highlight any sibling');
+ const sameArt=[...actual,{...actual[0],id:'same-art'}];
+ assert.ok(rankLocalPrintingSuggestions(sameArt,match).every(c=>!c.evidence),'same artwork never highlights a specific printing');
+}
+console.log('Bundled R and SR recommendation order and neutral missing/same-art picker: PASS');
+
+let cancelled=false;
+const fast=await raceLocalEvidence(signal=>new Promise(resolve=>signal.addEventListener('abort',()=>{cancelled=true;resolve(null)},{once:true})),async()=>[{number:'hBP10-066',officialArtUrls:[],quick:true}],new AbortController().signal);
+assert.ok(cancelled,'fast visual choice cancels pending OCR');
+assert.equal(fast.presentation,null,'visual-only candidate never self-confirms');
+assert.equal(fast.matches[0].number,'hBP10-066');
+const exact=await raceLocalEvidence(async()=>({kind:'identity',card:actual[0],printings:[]}),async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
+assert.equal(exact.presentation.kind,'identity','strict OCR path proceeds when art not strong');
+const weak=await raceLocalEvidence(async()=>null,async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
+assert.equal(weak.matches.length,1,'weak visual suggestion retained only after OCR miss');
+console.log('Parallel local evidence: fast non-confirming visual choice; exact OCR priority; weak fallback: PASS');

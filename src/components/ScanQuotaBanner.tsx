@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
+import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import { FEATURES } from '../config/releaseFlags';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
@@ -48,8 +49,8 @@ export default function ScanQuotaBanner() {
         {isExhausted
           // Cap the display: a count carried over from the retired 100/month
           // limit must not render as e.g. "73/50".
-          ? t('scan_quota_exhausted', { count: Math.min(scanCount, MONTHLY_SCAN_LIMIT) })
-          : t('scan_quota_remaining_banner', { count: remaining })}
+          ? t(LOCAL_FIRST_SCAN ? 'scan_local_quota_exhausted' : 'scan_quota_exhausted', { count: Math.min(scanCount, MONTHLY_SCAN_LIMIT) })
+          : t(LOCAL_FIRST_SCAN ? 'scan_local_quota_remaining' : 'scan_quota_remaining_banner', { count: remaining })}
       </Text>
       <Text style={styles.roleTag} numberOfLines={1}>
         {language === 'ja'

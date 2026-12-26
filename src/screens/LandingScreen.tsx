@@ -204,7 +204,7 @@ const FREE_FEATURES = [
   '市場價格與 7D/30D/90D 歷史',
   '收藏、牌組編輯器與缺卡預估',
   TOURNAMENT ? '賽事月報、規則教學與模擬戰' : '規則教學與模擬戰',
-  '每月 50 次卡片辨識掃描（訪客也可用）',
+  '本機辨識不限次數，雲端辨識每月 50 次（訪客也可用）',
 ];
 
 const COMING_SOON_FEATURES = [
@@ -214,7 +214,7 @@ const COMING_SOON_FEATURES = [
 ];
 
 const HOW_IT_WORKS = [
-  { step: '01', tint: T.accent, title: '先逛或先登入', body: '訪客就能查卡、讀規則、跑模擬戰，每月也能掃描 50 張卡。使用 Google 帳號登入後，收藏、牌組與估值清單會同步到你的帳號。' },
+  { step: '01', tint: T.accent, title: '先逛或先登入', body: '訪客就能查卡、讀規則、跑模擬戰，本機辨識不限次數，雲端辨識每月 50 次。使用 Google 帳號登入後，收藏、牌組與估值清單會同步到你的帳號。' },
   { step: '02', tint: T.accent3, title: '掃描或搜尋建卡表', body: '對著卡片拍照就辨識卡號與版本，也可以直接搜卡名或卡號。連續掃完一盒會給你整份估值清單與總計。' },
   { step: '03', tint: T.accent2, title: '組牌並盯價', body: '在編輯器組牌、看缺卡預估總額，再對想補的卡指定版本與價格區間，價格進區間時推播通知你。' },
 ] as const;
@@ -227,15 +227,15 @@ const HOW_IT_WORKS = [
 const FAQ = [
   {
     q: '需要付費才能使用嗎？',
-    a: `HoloHunter 目前所有查詢、收藏、組牌、${TOURNAMENT ? '賽事月報與' : ''}規則教學都是免費。每月 50 次卡片辨識掃描免費提供，訪客與免費會員共用同一裝置的額度（裝置本機計數，清除資料或重裝會重置）。訂閱與 App 內購目前尚未開放。`,
+    a: `HoloHunter 目前所有查詢、收藏、組牌、${TOURNAMENT ? '賽事月報與' : ''}規則教學都是免費。本機辨識不限次數；每月 50 次雲端辨識免費提供，訪客與免費會員共用同一裝置的額度（裝置本機計數，清除資料或重裝會重置）。訂閱與 App 內購目前尚未開放。`,
   },
   {
     q: '沒有帳號可以先試用嗎？',
-    a: '可以。以訪客身份直接進入即可使用卡表檢索、收藏、牌組編輯器、規則教學與模擬對局，拍照掃描每月也可免登入使用 50 次（與登入後共用同一裝置額度）。訪客的資料只存在這台裝置；使用 Google 帳號登入後，收藏數量、牌組、估值清單與語言／幣別設定會同步到你的帳號，換一支手機登入同一個帳號也看得到。照片、診斷紀錄與每月掃描額度不會同步。',
+    a: '可以。以訪客身份直接進入即可使用卡表檢索、收藏、牌組編輯器、規則教學與模擬對局，拍照本機辨識免登入且不限次數，雲端辨識每月可用 50 次（與登入後共用同一裝置額度）。訪客的資料只存在這台裝置；使用 Google 帳號登入後，收藏數量、牌組、估值清單與語言／幣別設定會同步到你的帳號，換一支手機登入同一個帳號也看得到。照片、診斷紀錄與每月掃描額度不會同步。',
   },
   {
     q: '卡牌影像會被上傳到伺服器嗎？',
-    a: '會，在您同意之後。第一次掃描（或第一次開啟自動掃描）前，App 會說明並請您同意；同意後，用於辨識的照片會經 HTTPS 傳到我們的伺服器，再交給 Google Gemini 辨識，手機 App 與網頁版相同。我們的伺服器不保存照片。手機 App 的自動掃描在判斷卡片是否放好時，只在裝置上讀取卡號，偵測用的暫存照片不會上傳，每次偵測後就刪除。照片不會同步到帳號。詳見隱私權政策。',
+    a: '本機優先版本先在裝置上辨識，只有您明確選擇雲端辨識後才會上傳。舊版會在第一次掃描前說明並請您同意；雲端辨識的照片會在同意後經 HTTPS 傳到我們的伺服器，再交給 Google Gemini 辨識。我們的伺服器不保存照片。手機 App 的自動掃描在判斷卡片是否放好時，只在裝置上讀取卡號，偵測用的暫存照片不會上傳，每次偵測後就刪除。照片不會同步到帳號。詳見隱私權政策。',
   },
   {
     q: 'iOS / Android / 網頁版功能一致嗎？',
@@ -489,8 +489,8 @@ export default function LandingScreen({ navigation }: any = {}) {
     : 'hOCG · 非官方查詢工具 · 支援中日文';
 
   const noteText = isDesktop
-    ? '訪客可查卡、看規則並每月掃描 50 張 · 資料先存在這台裝置；使用 Google 帳號登入後可跨裝置同步收藏與牌組'
-    : '訪客可查卡、看規則並每月掃描 50 張 · 登入 Google 帳號後可跨裝置同步收藏與牌組';
+    ? '訪客可查卡、看規則並不限次數本機辨識 · 資料先存在這台裝置；使用 Google 帳號登入後可跨裝置同步收藏與牌組'
+    : '訪客可查卡、看規則並不限次數本機辨識 · 登入 Google 帳號後可跨裝置同步收藏與牌組';
 
   const googleCtaLabel = isDesktop ? '使用 Google 帳號開始' : '使用 Google 帳號登入';
 
@@ -881,10 +881,10 @@ export default function LandingScreen({ navigation }: any = {}) {
           <View style={[styles.sectionHeader, isDesktop && styles.sectionHeaderCentered]}>
             <SectionPill text="方案" tint={T.accent2} />
             <Text style={[styles.sectionHeadline, isDesktop && styles.sectionHeadlineDesktop, isDesktop && styles.textCenter]}>
-              只有掃描有額度，其他都免費
+              本機辨識不限次數
             </Text>
             <Text style={[styles.sectionSubhead, isDesktop && styles.textCenter]}>
-              {`查詢、收藏、組牌、${TOURNAMENT ? '賽事月報與' : ''}規則教學都不收費。卡片辨識掃描每月 50 次（訪客免登入也可用）。訂閱付費暫未開放。`}
+              {`查詢、收藏、組牌、${TOURNAMENT ? '賽事月報與' : ''}規則教學都不收費。本機辨識不限次數，雲端辨識每月 50 次（訪客免登入也可用）。訂閱付費暫未開放。`}
             </Text>
           </View>
           <View style={[styles.plansGrid, isDesktop && styles.plansGridDesktop]}>

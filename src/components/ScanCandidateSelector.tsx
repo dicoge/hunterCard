@@ -32,6 +32,7 @@ export interface ScanCandidateSelectorProps {
   visible: boolean;
   tier: 'mid' | 'low';
   candidates: RecognizedCandidate[];
+  highlightFirst?: boolean;
   onSelect: (card: CardInfo) => void;
   onRescan: () => void;
   onManualSearch: () => void;
@@ -44,6 +45,7 @@ export default function ScanCandidateSelector({
   visible,
   tier,
   candidates,
+  highlightFirst = true,
   onSelect,
   onRescan,
   onManualSearch,
@@ -123,7 +125,7 @@ export default function ScanCandidateSelector({
         <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
           {candidates.map((cand, i) => {
             const card = cand.card;
-            const isBest = i === 0;
+            const isBest = i === 0 && highlightFirst;
             const { primary: displayName } = resolveCardDisplayName(card, preferredLanguage);
             const version = versionOf(card);
             const thumb = version?.imageUrl || card.imageUrl || '';

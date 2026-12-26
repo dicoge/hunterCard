@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { analyzePixels, frameDistance, analyzeFrameWithStability, resetAutoScan } from '../src/services/autoScanService.ts';
+import { mapViewportRectToSource } from '../src/utils/scanGeometry.ts';
+import { frame, sceneWithCard, W,H } from './lib/web-scan-pixels.mjs';
+const samples=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
+const normal=analyzePixels(sceneWithCard(samples[1]));
+const foil=analyzePixels(sceneWithCard(samples[1],{contrast:.5,offset:64,glare:true}));
+const jitter=analyzePixels(sceneWithCard(samples[1],{dx:1}));
+const other=analyzePixels(sceneWithCard(samples[0]));
+assert.ok(normal.hasCard,'source-backed card with visible boundary');
+assert.ok(foil.hasCard,'low contrast / reflective art can trigger');
+assert.ok(jitter.hasCard && frameDistance(normal.signature,jitter.signature)<.075,'minor hand jitter stable');
+assert.ok(other.hasCard,'alternate official art also detected');
+assert.ok(frameDistance(normal.signature,other.signature)>.075,'changed official artwork re-arms immediately');
+const negative = {
+  'blank':frame(()=>128),
+  'dark':frame((x,y)=>6+(x*y)%5),
+  'bright':frame((x,y)=>250+(x*y)%5),
+  'wood horizontal irregular grain':frame((x,y)=>[110+50*Math.sin(y*.6+x*.055),66+40*Math.sin(y*.6+x*.055),36+20*Math.sin(y*.6+x*.055)]),
+  'wood vertical irregular grain':frame((x,y)=>[120+70*Math.sin(x*.7+y*.04),90+40*Math.sin(x*.7+y*.04),50+20*Math.sin(x*.7+y*.04)]),
+  'random speckled surface':frame((x,y)=>80+((Math.imul(x+33,y+29)*18317)>>>8)%150),
+  'wall checker tiles':frame((x,y)=>(Math.floor(x/8)+Math.floor(y/8))%2?175:60),
+  'wall horizontal grout':frame((x,y)=>y%12===0?45:180),
+  'wall diagonal light shafts':frame((x,y)=>65+100*(Math.sin((x+y)*.55)>.1)),
+  'landscape picture':frame((x,y)=>x>4&&x<43&&y>20&&y<44?80+100*Math.sin(x*.3+y*.4)**2:30),
+  'portrait phone 9:19 screen':frame((x,y)=>x>10&&x<37&&y>2&&y<61?((x>13&&x<34&&y>6&&y<58)?85+90*Math.sin(y*.3+x*.2)**2:9):50),
+  'rounded hand silhouette with fingers':frame((x,y)=>(((x-25)/15)**2+((y-39)/20)**2<1 || (y>7&&y<40&&(x%7)<4&&x>10&&x<40))?[176,128,96]:[47,48,50]),
+  'open rectangle three borders':frame((x,y)=>((x===6||x===41)&&y>5&&y<59)||(y===5&&x>=6&&x<=41)?240:35),
+  'small card far away':frame((x,y)=>x>19&&x<28&&y>23&&y<37?160:36),
+  'two side-by-side objects':frame((x,y)=>((x>2&&x<20||x>28&&x<45)&&y>16&&y<45)?155:35),
+  'keyboard keys':frame((x,y)=>x%10>1&&x%10<8&&y%10>1&&y%10<8?95+(x*y)%40:24),
+};
+for(let seed=1;seed<=8;seed++){
+  let state=seed;
+  negative['varied random tabletop '+seed]=frame(()=>{
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    return 30+(state%190);
+  });
+}
+for(const [name,pixels] of Object.entries(negative)){
+  assert.equal(analyzePixels(pixels).hasCard,false,name+' should not trigger');
+}
+const additional=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-thumbnails.json',import.meta.url),'utf8'));
+let recognized=0;
+for(const t of additional)for(const background of [12,34,90,180,230])if(analyzePixels(sceneWithCard(t,{background})).hasCard)recognized++;
+assert.ok(recognized>=24,`held-out source thumbnails on varied backgrounds: ${recognized}/25`);
+const r=mapViewportRectToSource({x:0,y:0,width:390,height:844},{width:1920,height:1080},{x:50,y:200,width:290,height:405},{padXRatio:.08,padYRatio:.08});
+assert.ok(r.x>50 && r.width!==290 && r.y>=0 && r.y+r.height<=1080,'cover fit uses camera pixels, not CSS');
+let allocations=0,draws=0,drawArgs;
+globalThis.document={createElement:()=>{allocations++;return {width:0,height:0,getContext:()=>({drawImage:(...args)=>{draws++;drawArgs=args},getImageData:()=>({data:sceneWithCard(samples[1])})})}}};
+const video={};
+resetAutoScan();
+assert.equal(analyzeFrameWithStability(video,r).isStable,false);
+assert.equal(analyzeFrameWithStability(video,r).isStable,false);
+assert.equal(analyzeFrameWithStability(video,r).isStable,true);
+assert.equal(allocations,1,'probe canvas reused');
+assert.equal(draws,3);
+assert.deepEqual(drawArgs.slice(1),[r.x,r.y,r.width,r.height,0,0,48,64]);
+console.log('Source-image boundary, foil, jitter, '+Object.keys(negative).length+' negative scenes, '+recognized+'/25 held-out positive scenes; stable 3 samples, canvas reuse: PASS');

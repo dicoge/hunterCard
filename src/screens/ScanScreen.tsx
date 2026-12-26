@@ -46,7 +46,11 @@ import {
   type ScanFlowIo,
   type ScanFlowUi,
 } from '../services/scanRecognitionFlow';
-import { recognizeTextWeb } from '../services/webOcr';
+import { recognizeCardNumber, recognizeTextWeb } from '../services/webOcr';
+import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecognition';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
+import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
+import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import ScanOverlay from '../components/ScanOverlay';
 import ScanTopBar, { SCAN_TOP_BAR_HEIGHT, useScanTopInset } from '../components/ScanTopBar';
 import { PALETTE, SEMANTIC, LAYOUT } from '../theme/tokensV2';
@@ -66,7 +70,7 @@ import { detectCardRegion } from '../utils/cardRegionDetector';
 import { findCardNumberTokens } from '../utils/cardNumberToken';
 import { useScanDiagnosticsStore } from '../store/scanDiagnosticsStore';
 import { diagnosticsFromResult, type ScanOutcome } from '../services/scanDiagnostics';
-import { analyzeFrameWithStability, resetAutoScan } from '../services/autoScanService';
+import { analyzeFrame, analyzeFrameWithStability, frameDistance, resetAutoScan } from '../services/autoScanService';
 import { useSettingsStore } from '../store/settingsStore';
 import { mapViewportRectToSource, Rect } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
@@ -354,10 +358,13 @@ export default function ScanScreen({ navigation }: any) {
   // Web: after a round the frame must move (a card taken away / a new one) before the
   // next automatic capture — a card left still in front of the camera is not re-scanned.
   const webNeedMotionRef = useRef(false);
+  const webCapturedSignature = useRef<number[] | undefined>(undefined);
+  const webLatestSignature = useRef<number[] | undefined>(undefined);
+  const webMotionCount = useRef(0);
   // Re-renders when the disclosure is accepted (from the auto button, the shutter or the
   // gallery), so the hint never claims "automatic" while nothing can be captured.
   const consentVersion = usePhotoUploadConsentStore((st) => st.acceptedVersion);
-  const autoScanNeedsConsent = autoScanActive && !hasPhotoUploadConsent(consentVersion);
+  const autoScanNeedsConsent = !LOCAL_FIRST_SCAN && autoScanActive && !hasPhotoUploadConsent(consentVersion);
   const autoScanEnabledRef = useRef(autoScanEnabled);
   const setAutoScan = (on: boolean) => {
     // Android: automatic and manual use different camera views (frame scanner / expo-camera);
@@ -400,7 +407,10 @@ export default function ScanScreen({ navigation }: any) {
     visible: boolean;
     tier: 'mid' | 'low';
     candidates: RecognizedCandidate[];
+    highlightFirst?: boolean;
   }>({ visible: false, tier: 'mid', candidates: [] });
+
+  const roundUsesCloudCredit = useRef(!LOCAL_FIRST_SCAN);
 
   // Single point where a card is committed to the session. This is where a scan
   // quota should be charged in future — only confirmed/high-confidence adds count,
@@ -418,7 +428,7 @@ export default function ScanScreen({ navigation }: any) {
       return false;
     }
     // Charge quota BEFORE recording; a denied credit must add nothing.
-    if (!incrementScan()) {
+    if (roundUsesCloudCredit.current && !incrementScan()) {
       promptScanBlocked();
       return false;
     }
@@ -467,6 +477,7 @@ export default function ScanScreen({ navigation }: any) {
 
   // Shows the result sheet for any recognition outcome.
   const showPresentation = (presentation: ScanPresentation) => {
+    if (LOCAL_FIRST_SCAN && presentation.source === 'local_ocr') roundUsesCloudCredit.current = false;
     setSearchResults([]);
     setSearchError(null);
     setSuggestions([]);
@@ -488,10 +499,11 @@ export default function ScanScreen({ navigation }: any) {
     if (presentation.kind === 'none') diagOutcome('no_match');
   };
 
-  const openCorrection = (candidates: RecognizedCandidate[]) => {
+  const openCorrection = (candidates: RecognizedCandidate[], highlightFirst = true) => {
+    clearRetry();
     setMatchSheet(null);
     if (candidates.length === 0) { setShowSearch(true); return; }
-    setCandidateSelector({ visible: true, tier: 'mid', candidates: candidates.slice(0, 8) });
+    setCandidateSelector({ visible: true, tier: 'mid', candidates: candidates.slice(0, 8), highlightFirst });
   };
 
   const handleSheetAdd = (card: CardInfo) => {
@@ -503,8 +515,10 @@ export default function ScanScreen({ navigation }: any) {
   };
   const handleSheetCorrect = () => {
     if (!matchSheet) return;
-    openCorrection(matchSheet.kind === 'best' ? matchSheet.alternatives
-      : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions);
+    const choices = matchSheet.kind === 'best' ? matchSheet.alternatives
+      : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions;
+    openCorrection(choices, !(LOCAL_FIRST_SCAN && matchSheet.source === 'local_ocr') ||
+      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE));
   };
 
   // Map a raw API card payload to CardInfo via the single shared mapper so the
@@ -693,51 +707,48 @@ export default function ScanScreen({ navigation }: any) {
     setScannerKey(k => k + 1);
   }, [viewport.width, viewport.height]);
 
-  // Auto-scan rAF loop (web only) — detects card in frame and auto-triggers OCR
+  // Browser preview probes are capped at ~8 Hz with a small source pixel crop.
+  // Hold the captured image signature across result-sheet/history resets; only
+  // actual movement/removal/replacement re-arms, not "not yet stable".
   useEffect(() => {
-    // Web frame-stability loop; native uses the probe loop below.
-    if (!isWeb || !autoScanActive) return;
-    if (!isCameraReady) return;
-    if (isScanning || isProcessingOCR) return;
-    if (candidateSelector.visible || resultCard.visible || matchSheet) return;
-    // A service failure waits for the user (retry the held photo, search, or back):
-    // auto-scan must not capture a new photo and upload again by itself (v39 PM review).
-    if (serviceFailure) return;
-
+    if (!isWeb || !autoScanActive || !isCameraReady || isScanning || isProcessingOCR
+        || candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch) return;
     let mounted = true;
-
+    let lastProbe = 0;
     const loop = () => {
       if (!mounted) return;
-
-      const video = document.querySelector('video');
-      if (video && video.readyState >= 2) {
-        // onLayout/rotation may change the frame while the loop is running.
-        const scanArea = scanAreaViewportRef.current ?? defaultScanFrameRect(viewport, scanInsets);
-        const result = analyzeFrameWithStability(video, scanArea);
-        if (!result.isStable) webNeedMotionRef.current = false;
-        // Gate auto-scan through the same role/quota check as manual scan so an
-        // over-quota user (guest or free) in the scanner UI can't auto-record cards.
-        if (result.isStable && result.confidence > 0.85 && !webNeedMotionRef.current && canScanNow()) {
-          const now = Date.now();
-          if (now - lastScanTimeRef.current > SCAN_COOLDOWN_MS) {
-            lastScanTimeRef.current = now;
-            webNeedMotionRef.current = true;
-            captureAndRecognize();
+      const now=Date.now();
+      const video = document.querySelector('video') as HTMLVideoElement | null;
+      if (document.visibilityState==='hidden') resetAutoScan();
+      if (document.visibilityState!=='hidden' && now-lastProbe>=120 && video && video.readyState >= 2 && video.videoWidth && video.videoHeight && lifecycle.isFocused() && !lifecycle.hasLiveJob()) {
+        lastProbe=now;
+        const box=video.getBoundingClientRect();
+        const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
+        const fallback=defaultScanFrameRect(viewport,scanInsets);
+        const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
+        const source=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
+        const result=analyzeFrameWithStability(video,source);
+        webLatestSignature.current=result.signature;
+        if (webNeedMotionRef.current) {
+          const moved=result.signature && webCapturedSignature.current
+            ? !result.hasCard || frameDistance(result.signature,webCapturedSignature.current)>.075
+            : !result.isStable; // legacy fixture / absent signature, no inferred match
+          webMotionCount.current=moved?webMotionCount.current+1:0;
+          if(webMotionCount.current>=2){webNeedMotionRef.current=false;webMotionCount.current=0;}
+        }
+        if(result.hasCard && result.isStable && !webNeedMotionRef.current && (LOCAL_FIRST_SCAN || canScanNow())) {
+          if(now-lastScanTimeRef.current>(LOCAL_FIRST_SCAN?700:SCAN_COOLDOWN_MS)) {
+            lastScanTimeRef.current=now;
+            webNeedMotionRef.current=true;webCapturedSignature.current=result.signature;webMotionCount.current=0;
+            void captureAndRecognize();
           }
         }
       }
-
-      autoScanRef.current = requestAnimationFrame(loop);
+      autoScanRef.current=requestAnimationFrame(loop);
     };
-
-    autoScanRef.current = requestAnimationFrame(loop);
-    return () => {
-      mounted = false;
-      if (autoScanRef.current) {
-        cancelAnimationFrame(autoScanRef.current);
-      }
-    };
-  }, [isCameraReady, autoScanActive, isScanning, isProcessingOCR, candidateSelector.visible, resultCard.visible, matchSheet, serviceFailure, viewport.width, viewport.height, topInset, insets.bottom, insets.left, insets.right]);
+    autoScanRef.current=requestAnimationFrame(loop);
+    return()=>{mounted=false;if(autoScanRef.current)cancelAnimationFrame(autoScanRef.current);};
+  }, [isCameraReady,autoScanActive,isScanning,isProcessingOCR,candidateSelector.visible,resultCard.visible,matchSheet,serviceFailure,scanError,showSearch,viewport.width,viewport.height,topInset,insets.bottom,insets.left,insets.right]);
 
   // Native automatic capture (v41, src/services/autoCapture): a silent low-res probe,
   // cropped to the frame and read ON THE DEVICE; only a card number held still in the
@@ -772,7 +783,7 @@ export default function ScanScreen({ navigation }: any) {
     if (candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch) return;
     let stopped = false;
     const probeAllowed = () => mountedRef.current && lifecycle.isFocused() && !lifecycle.hasLiveJob()
-      && AppState.currentState === 'active' && canScanNow() && hasUploadConsent();
+      && AppState.currentState === 'active' && (LOCAL_FIRST_SCAN || (canScanNow() && hasUploadConsent()));
     const tick = async () => {
       if (stopped || probeBusyRef.current) return;
       if (!probeAllowed()) return;
@@ -804,7 +815,7 @@ export default function ScanScreen({ navigation }: any) {
   const frameAnalysisOpen = () => useFrameScanner && !!permission?.granted && isCameraReady && !isScanning && !isProcessingOCR
     && !autoPaused && !candidateSelector.visible && !resultCard.visible && !matchSheet && !serviceFailure && !scanError
     && !showSearch && lifecycle.isFocused() && !lifecycle.hasLiveJob() && AppState.currentState === 'active'
-    && canScanNow() && hasUploadConsent();
+    && (LOCAL_FIRST_SCAN || (canScanNow() && hasUploadConsent()));
   // Evaluated at render: a gate change starts a new session and drops the streak.
   const frameAnalysisSession = () => {
     const open = frameAnalysisOpen();
@@ -1002,7 +1013,7 @@ export default function ScanScreen({ navigation }: any) {
       ]);
       return;
     }
-    Alert.alert(t('scan_quota_title'), t('scan_quota_body'), [
+    Alert.alert(t('scan_quota_title'), t(LOCAL_FIRST_SCAN ? 'scan_local_quota_body' : 'scan_quota_body'), [
       { text: t('scan_ok'), style: 'cancel' },
     ]);
   };
@@ -1024,7 +1035,7 @@ export default function ScanScreen({ navigation }: any) {
   // First use of automatic mode: show the same disclosure the shutter shows — no
   // picture is taken here; probing starts only once the user accepted.
   const enableAutoScan = async () => {
-    if (await requestPhotoUploadConsent()) {
+    if (LOCAL_FIRST_SCAN || await requestPhotoUploadConsent()) {
       autoMachine.resume();
       setAutoPaused(false);
     }
@@ -1151,15 +1162,64 @@ export default function ScanScreen({ navigation }: any) {
     },
   });
 
+  // One local-first round for both shutter and album. No photo leaves the
+  // browser/device; an unresolved number offers an explicit cloud action on the
+  // SAME held photo. A known number with ambiguous art uses the printing picker.
+  const tryLocalRound = async (uri: string, photo: RetryPayload, job: ScanJob): Promise<boolean> => {
+    if (!LOCAL_FIRST_SCAN) return false;
+    roundUsesCloudCredit.current = false;
+    setScanningStatus(t('scan_local_recognizing'));
+    const {presentation,matches}=await raceLocalEvidence(
+      (ocrSignal)=>recognizeLocalScan(uri,{
+        readNumber: async (image) => isWeb ? (await recognizeCardNumber(image, 'eng', ocrSignal)).rawText : performOcr(image),
+        resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
+        matchArtwork: matchLocalArtwork,
+      },ocrSignal),
+      ()=>suggestArtworkCandidates(uri,job.signal),
+      job.signal,
+    );
+    if (!job.isCurrent()) return true;
+    if (presentation) {
+      setIsProcessingOCR(false);
+      setIsScanning(false);
+      setScanningStatus('');
+      setScanProgress(0);
+      showPresentation(presentation);
+      return true;
+    }
+    // Number OCR miss: historical, locally bundled thumbnail signatures can
+    // propose choices, but never certify printing identity or auto-add a card.
+    const suggestions: RecognizedCandidate[] = [];
+    if (matches.length) {
+      const all = await loadAllCards();
+      if (!job.isCurrent()) return true;
+      for (const match of matches) {
+        const resolved = resolvePrintingByCardNumber(all, match.number);
+        const options = resolved.status === 'unique' ? [resolved.card]
+          : resolved.status === 'ambiguous' ? resolved.printings : [];
+        // Don't truncate a card's alternative printings into a misleading subset.
+        if (options.length + suggestions.length <= 8) suggestions.push(...rankLocalPrintingSuggestions(options, match));
+      }
+    }
+    setIsProcessingOCR(false);
+    setIsScanning(false);
+    setScanningStatus('');
+    setScanProgress(0);
+    showPresentation({ kind: 'none', reason: 'no_card_number', suggestions, source: 'local_ocr' });
+    // showPresentation clears old retries. Keep only the current in-memory photo.
+    retryRef.current = photo;
+    return true;
+  };
+
   // OCR 識別功能（支援 web/native，自動降級）
   const captureAndRecognize = async () => {
     // Enforce the same role/quota gate as handleScan. Auto-scan and retry paths
     // funnel through here, so over-quota users (guest or free) can't trigger recognition.
     // Silent by design — auto-scan must not spam alerts; interactive callers
     // prompt via handleScan.
-    if (!canScanNow()) return;
-    // No upload without the disclosure accepted; handleScan asks, auto-scan never does.
-    if (!hasUploadConsent()) return;
+    if (!LOCAL_FIRST_SCAN && !canScanNow()) return;
+    if (!LOCAL_FIRST_SCAN && !hasUploadConsent()) return;
+    roundUsesCloudCredit.current = !LOCAL_FIRST_SCAN;
     if (isWeb) {
       if (!webCameraRef.current) {
         Alert.alert(t('scan_error_title'), t('scan_camera_not_ready'));
@@ -1193,8 +1253,25 @@ export default function ScanScreen({ navigation }: any) {
       // 拍攝照片
       let photo;
       if (isWeb) {
+        // Encode one bounded source crop for local-first rather than the full
+        // still plus a second live-video full frame and a third crop.
+        const video=document.querySelector('video') as HTMLVideoElement|null;
+        let crop: {x:number;y:number;width:number;height:number}|undefined;
+        if (LOCAL_FIRST_SCAN && video?.videoWidth && video.videoHeight) {
+          const box=video.getBoundingClientRect();
+          const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
+          const fallback=defaultScanFrameRect(viewport,scanInsets);
+          const frame=scanAreaViewportRef.current??{...fallback,x:view.x+fallback.x,y:view.y+fallback.y};
+          crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
+          const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
+          webCapturedSignature.current=analyzeFrame(video,probe).signature??webCapturedSignature.current;
+          webMotionCount.current=0;
+        }
+        // Let status update before JPEG encoding on the browser main thread.
+        if(LOCAL_FIRST_SCAN) await new Promise<void>(resolve=>setTimeout(resolve,0));
+        if(!job.isCurrent()) return;
         photo = await webCameraRef.current?.takePictureAsync({
-          quality: 0.8,
+          quality: 0.88, crop, maxDimension:LOCAL_FIRST_SCAN?1536:2048,
         });
       } else {
         // The bytes come from the capture itself: the uri is a device-local path and is
@@ -1217,10 +1294,12 @@ export default function ScanScreen({ navigation }: any) {
       if (isWeb) {
         setScanningStatus(t('scan_processing_image'));
         setScanProgress(2);
-        const recognitionImages = await captureWebRecognitionImages(photo.uri);
+        const recognitionImages = LOCAL_FIRST_SCAN ? [photo.uri] : await captureWebRecognitionImages(photo.uri);
         diagUpdate(diagId, { stagesMs: { prepare: Date.now() - stageT0 } });
         if (!job.isCurrent()) return;
-        retryRef.current = { mode: 'web', uri: photo.uri, images: recognitionImages };
+        const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages };
+        if (await tryLocalRound(recognitionImages[1] || photo.uri, payload, job)) return;
+        retryRef.current = payload;
         await runWebCameraScan(photo.uri, buildScanFlowIo(recognitionImages, { signal, diagId }), buildScanFlowUi(job));
       } else {
         setScanningStatus(t('scan_processing_image'));
@@ -1233,7 +1312,9 @@ export default function ScanScreen({ navigation }: any) {
           errors: images.cropSkipped ? [`CROP_${images.cropSkipped.toUpperCase()}`] : [],
         });
         if (!job.isCurrent()) return;
-        retryRef.current = { mode: 'native', ocrUri: images.cropUri || shot.uri, base64: images.base64, cropBase64: images.cropBase64 };
+        const payload: RetryPayload = { mode: 'native', ocrUri: images.cropUri || shot.uri, base64: images.base64, cropBase64: images.cropBase64 };
+        if (await tryLocalRound(payload.ocrUri, payload, job)) return;
+        retryRef.current = payload;
         await runNativeCameraScan(
           // Local OCR fallback reads the frame crop when there is one.
           images.cropUri || shot.uri,
@@ -1263,12 +1344,13 @@ export default function ScanScreen({ navigation }: any) {
 
   // 從相冊選擇圖片進行識別
   const pickFromGallery = async () => {
-    if (!canScanNow()) {
+    if (!LOCAL_FIRST_SCAN && !canScanNow()) {
       promptScanBlocked();
       return;
     }
-    if (!(await requestPhotoUploadConsent())) return;
+    if (!LOCAL_FIRST_SCAN && !(await requestPhotoUploadConsent())) return;
     if (lifecycle.hasLiveJob()) return;
+    roundUsesCloudCredit.current = !LOCAL_FIRST_SCAN;
     const job = lifecycle.begin();
     if (!job) return;
     const { signal } = job;
@@ -1293,7 +1375,15 @@ export default function ScanScreen({ navigation }: any) {
         // blur or unmount meanwhile cancelled the job and the picked photo is dropped.
         if (!(await waitForForeground(signal)) || !job.isCurrent()) return;
         clearRetry();
-        await recognizeGalleryPhoto({ mode: 'gallery', uri: result.assets[0].uri, base64: result.assets[0].base64 }, job, signal);
+        const payload = { mode: 'gallery' as const, uri: result.assets[0].uri, base64: result.assets[0].base64 };
+        if (LOCAL_FIRST_SCAN) {
+          setIsProcessingOCR(true);
+          setIsScanning(true);
+          setCapturedPhotoUri(payload.uri);
+          diagStart('gallery');
+          if (await tryLocalRound(payload.uri, payload, job)) return;
+        }
+        await recognizeGalleryPhoto(payload, job, signal);
       }
     } catch (error: any) {
       if (!job.isCurrent()) return;
@@ -1450,9 +1540,13 @@ export default function ScanScreen({ navigation }: any) {
       promptScanBlocked();
       return;
     }
-    if (!hasUploadConsent()) return;
+    if (!hasUploadConsent() && !(await requestPhotoUploadConsent())) return;
+    if (lifecycle.hasLiveJob() || !lifecycle.isFocused() || retryRef.current !== photo) return;
+    if (!canScanNow()) { promptScanBlocked(); return; }
     const job = lifecycle.begin();
     if (!job) return;
+    roundUsesCloudCredit.current = true;
+    setMatchSheet(null);
     const { signal } = job;
     setServiceFailure(null);
     setScanError(null);
@@ -1495,11 +1589,12 @@ export default function ScanScreen({ navigation }: any) {
     autoMachine.roundStarted(null);
     setAutoPaused(false);
     webNeedMotionRef.current = true;
-    if (!canScanNow()) {
+    webCapturedSignature.current=webLatestSignature.current; webMotionCount.current=0;
+    if (!LOCAL_FIRST_SCAN && !canScanNow()) {
       promptScanBlocked();
       return;
     }
-    if (!(await requestPhotoUploadConsent())) return;
+    if (!LOCAL_FIRST_SCAN && !(await requestPhotoUploadConsent())) return;
     captureAndRecognize();
   };
 
@@ -1644,7 +1739,7 @@ export default function ScanScreen({ navigation }: any) {
 
   // Pen `x7iIL` Close — dismisses the scan flow back to Home. Nested form
   // so it resolves regardless of which navigator owns the current screen.
-  const handleSheetRetake = () => { diagOutcome('discarded'); setMatchSheet(null); };
+  const handleSheetRetake = () => { diagOutcome('discarded'); clearRetry(); setMatchSheet(null); };
   // No-match 重試 (v41): end the failed round the same way, then start a new capture
   // through the normal shutter path (its live-job / quota / consent guards apply).
   const handleNoMatchRetry = () => { handleSheetRetake(); void handleScan(); };
@@ -1964,9 +2059,10 @@ export default function ScanScreen({ navigation }: any) {
         onAdd={handleSheetAdd}
         onCorrect={handleSheetCorrect}
         onPickPrinting={handleSheetCorrect}
-        onManualSearch={() => { setMatchSheet(null); setShowSearch(true); }}
+        onManualSearch={() => { clearRetry(); setMatchSheet(null); setShowSearch(true); }}
         onRetake={handleSheetRetake}
         onRetry={handleNoMatchRetry}
+        onCloudFallback={LOCAL_FIRST_SCAN && matchSheet?.kind === 'none' && !!retryRef.current ? retryRecognition : undefined}
       />
 
       {/* 更正：使用者主動開啟的候選清單 */}
@@ -1974,6 +2070,7 @@ export default function ScanScreen({ navigation }: any) {
         visible={candidateSelector.visible}
         tier={candidateSelector.tier}
         candidates={candidateSelector.candidates}
+        highlightFirst={candidateSelector.highlightFirst}
         preferredCurrency={preferredCurrency}
         preferredLanguage={preferredLanguage}
         onSelect={handleConfirmCandidate}
@@ -2011,7 +2108,7 @@ export default function ScanScreen({ navigation }: any) {
               onPress={() => {
                 // Explicit "add one more of the same card" — bypasses dedup but
                 // still costs one quota credit; blocked users get the prompt, no add.
-                if (!incrementScan()) {
+                if (!LOCAL_FIRST_SCAN && !incrementScan()) {
                   promptScanBlocked();
                   return;
                 }

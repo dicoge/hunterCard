@@ -52,6 +52,7 @@ const React = (await import('react')).default;
 const { act } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const LandingScreen = (await import('../src/screens/LandingScreen.tsx')).default;
+const { FEATURES } = await import('../src/config/releaseFlags.ts');
 
 const MOBILE = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -152,14 +153,15 @@ for (const [label, viewport] of [['mobile 390', MOBILE], ['desktop 1440', DESKTO
     } finally { await cleanup(); }
   });
 
-  await test(`${label}: Pen Free plan lists 50 掃描 scans/month + 全部卡表檢索`, async () => {
+  await test(`${label}: Pen Free plan lists unlimited local recognition + 50 monthly cloud scans`, async () => {
     const { container, cleanup } = await renderLanding(viewport);
     try {
       const freePlan = byTestId(container, 'landing-plan-free');
       const text = freePlan.textContent;
-      assert.ok(text.includes('50 次') && text.includes('掃描') && !text.includes('100 次'), 'Free plan lists the 50 scans/month quota (not the retired 100)');
+      assert.ok(text.includes('本機辨識不限次數') && text.includes('雲端辨識每月 50 次（訪客也可用）') && !text.includes('100 次'), 'Free plan clearly separates unlimited device-local recognition from the monthly cloud quota');
       assert.ok(text.includes('全部卡表檢索與篩選'), 'Free plan lists the 全部卡表檢索與篩選 feature');
-      assert.ok(!text.includes('賽事月報') && text.includes('規則教學與模擬戰'), 'Free plan does NOT list the hidden 賽事月報 (first release); 規則教學與模擬戰 stays');
+      assert.equal(text.includes('賽事月報'), FEATURES.tournamentReport, 'Tournament report plan copy agrees with the actual release flag');
+      assert.ok(text.includes('規則教學與模擬戰'), 'Rules tutorial remains available');
     } finally { await cleanup(); }
   });
 
@@ -320,7 +322,8 @@ for (const [label, viewport] of [['mobile 390', MOBILE], ['desktop 1440', DESKTO
       for (const title of ['拍照辨識，順便估值', '牌組編輯器', '規則教學與模擬戰']) {
         assert.ok(byTestId(container, `landing-feature-${title}`), `feature card ${title} mounts`);
       }
-      assert.ok(!byTestId(container, 'landing-feature-賽事月報') && !container.textContent.includes('賽事月報'), 'the hidden 賽事月報 is advertised nowhere on the page (first release)');
+      assert.equal(!!byTestId(container, 'landing-feature-賽事月報'), FEATURES.tournamentReport, 'Tournament feature card matches the actual release flag');
+      assert.equal(container.textContent.includes('賽事月報'), FEATURES.tournamentReport, 'Landing copy matches the actual release flag');
     } finally { await cleanup(); }
   });
 }
@@ -368,14 +371,14 @@ await test('desktop 1440: FAQ accordion expands/collapses with real state (DIC-1
     const item1 = byTestId(container, 'landing-faq-item-1');
     assert.ok(item0 && item1, 'FAQ accordion items mount');
     assert.ok(/訂閱與 App 內購目前尚未開放/.test(item0.textContent), 'first FAQ answer is open by default (desktop)');
-    assert.ok(!/拍照掃描每月也可免登入使用 50 次/.test(item1.textContent), 'second FAQ answer starts collapsed on desktop');
+    assert.ok(!/拍照本機辨識免登入且不限次數/.test(item1.textContent), 'second FAQ answer starts collapsed on desktop');
     const toggle1 = byTestId(container, 'landing-faq-toggle-1');
     await act(async () => {
       toggle1.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
       await Promise.resolve();
     });
     const item1After = byTestId(container, 'landing-faq-item-1');
-    assert.ok(/拍照掃描每月也可免登入使用 50 次/.test(item1After.textContent), 'toggling reveals the reviewed answer (real state)');
+    assert.ok(/拍照本機辨識免登入且不限次數，雲端辨識每月可用 50 次（與登入後共用同一裝置額度）/.test(item1After.textContent), 'toggling reveals accurate local and cloud allowance for guests (real state)');
   } finally { await cleanup(); }
 });
 
