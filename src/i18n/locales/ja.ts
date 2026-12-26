@@ -682,6 +682,7 @@ export const ja: Record<keyof typeof zh, string> = {
   collection_empty: '条件に一致するカードはありません。',
   collection_view_a11y: '{{name}} {{version}} を表示',
   collection_image_a11y: '{{name}} {{version}} のカード画像',
+  deck_gap_planning_default: '元の版が未確認のカードは通常版を計画用に選択しています。下記は計画版の参考販売価格で、元の実カードの査定ではありません。価格未確認分は小計に含めません。',
   deck_gap_title: '不足カード見積もり（参考販売価格）',
   // Store MVP: same 不足カード panel without 参考販売価格 claim (DIC-1256).
   deck_gap_title_store: '不足カード',

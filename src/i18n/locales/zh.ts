@@ -687,6 +687,7 @@ export const zh = {
   collection_empty: '沒有符合條件的卡片。',
   collection_view_a11y: '查看 {{name}} {{version}}',
   collection_image_a11y: '{{name}} {{version}} 卡圖',
+  deck_gap_planning_default: '來源未確認的印刷版本僅採普通版作為組牌規劃預設；下方金額是規劃版本參考售價，不是來源實卡估值。未有精確報價的項目不計入小計。',
   deck_gap_title: '缺卡預估（參考售價）',
   // Store MVP: same 缺卡預估 panel without 參考售價 claim (DIC-1256).
   deck_gap_title_store: '缺卡預估',

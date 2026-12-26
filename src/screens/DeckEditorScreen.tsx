@@ -948,10 +948,15 @@ export default function DeckEditorScreen({ route }: any = {}) {
 
   const estimatePanel = (
     <View style={styles.panel}>
-      {/* Deck gap panel — Store MVP 保留（缺卡數量對編輯有用），但拿掉
-          參考售價相關文案、每列估價、店家總計、以及到價提醒 CTA / editor。
-          FEATURES.marketData 管價格、FEATURES.watchlist 管提醒 (DIC-1256)。 */}
-      <Text style={styles.h2}>{t(FEATURES.marketData ? 'deck_gap_title' : 'deck_gap_title_store')}</Text>
+      {/* Exact-printing planning estimates are now available separately from
+          advanced market data and watchlist. Source-unknown defaults are
+          explicitly planning choices, not actual tournament printing prices. */}
+      <Text style={styles.h2}>{t(FEATURES.deckGapPrices ? 'deck_gap_title' : 'deck_gap_title_store')}</Text>
+      {activeDeck && [activeDeck.oshi, activeDeck.main, activeDeck.yell].flat().some(s => s.card.defaultedPrinting || s.card.unresolvedPrinting) && (
+        <Text style={[styles.muted, { color: COLORS.warning }]} testID="deck-gap-planning-default-warning">
+          {t('deck_gap_planning_default')}
+        </Text>
+      )}
       {gap && gap.rows.map((r) => {
         const alert = priceAlerts[priceAlertKey(r.cardNumber, r.version)] ?? null;
         const displayName = resolveCardDisplayName(
@@ -974,7 +979,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
                 <Text style={styles.gapNeed}>{t('deck_required', { count: r.required })}</Text>
                 <Text style={styles.gapNeed} testID={`gap-owned-${r.cardNumber}|${r.version}`}>{t('deck_owned', { count: r.owned })}</Text>
                 <Text style={[styles.gapMissing, r.missing > 0 && { color: COLORS.error }]}>{t('deck_missing', { count: r.missing })}</Text>
-                {FEATURES.marketData && (
+                {FEATURES.deckGapPrices && (
                   <Text style={styles.gapPrice} testID={`gap-price-${r.cardNumber}|${r.version}`}>
                     {r.missing === 0
                       ? '—'
@@ -1016,7 +1021,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
       })}
       {gap && (gap.rows.length === 0
         ? <Text style={styles.muted}>{t('deck_empty_gap')}</Text>
-        : FEATURES.marketData ? (
+        : FEATURES.deckGapPrices ? (
           <View style={styles.totalCard} testID="deck-gap-totals">
             {gap.subtotals.length === 0 ? (
               <Text style={styles.totalText}>{t('deck_gap_total_unavailable')}</Text>
@@ -1345,8 +1350,8 @@ export default function DeckEditorScreen({ route }: any = {}) {
   // an "apply low-cost variants" action. Rendered on phones only; tapping
   // the summary jumps into the shortage panel, and the button applies the
   // low-cost printings to every zone in the active deck through the same
-  // path the desktop `applyLowCostVariants` uses. Hidden under Store MVP
-  // because `FEATURES.marketData=false` strips gap pricing everywhere.
+  // path the desktop applyLowCostVariants uses. This advanced shortcut stays
+  // gated; the exact planning estimate itself is available from 缺卡 in both profiles.
   const missingCount = gap
     ? gap.rows.reduce((sum, r) => sum + Math.max(0, r.missing), 0)
     : 0;

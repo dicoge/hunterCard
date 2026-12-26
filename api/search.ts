@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { toNodeHandler } from './_lib/node-adapter';
+import { webHandler as deckLogView } from './_lib/decklog';
 import { normalizeCardIdentity } from '../src/utils/cardNormalization';
 
 const SERIES_NAMES: Record<string, string> = {
@@ -57,6 +58,12 @@ async function initDatabase(): Promise<void> {
 export const config = { runtime: 'nodejs' };
 
 async function webHandler(req: Request) {
+  const publicRoute = new URL(req.url);
+  // Deck Log is another read-only card-catalog operation. Reuse this existing
+  // Node function on Hobby (12 function cap); never route through auth.
+  if (publicRoute.pathname === '/api/decklog' || publicRoute.searchParams.get('__hh_public') === 'decklog') {
+    return deckLogView(req);
+  }
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,

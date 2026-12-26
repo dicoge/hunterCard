@@ -366,17 +366,17 @@ check(
   /import\s*\{\s*FEATURES\s*\}\s*from\s*'\.\.\/config\/releaseFlags'/.test(deckEditor),
 );
 check(
-  'DeckEditorScreen: gap panel header title uses store variant under !FEATURES.marketData',
-  /FEATURES\.marketData\s*\?\s*'deck_gap_title'\s*:\s*'deck_gap_title_store'/.test(deckEditor),
+  'DeckEditorScreen: gap panel header uses the scoped planning-price flag',
+  /FEATURES\.deckGapPrices\s*\?\s*'deck_gap_title'\s*:\s*'deck_gap_title_store'/.test(deckEditor),
 );
 check(
-  'DeckEditorScreen: per-row gap price wrapped in {FEATURES.marketData && ...}',
-  /\{FEATURES\.marketData\s*&&\s*\(\s*<Text style=\{styles\.gapPrice\}/s.test(deckEditor),
+  'DeckEditorScreen: per-row gap price wrapped in {FEATURES.deckGapPrices && ...}',
+  /\{FEATURES\.deckGapPrices\s*&&\s*\(\s*<Text style=\{styles\.gapPrice\}/s.test(deckEditor),
 );
 check(
-  'DeckEditorScreen: gap-totals card wrapped under FEATURES.marketData',
-  /\{FEATURES\.marketData\s*&&\s*\(\s*<Text style=\{styles\.gapPrice\}/s.test(deckEditor)
-    && /FEATURES\.marketData\s*\?\s*\(\s*<View style=\{styles\.totalCard\}/s.test(deckEditor),
+  'DeckEditorScreen: gap-totals card wrapped under FEATURES.deckGapPrices',
+  /\{FEATURES\.deckGapPrices\s*&&\s*\(\s*<Text style=\{styles\.gapPrice\}/s.test(deckEditor)
+    && /FEATURES\.deckGapPrices\s*\?\s*\(\s*<View style=\{styles\.totalCard\}/s.test(deckEditor),
 );
 check(
   'DeckEditorScreen: price-alert row/editor gated by FEATURES.watchlist',

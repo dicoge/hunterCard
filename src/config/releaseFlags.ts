@@ -71,10 +71,14 @@ export const FEATURES = {
   // Scope is deliberately narrow: the sale price of a single printing on the
   // surfaces that already identify that printing (scan result, scan candidate
   // meta, search-result row, card-detail price block). Buy-back price, 買賣差價,
-  // cross-printing comparison, trend/prediction, session & deck valuation
+  // cross-printing comparison, trend/prediction, session valuation
   // totals, external price links and price alerts all stay behind their own
   // flags below and remain hidden under Store MVP.
   sellPrice: true,
+  // Post-launch deck planning: exact-printing reference sell quotes only,
+  // with unavailable prices excluded and ordinary planning defaults labeled.
+  // Does not enable market charts, buyback, alerts or subscription surfaces.
+  deckGapPrices: true,
   // 市場數據 / Market data section on the card-detail screen (DIC-1256):
   // MarketDataPanel version pills, 買賣差價, YT stats, trend charts, and the
   // cross-printing 其他版本 comparisons are hidden. Cards keep their image,

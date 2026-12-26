@@ -23,7 +23,10 @@ const originalFetch = globalThis.fetch;
 const fixture = JSON.parse(fs.readFileSync('scripts/fixtures/decklog-x9552-art-slots.json', 'utf8')).deck;
 const rawDb = JSON.parse(fs.readFileSync('public/data/database.json', 'utf8'));
 const raw = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : { ...fixture, title: 'Public X9552' };
-const { webHandler: endpoint, default: nodeEndpoint } = await import('../api/decklog.ts');
+const { webHandler: endpoint } = await import('../api/_lib/decklog.ts');
+const { default: nodeEndpoint } = await import('../api/search.ts');
+const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));
+assert.ok(config.rewrites.some(r=>r.source==='/api/decklog'&&r.destination==='/api/search?__hh_public=decklog'));
 const { parseDeckLogCode, draftFromDeckLog, encodePortableDeck, decodePortableDeck } = await import('../src/utils/deckTransfer.ts');
 const { compactDeckText, createDeckQr, decodeDeckQrPixels } = await import('../src/utils/deckQr.ts');
 const { PNG } = await import('pngjs');
@@ -58,7 +61,7 @@ assert.ok(payload.cards.every((c) => Object.keys(c).sort().join(',') === 'cardNu
 // Real Vercel Node adapter must write a complete response, not return an Edge
 // response that Node drops. Only normalized public cards reach the client.
 const nodeResponse={code:0,headers:{},body:null,status(n){this.code=n;return this;},setHeader(k,v){this.headers[k]=v;},send(b){this.body=b;},end(){}};
-await nodeEndpoint({method:'GET',url:'/api/decklog?code=X9552',headers:{host:'holohunter.dicoge.com'}},nodeResponse);
+await nodeEndpoint({method:'GET',url:'/api/search?__hh_public=decklog&code=X9552',headers:{host:'holohunter.dicoge.com'}},nodeResponse);
 assert.equal(nodeResponse.code,200);
 assert.deepEqual(JSON.parse(nodeResponse.body.toString()),payload);
 
@@ -176,6 +179,10 @@ try {
   assert.equal(first.origin.kind, 'decklog');
   await click('deck-mobile-panel-shortage');
   assert.match(by('gap-owned-' + k).textContent,/1/);
+  assert.ok(by('deck-gap-planning-default-warning'),'imported ordinary planning defaults explicitly disclosed');
+  assert.ok(by('deck-gap-totals'),'planning reference price is available in Store MVP');
+  assert.ok(by('gap-price-' + k),'exact own printing gap price is shown');
+
   await click('deck-mobile-appbar-overflow');
   await click('deck-menu-share');
   const code = by('deck-transfer-share-code').value;

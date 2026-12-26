@@ -1,13 +1,10 @@
 // Read-only public Deck Log view proxy. The only outbound target is
 // Bushiroad's existing view API; never proxy a caller-supplied URL or cookies.
-import { cardsFromDecklog, decklogArtSlotGroups, provenArtSlotFailure, duplicateSlotsWithinZone, HOCG_DECKLOG_GAME_TITLE_ID, validateDeckTotals, type DecklogApiDeck } from '../src/utils/tournamentReport';
-import { parseDeckLogCode, decklogUrl } from '../src/utils/deckLogCode';
-import { toNodeHandler } from './_lib/node-adapter';
+import { cardsFromDecklog, decklogArtSlotGroups, provenArtSlotFailure, duplicateSlotsWithinZone, HOCG_DECKLOG_GAME_TITLE_ID, validateDeckTotals, type DecklogApiDeck } from '../../src/utils/tournamentReport';
+import { parseDeckLogCode, decklogUrl } from '../../src/utils/deckLogCode';
 
-// Use the existing Node adapter for the upstream read-only POST. The Edge
-// deployment returned UPSTREAM 502 for a public code that the direct origin
-// returned with HTTP 200; Node also allows the explicit zero-length body.
-export const config = { runtime: 'nodejs' };
+// Invoked via the existing public search Node function, through the /api/decklog
+// rewrite. No additional top-level function on the Hobby plan.
 const headers = { 'Cache-Control': 'no-store' };
 const failure = (error: string, status: number) => Response.json({ error }, { status, headers });
 const ORIGIN = 'https://decklog.bushiroad.com';
@@ -62,5 +59,3 @@ export async function webHandler(req: Request): Promise<Response> {
     return failure('UPSTREAM', 502);
   }
 }
-
-export default toNodeHandler(webHandler);
