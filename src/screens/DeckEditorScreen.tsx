@@ -20,6 +20,7 @@ import {
   type CardCategory, type CardFacets, type PickerCriteria,
 } from '../utils/cardCatalog';
 import { loadCardDatabase, type CardDatabase } from '../utils/deckCardData';
+import { buildDeckArtworkResolver, type DeckArtworkResolver } from '../utils/officialPrintingImages';
 import { useCatalogRevision } from '../hooks/useCatalogRevision';
 import { CardFilterPanel, CardPickerGrid } from '../components/CardPicker';
 import { AppShell, buildShellTabs } from '../components/shell';
@@ -282,6 +283,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
     [db],
   );
   const lowCostIndex = useMemo(() => buildLowCostIndex(variantGroups), [variantGroups]);
+  const artworkFor = useMemo(() => buildDeckArtworkResolver(db?.cards), [db]);
 
   // Drafts saved before DIC-1013 key their slots off the row-level rarity and
   // must be moved onto real source printings before any estimate is shown.
@@ -402,7 +404,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
 
   const deckOverlays = (
     <>
-      <OpeningHandSheet deck={decks.find(d=>d.id===openingDeckId)??null} classes={db?.openingHandClasses} onClose={()=>setOpeningDeckId(null)} />
+      <OpeningHandSheet deck={decks.find(d=>d.id===openingDeckId)??null} classes={db?.openingHandClasses} artworkFor={artworkFor} onClose={()=>setOpeningDeckId(null)} />
       <DeckTransferSheet mode={transferMode} catalog={db} existingNames={decks.map((d) => d.name)}
         shareDeck={decks.find((d) => d.id === shareDeckId) ?? null}
         onClose={() => { setTransferMode(null); setShareDeckId(null); }}
@@ -586,6 +588,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
                 key={deck.id}
                 deck={deck}
                 desktop={isDesktop}
+                artworkFor={artworkFor}
                 onOpen={() => openDeck(deck.id)}
                 onMenu={() => setMenuDeckId(deck.id)}
               />
@@ -817,9 +820,7 @@ export default function DeckEditorScreen({ route }: any = {}) {
                   }
                   const slot = cell.slot;
                   const displayName = resolveCardDisplayName(slot.card, preferredLanguage);
-                  const cardImageUrl = (slot.card as any)?.imageUrl
-                    || ((slot.card as any)?.images?.[0])
-                    || null;
+                  const cardImageUrl = artworkFor(slot.card);
                   return (
                     <View
                       key={slot.card.id}
@@ -1462,10 +1463,11 @@ export default function DeckEditorScreen({ route }: any = {}) {
 }
 
 function DeckLibraryCard({
-  deck, desktop, onOpen, onMenu,
+  deck, desktop, artworkFor, onOpen, onMenu,
 }: {
   deck: Deck;
   desktop: boolean;
+  artworkFor: DeckArtworkResolver;
   onOpen: () => void;
   onMenu: () => void;
 }) {
@@ -1481,7 +1483,7 @@ function DeckLibraryCard({
         accessibilityLabel={t('deck_open_a11y', { name: deck.name })}
         testID={`deck-open-${deck.id}`}
       >
-        <DeckOshiPreview card={oshiCard} />
+        <DeckOshiPreview card={oshiCard} imageUrl={artworkFor(oshiCard)} />
         <View style={styles.deckTileBody}>
           <View style={styles.deckTileHeading}>
             <Text style={styles.deckTileName} numberOfLines={2}>{deck.name}</Text>
@@ -1527,23 +1529,23 @@ function DeckLibraryCard({
   );
 }
 
-function DeckOshiPreview({ card }: { card?: DeckCard }) {
+function DeckOshiPreview({ card, imageUrl }: { card?: DeckCard; imageUrl?: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [card?.imageUrl]);
+  useEffect(() => setFailed(false), [imageUrl]);
 
-  if (!card?.imageUrl || failed) {
+  if (!card || !imageUrl || failed) {
     return (
       <View style={[styles.deckOshiImage, styles.deckOshiPlaceholder]} testID="deck-oshi-placeholder">
         <Text style={styles.deckOshiPlaceholderIcon}>☆</Text>
-        <Text style={styles.deckOshiPlaceholderText}>{t('deck_oshi_placeholder')}</Text>
+        <Text style={styles.deckOshiPlaceholderText}>{card?.name || t('deck_oshi_placeholder')}</Text>
       </View>
     );
   }
 
   return (
     <Image
-      source={{ uri: card.imageUrl }}
+      source={{ uri: imageUrl }}
       style={styles.deckOshiImage}
       resizeMode="contain"
       onError={() => setFailed(true)}

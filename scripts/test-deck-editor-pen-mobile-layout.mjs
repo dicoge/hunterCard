@@ -282,6 +282,30 @@ await test('390x844: Pen `uXuqo` selected-deck grid renders as 12 IMAGE-CARD cel
   } finally { await cleanup(); }
 });
 
+await test('390x844: imported named ambiguous printing has no sibling art; saved exact printing refreshes to current official image', async () => {
+  const { adaptDatabase } = await import('../src/utils/deckCardData.ts');
+  const { decodePortableDeck } = await import('../src/utils/deckTransfer.ts');
+  const adapted = adaptDatabase(Object.values(bundledDb.cards).filter(r => r.cardNumber === 'hBP02-017'));
+  const draft = decodePortableDeck(JSON.stringify({schema:'holohunter.deck.v1',name:'Official QA',oshi:[],main:[{cardNumber:'hBP02-017',printing:'PARALLEL',qty:1},{cardNumber:'hBP02-017',printing:'HEB01',qty:1}],yell:[]}), adapted.cards, []);
+  assert.equal(draft.main[0].card.exactImageUrl, undefined, 'real unresolved legacy printing is importable');
+  assert.ok(draft.main[0].card.imageUrl, 'representative exists; must not be used for named slot');
+  // Simulate the old image fields in an existing saved deck. The presentation
+  // must resolve the current catalog, not trust either stale field.
+  draft.main[1].card.exactImageUrl = 'https://card.yuyu-tei.jp/hocg/100_140/heb01/10001.jpg';
+  draft.main[1].card.imageUrl = draft.main[1].card.exactImageUrl;
+  useDeckStore.setState(s=>({...s,decks:[{...draft,id:'official-qa',updatedAt:'2026-12-26T00:00:00Z'}],activeDeckId:'official-qa',collection:{}}));
+  const {container,cleanup}=await renderMobileEditor();
+  try {
+    await act(async()=>byTestId(container,'deck-mobile-panel-main').click());
+    await act(async()=>{await new Promise(r=>setTimeout(r,0));});
+    const tiles=[...container.querySelectorAll('[data-testid="deck-mobile-grid-cell-hBP02-017"]')];
+    assert.equal(tiles.length,2,'both exact tokens survive import and render');
+    const images=tiles.flatMap(tile=>[...tile.querySelectorAll('img')].map(img=>img.getAttribute('src')));
+    assert.deepEqual(images,['https://hololive-official-cardgame.com/wp-content/images/cardlist/hEB01/hBP02-017_RR_02.png'],'only the verified version renders; the named ambiguous slot is a placeholder');
+    assert.deepEqual(useDeckStore.getState().decks[0].main.map(slot=>[slot.card.printing,slot.qty]),[['PARALLEL',1],['HEB01',1]],'identity and quantities remain unchanged');
+  } finally { await cleanup(); }
+});
+
 await test('390x844: Pen `uXuqo` status banner mounts with the deck legality state (DIC-1380 W6 CR)', async () => {
   seedDeck({ oshiQty: 1, mainQty: 12, yellQty: 4 });
   const { container, cleanup } = await renderMobileEditor();
