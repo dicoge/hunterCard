@@ -1,31 +1,41 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T04:47:04.121Z",
+  "generatedAt": "2026-12-26T09:58:57.204Z",
   "months": [
     {
       "month": "2026-12",
-      "events": 3,
-      "observedDecks": 24
+      "events": 7,
+      "observedDecks": 56
     },
     {
       "month": "2026-11",
       "events": 2,
-      "observedDecks": 5
+      "observedDecks": 19
     },
     {
       "month": "2026-10",
-      "events": 1,
-      "observedDecks": 4
+      "events": 2,
+      "observedDecks": 10
     },
     {
       "month": "2026-08",
-      "events": 1,
-      "observedDecks": 2
+      "events": 3,
+      "observedDecks": 5
     },
     {
       "month": "2026-07",
       "events": 3,
       "observedDecks": 3
+    },
+    {
+      "month": "2026-05",
+      "events": 2,
+      "observedDecks": 13
+    },
+    {
+      "month": "2026-02",
+      "events": 2,
+      "observedDecks": 11
     }
   ]
 }

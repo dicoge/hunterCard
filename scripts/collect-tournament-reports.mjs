@@ -356,6 +356,38 @@ function listSourceFiles() {
 // leaves the existing stub alone (whether the maintainer filled it in or
 // not). --dry-run skips the write. Exposed so the regression test can
 // exercise the exact same path.
+// Compare stable official article identity rather than only the latest date.
+// The publisher has migrated between /news/post/slug/ and /news_detail/slug/.
+// A numeric WordPress post is not guessed to be equal to an unrelated slug.
+export function officialArticleKey(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.hostname !== 'hololive-official-cardgame.com') return null;
+    const path = url.pathname.replace(/\/+$/, '');
+    const match = /^\/news(?:\/post|_detail)?\/([^/]+)$/.exec(path);
+    return match ? match[1].toLowerCase() : null;
+  } catch { return null; }
+}
+export function missingOfficialArticles(feed, sources) {
+  const known = new Set();
+  for (const source of sources) {
+    if (source?._stub || !source?.events?.length) continue;
+    for (const link of [source.officialSource?.link, source.source?.url,
+      ...(source.references || []), ...source.events.map(e=>e.sourceUrl)]) {
+      const key = officialArticleKey(link);
+      if (key) known.add(key);
+    }
+  }
+  const excluded = new Set(['deck-showcase_vol-19', 'producer_letter_2612']);
+  const missing = new Map();
+  for (const post of feed || []) {
+    const key = officialArticleKey(post.link);
+    if (!key || known.has(key) || excluded.has(key) || !/^\d{4}-\d{2}-\d{2}/.test(post.date || '')) continue;
+    missing.set(key, post);
+  }
+  return [...missing.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+
 export function ensureDiscoveryStub({
   publishedDate,
   knownNewest,
@@ -367,8 +399,20 @@ export function ensureDiscoveryStub({
   if (!month || !dateSlug) {
     return { wrote: false, relativePath: '(no valid publishedDate to slug)', absolutePath: null };
   }
-  const fileName = `discovered-${dateSlug}.json`;
-  const abs = path.join(SOURCES_DIR, fileName);
+  let fileName = `discovered-${dateSlug}.json`;
+  let abs = path.join(SOURCES_DIR, fileName);
+  // Multiple official articles can share one publication date. Preserve the
+  // original legacy filename for the first; disambiguate subsequent sources.
+  const key = officialArticleKey(officialLink);
+  if (key && fs.existsSync(abs)) {
+    const prior = readJsonSafe(abs);
+    const previousKey = prior.ok ? officialArticleKey(prior.data?.officialSource?.link ?? prior.data?.source?.url) : null;
+    if (previousKey && previousKey !== key) {
+      const safeKey = key.replace(/[^a-z0-9_-]/g, '-');
+      fileName = `discovered-${dateSlug}-${safeKey}.json`;
+      abs = path.join(SOURCES_DIR, fileName);
+    }
+  }
   const rel = path.relative(ROOT, abs);
   if (fs.existsSync(abs)) {
     return { wrote: false, relativePath: rel, absolutePath: abs };
@@ -438,6 +482,11 @@ async function liveCollectDecklogCards(catalogNumbers) {
             `Deck Log fetch failed for ${code}: ${err.message}`,
             { file, decklogCode: code },
           );
+          if (/HTTP (401|403|429)\b/.test(err.message)) {
+            alert('error', 'Deck Log access restricted; stopping further requests for this run.');
+            if (fileChanged && !DRY_RUN) fs.writeFileSync(full, JSON.stringify(src, null, 2) + '\n');
+            return changedAny || fileChanged;
+          }
           continue;
         }
         if (fetched.game_title_id !== HOCG_DECKLOG_GAME_TITLE_ID) {
@@ -462,6 +511,11 @@ async function liveCollectDecklogCards(catalogNumbers) {
             );
             continue;
           }
+          // A complete, validated public deck identifies its own Oshi; leave
+          // any conflicting published standings name untouched for review.
+          const oshiName = fetched.p_list?.length === 1 && typeof fetched.p_list[0]?.name === 'string'
+            ? fetched.p_list[0].name.trim() : null;
+          if (!deck.oshi && oshiName) deck.oshi = oshiName;
           deck.cards = cards;
           deck.cardsVerified = true;
           deck.fetchedAt = new Date().toISOString();
@@ -528,58 +582,31 @@ async function discoverFreshness() {
         '?cat_news=16&per_page=10&_fields=date,link,title',
     );
     const feed = JSON.parse(body);
-    const nonCompetitive = new Set([
-      'https://hololive-official-cardgame.com/news/post/deck-showcase_vol-19/',
-      'https://hololive-official-cardgame.com/news/post/deck-showcase_vol-17/',
-      'https://hololive-official-cardgame.com/news/post/producer_letter_2612/',
-    ]);
-    const posts = Array.isArray(feed) ? feed.filter(p => !nonCompetitive.has(p.link)) : feed;
-    const newest = Array.isArray(posts)
-      ? posts.map((p) => String(p.date ?? '').trim()).filter(Boolean).sort().pop() ?? null
-      : null;
-    const newestPost = Array.isArray(posts)
-      ? posts.filter((p) => String(p?.date ?? '').trim() === newest)[0] ?? null
-      : null;
-    const verdict = classifyFreshness(newest, knownNewest);
-    if (verdict === 'newer') {
-      // DIC-1380 W7 CR fix: discovery of a NEWER official column now
-      // does two sustainable things.
-      //   1. It writes a discovery-stub source file to SOURCES_DIR so
-      //      the acquisition is persisted — a human maintainer can fill
-      //      the empty `events[]` and re-run the collector, and the
-      //      next --live discovery leg no longer flags THIS column as
-      //      "newer than everything committed".
-      //   2. It raises the alert to ERROR so the collector exits
-      //      non-zero, so a scheduled workflow that finds a new column
-      //      but cannot ingest it surfaces the miss instead of exiting
-      //      0 and pretending everything is fine (Mac-Codex W7 evidence).
+    if (!Array.isArray(feed)) throw new Error('official publication feed is not an array');
+    const curated = listSourceFiles().map(f=>readJsonSafe(path.join(SOURCES_DIR,f)))
+      .filter(r=>r.ok).map(r=>r.data);
+    const missing = missingOfficialArticles(feed, curated);
+    for (const post of missing) {
+      const date = String(post.date).trim();
       const discovered = ensureDiscoveryStub({
-        publishedDate: newest,
-        knownNewest,
-        officialLink: typeof newestPost?.link === 'string' ? newestPost.link : null,
-        officialTitle: newestPost?.title?.rendered ?? newestPost?.title ?? null,
+        publishedDate: date, knownNewest,
+        officialLink: post.link, officialTitle: post.title?.rendered ?? post.title ?? null,
       });
-      alert(
-        'error',
-        `A newer official deck-showcase column was published (${newest}); ` +
-          (discovered.wrote
-            ? `discovery stub written to ${discovered.relativePath} — fill in the events[] array and re-run.`
-            : `stub already present at ${discovered.relativePath} — fill in the events[] array before the next run.`),
-        {
-          discovered: newest,
-          known: knownNewest,
-          stub: discovered.relativePath,
-          stubWrote: discovered.wrote,
-        },
-      );
-    } else {
-      alert('info', `Official column freshness: ${verdict} (newest ${newest ?? 'n/a'})`, {
-        discovered: newest,
-        known: knownNewest,
-      });
+      const isNewer = classifyFreshness(date, knownNewest) === 'newer';
+      alert('error', (isNewer
+        ? `A newer official deck-showcase column was published (${date}); `
+        : `An older official publication is missing from curated sources (${date}); `) +
+        (discovered.wrote
+          ? `discovery stub written to ${discovered.relativePath} — fill in the events[] array and re-run.`
+          : `stub already present at ${discovered.relativePath} — fill in the events[] array before the next run.`),
+        { discovered: date, known: knownNewest, sourceUrl: post.link,
+          stub: discovered.relativePath, stubWrote: discovered.wrote });
+    }
+    if (!missing.length) {
+      alert('info', 'Official column freshness: all listed source articles are curated or explicitly excluded.');
     }
   } catch (err) {
-    alert('warn', `Official news feed unreachable (${err.message}); last-known-good preserved.`);
+    alert('error', `Official news feed unreachable (${err.message}); last-known-good preserved.`);
   }
 
   // 2) Result-tweet liveness via fxtwitter (source-discovery only).

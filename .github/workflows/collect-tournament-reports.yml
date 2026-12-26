@@ -27,12 +27,10 @@ on:
         type: boolean
         default: false
   schedule:
-    # Last day of each month, 20:00 UTC (= 05:00 JST on the 1st of the next
-    # month). The scheduled run is LIVE — it fetches fresh source data
-    # from the tournament site. A false-positive day (e.g. 20:00 UTC on
-    # Feb 28 in a non-leap year) is a no-op — the collector emits nothing
-    # new and the PR step short-circuits on an empty diff.
-    - cron: '0 20 28-31 * *'
+    # Daily at 04:40 Taiwan / 05:40 Japan; only approved existing public
+    # Deck Log references and publisher news freshness, no bulk Bushi-Navi
+    # crawler. If no data changed the bot does not open a PR.
+    - cron: '40 20 * * *'
 
 permissions:
   contents: write
@@ -106,6 +104,10 @@ jobs:
           collector_exit=$?
           echo "collector_exit=${collector_exit}" >> "$GITHUB_OUTPUT"
           exit 0
+
+      - name: Rebuild tournament analytics from verified card lists
+        if: inputs.dry_run != 'true' && steps.collect.outputs.collector_exit == '0'
+        run: npm run analyze:tournaments
 
       - name: Detect changes (includes discovery stubs)
         id: detect

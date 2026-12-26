@@ -203,11 +203,11 @@ await test('recent source scope: rank share, source filter and real complete dec
     assert.ok(source, 'public Bushi-Navi source filter present');
     await act(async () => source.click());
     const coverage = container.querySelector('[data-testid="tournament-coverage-totals"]').textContent;
-    assert.match(coverage, /2026-12-24/);
-    assert.match(coverage, /24 筆公開名次/);
-    assert.match(coverage, /3 副已驗證卡表/);
+    assert.match(coverage, /2026-12-26/);
+    assert.match(coverage, /56 筆公開名次/);
+    assert.match(coverage, /4 副已驗證卡表/);
     const share=container.querySelector('[data-testid="tournament-placement-share"]').textContent;
-    assert.match(share,/AZKi：3\/24/);
+    assert.match(share,/AZKi：4\/56/);
     const toggle = container.querySelector('[data-testid="deck-cards-toggle-decklog:1VKAME"]');
     assert.ok(toggle,'public champion complete list visible');
     await act(async () => toggle.click());
@@ -216,8 +216,8 @@ await test('recent source scope: rank share, source filter and real complete dec
     assert.match(details,/（50）/);
     assert.match(details,/（20）/);
     await act(async () => container.querySelector('[data-testid="tournament-rank-champion"]').click());
-    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/3 筆公開名次/);
-    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/1 副已驗證卡表/);
+    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/7 筆公開名次/);
+    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/2 副已驗證卡表/);
   } finally { await cleanup(); }
 });
 
