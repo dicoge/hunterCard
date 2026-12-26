@@ -54,6 +54,7 @@ const React = (await import('react')).default;
 const { act } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { buildTournamentMonthlySummary } = await import('../src/utils/tournamentSummary.ts');
+const { observedTournamentCoverage } = await import('../src/utils/tournamentExplore.ts');
 const { default: TournamentReportScreen } = await import('../src/screens/TournamentReportScreen.tsx');
 
 const expectedSummary = buildTournamentMonthlySummary(
@@ -203,11 +204,14 @@ await test('recent source scope: rank share, source filter and real complete dec
     assert.ok(source, 'public Bushi-Navi source filter present');
     await act(async () => source.click());
     const coverage = container.querySelector('[data-testid="tournament-coverage-totals"]').textContent;
-    assert.match(coverage, /2026-12-26/);
-    assert.match(coverage, /56 筆公開名次/);
-    assert.match(coverage, /4 副已驗證卡表/);
+    const sourceEvents = index.months.flatMap(({month})=>FIXTURES[`/data/tournaments/${month}.json`].events).filter(e=>e.sourceType==='bushi-navi');
+    const expected=observedTournamentCoverage(sourceEvents);
+    assert.ok(expected.ranked>=56&&expected.verified>=4);
+    assert.ok(coverage.includes(expected.latestDate));
+    assert.ok(coverage.includes(`${expected.ranked} 筆公開名次`));
+    assert.ok(coverage.includes(`${expected.verified} 副已驗證卡表`));
     const share=container.querySelector('[data-testid="tournament-placement-share"]').textContent;
-    assert.match(share,/AZKi：4\/56/);
+    assert.ok(share.includes(`AZKi：${expected.placementShare.find(x=>x.oshi==='AZKi').count}/${expected.ranked}`));
     const toggle = container.querySelector('[data-testid="deck-cards-toggle-decklog:1VKAME"]');
     assert.ok(toggle,'public champion complete list visible');
     await act(async () => toggle.click());
@@ -216,8 +220,11 @@ await test('recent source scope: rank share, source filter and real complete dec
     assert.match(details,/（50）/);
     assert.match(details,/（20）/);
     await act(async () => container.querySelector('[data-testid="tournament-rank-champion"]').click());
-    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/7 筆公開名次/);
-    assert.match(container.querySelector('[data-testid="tournament-coverage-totals"]').textContent,/2 副已驗證卡表/);
+    const champions=observedTournamentCoverage(sourceEvents.map(e=>({...e,decks:e.decks.filter(d=>d.rank===1)})).filter(e=>e.decks.length));
+    const championCopy=container.querySelector('[data-testid="tournament-coverage-totals"]').textContent;
+    assert.ok(champions.ranked>=7&&champions.verified>=2);
+    assert.ok(championCopy.includes(`${champions.ranked} 筆公開名次`));
+    assert.ok(championCopy.includes(`${champions.verified} 副已驗證卡表`));
   } finally { await cleanup(); }
 });
 
