@@ -366,7 +366,7 @@ export function buildCanonicalCardIndex(
         const match = adapted.cards.find((entry) => canonicalPrinting(entry.printing) === want);
         if (!match) return { status: 'unresolved', reason: 'unknown-printing' };
 
-        const rep = pickRepresentative(rows) as CardRecord & RawCard;
+        const rep = (match.officialSourceId ? rows.find(row => row.id === match.officialSourceId) : undefined) ?? pickRepresentative(rows) as CardRecord & RawCard;
         // A card number is stored as one row per set it was printed in, and only
         // SOME of those rows carry the listing set. The elected representative
         // supplies the display fields but may list just its own printing —
@@ -418,7 +418,7 @@ export function buildCanonicalCardIndex(
         const sourcePrinting = buildSourcePrintings(
           rows.flatMap((row) => row.prices ?? []) as SourceListing[],
         ).find((p) => canonicalPrinting(p.printing) === want);
-        const exactImage = sourcePrinting?.imageUrl ?? '';
+        const exactImage = match.officialSourceId ? match.exactImageUrl ?? '' : sourcePrinting?.imageUrl ?? '';
 
         return {
           status: 'ok',
