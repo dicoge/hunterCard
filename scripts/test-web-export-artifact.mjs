@@ -240,8 +240,15 @@ function auditNativeCatalog(label) {
   eq(m.dataObservedAt, JSON.parse(fs.readFileSync(CANONICAL_DB, 'utf-8')).lastUpdated, `${label}: dataObservedAt is the canonical lastUpdated (honest observation time)`);
   // copy-assets.js ran after fix-html.js: the catalog directory must be exactly
   // what fix-html.js published — manifest + the two named assets, no temp files.
-  const expectedV1 = [path.posix.basename(m.assets.database.path), path.posix.basename(m.assets.seriesNames.path)].sort();
-  eq(JSON.stringify(fs.readdirSync(path.join(catalogDir, 'v1')).sort()), JSON.stringify(expectedV1), `${label}: copy-assets left dist/data/catalog/v1 intact (exactly the two referenced assets)`);
+  const rawManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+  const artRef=rawManifest.assets.artworkIndex;
+  const expectedV1 = [path.posix.basename(m.assets.database.path), path.posix.basename(m.assets.seriesNames.path), ...(artRef?[path.posix.basename(artRef.path)]:[])].sort();
+  if(artRef){
+    const artText=fs.readFileSync(path.join(distDir,artRef.path.slice(1)),'utf8');
+    eq(Buffer.byteLength(artText,'utf8'),artRef.bytes,`${label}: public artwork index byte count verified`);
+    eq(crypto.createHash('sha256').update(artText,'utf8').digest('hex'),artRef.sha256,`${label}: public artwork index hash verified`);
+  }
+  eq(JSON.stringify(fs.readdirSync(path.join(catalogDir, 'v1')).sort()), JSON.stringify(expectedV1), `${label}: copy-assets left dist/data/catalog/v1 intact (exactly the referenced assets)`);
   eq(JSON.stringify(fs.readdirSync(catalogDir).sort()), JSON.stringify(['manifest.json', 'v1']), `${label}: dist/data/catalog holds only manifest.json + v1 (no temp files)`);
 }
 

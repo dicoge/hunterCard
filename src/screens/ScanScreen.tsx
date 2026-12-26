@@ -51,6 +51,7 @@ import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecog
 import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
 import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
+import { subscribeCatalogRevision } from '../utils/staticData';
 import ScanOverlay from '../components/ScanOverlay';
 import ScanTopBar, { SCAN_TOP_BAR_HEIGHT, useScanTopInset } from '../components/ScanTopBar';
 import { PALETTE, SEMANTIC, LAYOUT } from '../theme/tokensV2';
@@ -264,6 +265,12 @@ export default function ScanScreen({ navigation }: any) {
   const [nativePictureSize, setNativePictureSize] = useState<string | undefined>(undefined);
   const addCard = useScanSessionStore(s => s.addCard);
   const [lastScannedCard, setLastScannedCard] = useState<CardInfo | null>(null);
+  useEffect(() => {
+    if (!LOCAL_FIRST_SCAN) return;
+    const refresh=(force=false)=>{void import('../services/robustArtworkSuggestions').then(m=>m.refreshArtworkIndex(force)).catch(()=>{})};
+    refresh();
+    return subscribeCatalogRevision(()=>refresh(true));
+  }, []);
   
   // 相機狀態
   const [isCameraReady, setIsCameraReady] = useState<boolean>(false);
