@@ -1,19 +1,24 @@
 {
   "algorithmVersion": "tournament-analytics-v1",
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-26T10:30:35.522Z",
   "months": [
     {
       "inputDeckIds": [
+        "decklog:USW9N",
+        "decklog:1V89H2",
         "decklog:QQZXJ",
+        "decklog:15CQ5N",
+        "decklog:2A0K1S",
         "decklog:1H1NDA",
         "decklog:1VKAME",
-        "decklog:231SNC"
+        "decklog:231SNC",
+        "decklog:12JRMJ"
       ],
       "month": "2026-12",
-      "sampleSize": 4,
+      "sampleSize": 9,
       "warnings": [
-        "52 incomplete deck(s) excluded because cardsVerified is not true.",
-        "Unproven version label(s) C, OSR, OUR, P, R, RR, S, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+        "95 incomplete deck(s) excluded because cardsVerified is not true.",
+        "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     },
     {

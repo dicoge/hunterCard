@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-21",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1854947",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボ マルイ海老名店",
+      "nameZh": null,
+      "date": "2026-12-21",
+      "region": "神奈川",
+      "format": "Standard",
+      "entrants": 24,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "decklogCode": "15CQ5N",
+          "rank": 1,
+          "rankLabel": "1位",
+          "playerName": null,
+          "oshi": "風真いろは",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP06-003",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-051",
+              "version": "SR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-026",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-048",
+              "version": "P",
+              "count": 6
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-050",
+              "version": "SR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-022",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-023",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-027",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-030",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD06-005",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-093",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-094",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD01-016",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD14-010",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-114",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-079",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD01-018",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-003",
+              "version": "SY",
+              "count": 9
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-006",
+              "version": "SY",
+              "count": 11
+            }
+          ],
+          "cardsVerified": true,
+          "fetchedAt": "2026-12-26T10:30:20.697Z"
+        },
+        {
+          "decklogCode": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "playerName": null,
+          "oshi": "大神ミオ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "playerName": null,
+          "oshi": "熱千めら",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "playerName": null,
+          "oshi": "一伊那尓栖",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "playerName": null,
+          "oshi": "アユンダ・リス",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "playerName": null,
+          "oshi": "カエラ・コヴァルスキア",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "playerName": null,
+          "oshi": "アユンダ・リス",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "playerName": null,
+          "oshi": "大神ミオ",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}

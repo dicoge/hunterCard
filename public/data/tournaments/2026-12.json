@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "month": "2026-12",
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-26T10:30:35.522Z",
   "source": {
     "name": "ブシナビ — 大会結果発表",
     "url": "https://www.bushi-navi.com/event/result/list",
     "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
   },
   "coverage": {
-    "knownEvents": 7,
+    "knownEvents": 13,
     "totalEvents": null,
-    "observedDecks": 56,
-    "rankedDecks": 56,
-    "note": "本月僅收錄 7 場的公開精選牌組（共 56 副，其中 56 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
+    "observedDecks": 104,
+    "rankedDecks": 104,
+    "note": "本月僅收錄 13 場的公開精選牌組（共 104 副，其中 104 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
   },
   "events": [
     {
@@ -168,7 +168,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "decklog:231SNC",
@@ -305,7 +305,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "decklog:1H1NDA",
@@ -430,7 +430,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1862663#4",
@@ -446,7 +446,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1862663#5",
@@ -462,7 +462,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1862663#6",
@@ -478,7 +478,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1862663#7",
@@ -494,7 +494,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1862663#8",
@@ -510,10 +510,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1845470",
@@ -541,7 +541,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#2",
@@ -557,7 +557,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#3",
@@ -573,7 +573,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#4",
@@ -589,7 +589,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#5",
@@ -605,7 +605,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#6",
@@ -621,7 +621,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#7",
@@ -637,7 +637,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1845470#8",
@@ -653,10 +653,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1852659",
@@ -684,7 +684,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#2",
@@ -700,7 +700,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#3",
@@ -716,7 +716,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#4",
@@ -732,7 +732,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#5",
@@ -748,7 +748,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#6",
@@ -764,7 +764,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#7",
@@ -780,7 +780,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1852659#8",
@@ -796,10 +796,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1847144",
@@ -827,7 +827,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#2",
@@ -843,7 +843,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#3",
@@ -859,7 +859,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#4",
@@ -875,7 +875,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#5",
@@ -891,7 +891,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#6",
@@ -907,7 +907,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#7",
@@ -923,7 +923,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1847144#8",
@@ -939,10 +939,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1848697",
@@ -1067,7 +1067,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#2",
@@ -1083,7 +1083,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#3",
@@ -1099,7 +1099,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#4",
@@ -1115,7 +1115,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#5",
@@ -1131,7 +1131,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#6",
@@ -1147,7 +1147,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#7",
@@ -1163,7 +1163,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1848697#8",
@@ -1179,10 +1179,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1850366",
@@ -1210,7 +1210,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#2",
@@ -1226,7 +1226,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#3",
@@ -1242,7 +1242,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#4",
@@ -1258,7 +1258,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#5",
@@ -1274,7 +1274,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#6",
@@ -1290,7 +1290,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#7",
@@ -1306,7 +1306,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1850366#8",
@@ -1322,10 +1322,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     },
     {
       "eventId": "bushi-navi-1854877",
@@ -1353,7 +1353,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#2",
@@ -1369,7 +1369,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#3",
@@ -1385,7 +1385,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#4",
@@ -1401,7 +1401,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#5",
@@ -1417,7 +1417,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#6",
@@ -1433,7 +1433,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#7",
@@ -1449,7 +1449,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         },
         {
           "deckId": "bushi-navi-1854877#8",
@@ -1465,19 +1465,1452 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1844278",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボアバンティ京都店",
+      "nameZh": null,
+      "date": "2026-12-21",
+      "region": "京都",
+      "format": "Standard",
+      "entrants": 22,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "decklog:USW9N",
+          "decklogCode": "USW9N",
+          "sourceUrl": "https://decklog.bushiroad.com/view/USW9N",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-004",
+              "version": "SEC",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-020",
+              "version": "HR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-046",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-047",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-048",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-049",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-050",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-051",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-052",
+              "version": "UR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-090",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-101",
+              "version": "SR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-093",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-087",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-094",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-014",
+              "version": "SY",
+              "count": 1
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-016",
+              "version": "SY",
+              "count": 19
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "アユンダ・リス",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "天音かなた",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1844278#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844278",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1845409",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボ札幌店",
+      "nameZh": null,
+      "date": "2026-12-22",
+      "region": "北海道",
+      "format": "Standard",
+      "entrants": 24,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "decklog:1V89H2",
+          "decklogCode": "1V89H2",
+          "sourceUrl": "https://decklog.bushiroad.com/view/1V89H2",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-004",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-020",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-046",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-047",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-048",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-049",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-050",
+              "version": "R",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-051",
+              "version": "U",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-052",
+              "version": "RR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-101",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-093",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-087",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP09-090",
+              "version": "C",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-094",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD17-010",
+              "version": "C",
+              "count": 1
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-001",
+              "version": "S",
+              "count": 20
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大空スバル",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "FUWAMOCO",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1845409#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1845409",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "百灯キョーコ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1852286",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボ水戸店",
+      "nameZh": null,
+      "date": "2026-12-20",
+      "region": "茨城",
+      "format": "Standard",
+      "entrants": 18,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、0 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "bushi-navi-1852286#1",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "綺々羅々ヴィヴィ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "角巻わため",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1852286#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1852286",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1854947",
+      "name": "ブルームカップ「白銀ノエル」 / カードラボ マルイ海老名店",
+      "nameZh": null,
+      "date": "2026-12-21",
+      "region": "神奈川",
+      "format": "Standard",
+      "entrants": 24,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "decklog:15CQ5N",
+          "decklogCode": "15CQ5N",
+          "sourceUrl": "https://decklog.bushiroad.com/view/15CQ5N",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "風真いろは",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP06-003",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-051",
+              "version": "SR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-026",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-048",
+              "version": "P",
+              "count": 6
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-050",
+              "version": "SR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-022",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-023",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-027",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-030",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD06-005",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-093",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP07-094",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD01-016",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD14-010",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-114",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP02-079",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "P",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD01-018",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-003",
+              "version": "SY",
+              "count": 9
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-006",
+              "version": "SY",
+              "count": 11
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大神ミオ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "一伊那尓栖",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "アユンダ・リス",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "カエラ・コヴァルスキア",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "アユンダ・リス",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1854947#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1854947",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大神ミオ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1858004",
+      "name": "ブルームカップ「白銀ノエル」 / トーナメントセンターバトロコ柏駅前",
+      "nameZh": null,
+      "date": "2026-12-21",
+      "region": "千葉",
+      "format": "Standard",
+      "entrants": 19,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "decklog:2A0K1S",
+          "decklogCode": "2A0K1S",
+          "sourceUrl": "https://decklog.bushiroad.com/view/2A0K1S",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "一条莉々華",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-005",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-032",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-036",
+              "version": "R",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD05-011",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-059",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-060",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-061",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-062",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-063",
+              "version": "R",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-064",
+              "version": "U",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-065",
+              "version": "RR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-096",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-098",
+              "version": "C",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD14-010",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-091",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "C",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-097",
+              "version": "S",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-097",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY05-001",
+              "version": "S",
+              "count": 20
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "大神ミオ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "鈴鳴つづり",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "ムーナ・ホシノヴァ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "FUWAMOCO",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "獅白ぼたん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1858004#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1858004",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "綺々羅々ヴィヴィ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
+    },
+    {
+      "eventId": "bushi-navi-1870829",
+      "name": "ブルームカップ「白銀ノエル」 / カードショップ竜星のPAO秋葉原ロケット無線店",
+      "nameZh": null,
+      "date": "2026-12-22",
+      "region": "東京",
+      "format": "Standard",
+      "entrants": 32,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+      "sourceType": "bushi-navi",
+      "coverageNote": "官方公開結果已收錄 8 筆名次、1 個牌組碼；未觀測名次與卡表均未知，不推算完整母體。",
+      "decks": [
+        {
+          "deckId": "decklog:12JRMJ",
+          "decklogCode": "12JRMJ",
+          "sourceUrl": "https://decklog.bushiroad.com/view/12JRMJ",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "こぼ・かなえる",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP01-008",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-091",
+              "version": "RR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-088",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-090",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-049",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-053",
+              "version": "RR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-054",
+              "version": "R",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP09-059",
+              "version": "C",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP09-060",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP09-061",
+              "version": "R",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP09-062",
+              "version": "RR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "U",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-080",
+              "version": "U",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-095",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hSD14-010",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "C",
+              "count": 3
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-001",
+              "version": "S",
+              "count": 20
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "風真いろは",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "百灯キョーコ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "白銀ノエル",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "オーロ・クロニー",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "AZKi",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "白銀ノエル",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        },
+        {
+          "deckId": "bushi-navi-1870829#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1870829",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-26T10:30:35.522Z"
+        }
+      ],
+      "fetchedAt": "2026-12-26T10:30:35.522Z"
     }
   ],
   "archetypeShare": [
     {
       "archetypeId": null,
       "label": "未知 / Unknown",
-      "count": 56,
+      "count": 104,
       "share": 1
     }
   ],
-  "observedSampleSize": 56
+  "observedSampleSize": 104
 }

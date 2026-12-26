@@ -60,3 +60,16 @@ Each new public deck reference was directly validated in Deck Log, never taken f
 Future source route: the daily collector checks the publisher's official news freshness and existing public deck references, regenerates analytics on success, and stops the source batch on terminal auth/limit denial. First-party event result pages can be reviewed in the browser for their factual metadata and public code links, or imported through the existing validated intake. [Bushi Navi terms](https://www.bushi-navi.com/tos), Articles 7–8, restrict unapproved use and tools. A bulk automatic collector for its standings needs an expressly authorized data feed/reuse path; do not guess its API, reverse engineer, scrape competitor files, or claim coverage is complete. Before enabling such a source, obtain explicit source permission or a supported feed. Direct links/limited factual references are not a substitute for bulk permission. The ongoing source review should look for missing dates and the actual upstream records rather than waiting for the next major tournament column.
 
 Actual official WordPress feed check 2026-12-26: 10 published entries accessible; vol.12/15/16/18 already mapped, vol.13/14/19 were product/pre-event sample lists, and both producer letters contain no individual event placements. Vol.17 (https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-17/) identifies Bloom Cup winners but not individual store event dates/IDs; review it against actual official results, and never make up an event or double count a winner. These exact entries are reviewed exclusions from automated stub generation, not general exclusion of future tournament reports.
+
+## Follow-up same-day recent-season backfill
+
+Six directly reviewed Bushi Navi public shop results for Dec 20–22: all 16+ actual contestants and eight published positions each. No public member IDs or competitor records stored.
+
+- https://www.bushi-navi.com/event/result/1870829 — Dec22 Tokyo Akihabara, 32 entrants; champion code 12JRMJ.
+- https://www.bushi-navi.com/event/result/1845409 — Dec22 Sapporo, 24 entrants; champion 1V89H2.
+- https://www.bushi-navi.com/event/result/1858004 — Dec21 Kashiwa, 19 entrants; champion 2A0K1S.
+- https://www.bushi-navi.com/event/result/1854947 — Dec21 Ebina, 24 entrants; champion 15CQ5N.
+- https://www.bushi-navi.com/event/result/1844278 — Dec21 Kyoto, 22 entrants; champion USW9N.
+- https://www.bushi-navi.com/event/result/1852286 — Dec20 Mito, 18 entrants; no independently opened Deck Log code retained, so card table remains unknown.
+
+The five codes above were independently fetched and validated from the public Deck Log, each 1/50/20. After this increment: 27 event/format records, 165 observed records, 147 published ranks, 70 unique complete deck lists. December: 13 store events, 104 ranks, 9 complete decks; 12 events are 16+ entrants with 96 published ranks and six known complete card tables. These are still partial source coverage; no wholesale data scraping.
