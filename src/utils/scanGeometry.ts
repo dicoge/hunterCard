@@ -86,3 +86,16 @@ export function mapViewportRectToSource(
     options,
   );
 }
+/** A live browser viewfinder measurement wins over a stale onLayout snapshot.
+ * Discard invisible or off-video elements, including inactive navigation pages.
+ * Both browser preview probes and shutter crops use the same viewport space. */
+export function chooseWebOverlayRect(video: Rect, candidates: readonly Rect[], fallback: Rect): Rect {
+  for (const r of candidates) {
+    if (![r.x, r.y, r.width, r.height].every(Number.isFinite) || r.width < 32 || r.height < 44
+      || r.width / r.height < .65 || r.width / r.height > .8) continue;
+    const overlapW = Math.max(0, Math.min(video.x + video.width, r.x + r.width) - Math.max(video.x, r.x));
+    const overlapH = Math.max(0, Math.min(video.y + video.height, r.y + r.height) - Math.max(video.y, r.y));
+    if (overlapW * overlapH >= r.width * r.height * .98) return r;
+  }
+  return fallback;
+}
