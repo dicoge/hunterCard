@@ -50,13 +50,17 @@ class HoloHunterOcrGeometryModule : Module() {
       withContext(Dispatchers.IO) { sampleArtwork(uri) }
     }
 
+    AsyncFunction("sampleArtworkDetailed") Coroutine { uri: String ->
+      withContext(Dispatchers.IO) { sampleArtwork(uri, true) }
+    }
+
     AsyncFunction("recognizeGeometry") Coroutine { uri: String ->
       recognizeGeometry(uri)
     }
   }
 
   /** Samples local files only; no network, app-private cache / content URI. */
-  private fun sampleArtwork(uri: String): Map<String, Any>? {
+  private fun sampleArtwork(uri: String, detailed: Boolean = false): Map<String, Any>? {
     val parsed = Uri.parse(uri)
     if (parsed.scheme != "file" && parsed.scheme != "content") return null
     val resolver = requireNotNull(appContext.reactContext).contentResolver
@@ -89,6 +93,26 @@ class HoloHunterOcrGeometryModule : Module() {
       if (degrees != 0) upright = Bitmap.createBitmap(original, 0, 0, original.width, original.height,
         Matrix().apply { postRotate(degrees.toFloat()) }, true)
       if (upright.width < 24 || upright.height < 32) return null
+      if (detailed) {
+        // A single bounded, packed sample on a low-resolution miss. Do not
+        // send a large boxed Int list across the JS bridge or retain the photo.
+        val width = 300
+        val height = 420
+        resized = Bitmap.createScaledBitmap(upright, width, height, true)
+        val argb = IntArray(width * height)
+        resized.getPixels(argb, 0, width, 0, 0, width, height)
+        val rgba = ByteArray(argb.size * 4)
+        for (i in argb.indices) {
+          val pixel = argb[i]
+          val k = i * 4
+          rgba[k] = (pixel shr 16).toByte()
+          rgba[k + 1] = (pixel shr 8).toByte()
+          rgba[k + 2] = pixel.toByte()
+          rgba[k + 3] = (pixel ushr 24).toByte()
+        }
+        return mapOf("width" to width, "height" to height,
+          "rgbaB64" to android.util.Base64.encodeToString(rgba, android.util.Base64.NO_WRAP))
+      }
       resized = Bitmap.createScaledBitmap(upright, 72, 101, true)
       val argb = IntArray(72 * 101)
       resized.getPixels(argb, 0, 72, 0, 0, 72, 101)

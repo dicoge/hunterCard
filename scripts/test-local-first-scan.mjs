@@ -127,3 +127,27 @@ assert.equal(exact.presentation.kind,'identity','strict OCR path proceeds when a
 const weak=await raceLocalEvidence(async()=>null,async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
 assert.equal(weak.matches.length,1,'weak visual suggestion retained only after OCR miss');
 console.log('Parallel local evidence: fast non-confirming visual choice; exact OCR priority; weak fallback: PASS');
+
+// Synthetic glare over an official publisher reference, not a user's private photo.
+const {inflateSync}=await import('node:zlib');
+const {localArtworkSuggestions:glareSuggestions}=await import('../src/services/robustArtworkSuggestions.ts');
+const {regionalNumber,regionalReference}=await import('../src/services/regionalArtwork.ts');
+const {descriptor,queryVectors,rankArtwork,numberSuggestions}=await import('../src/services/robustArtwork.ts');
+const {nativeDetailedSampleArtwork}=await import('../src/services/localArtwork.ts');
+const marine=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-marine-glare.json',import.meta.url),'utf8'));
+const index=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url),'utf8')).entries;
+const gallery=index.map(([number,id,b64])=>({number,id,vector:descriptor(Float32Array.from(Buffer.from(b64,'base64'),v=>v/255))})).filter(r=>r.vector);
+const withheld=index.filter(([number])=>number!==marine.number).map(([number,,b64])=>regionalReference(number,Float32Array.from(Buffer.from(b64,'base64'),v=>v/255))).filter(Boolean);
+for(const packed of marine.rgbaZlib){
+ const photo={width:marine.width,height:marine.height,pixels:Uint8Array.from(inflateSync(Buffer.from(packed,'base64')))};
+ assert.deepEqual(numberSuggestions(rankArtwork(queryVectors(photo),gallery)),[],'whole-image match intentionally misses heavy synthetic glare');
+ assert.deepEqual(glareSuggestions(photo),[{number:marine.number,officialArtUrls:[]}],'regional fallback only proposes number, no printing or quick OCR bypass');
+ assert.equal(regionalNumber(photo,withheld),null,'withhold true number: do not suggest another card');
+}
+const detailBytes=Buffer.alloc(300*420*4,129);
+const detail={width:300,height:420,rgbaB64:detailBytes.toString('base64')};
+assert.deepEqual(nativeDetailedSampleArtwork(detail)?.pixels,new Uint8Array(detailBytes),'bounded packed native image roundtrip');
+assert.equal(nativeDetailedSampleArtwork({...detail,rgbaB64:'not pixels'}),null);
+assert.match(kt,/AsyncFunction\("sampleArtworkDetailed"\)/);
+assert.match(kt,/Base64\.encodeToString\(rgba, android\.util\.Base64\.NO_WRAP\)/);
+console.log('Regional foil-glare recovery: 3 official synthetic images, 3 withheld controls, neutral number-only candidates, packed native sample: PASS');
