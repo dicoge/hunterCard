@@ -71,9 +71,9 @@ import { detectCardRegion } from '../utils/cardRegionDetector';
 import { findCardNumberTokens } from '../utils/cardNumberToken';
 import { useScanDiagnosticsStore } from '../store/scanDiagnosticsStore';
 import { diagnosticsFromResult, type ScanOutcome } from '../services/scanDiagnostics';
-import { analyzeFrame, analyzeFrameWithStability, frameDistance, resetAutoScan } from '../services/autoScanService';
+import { analyzeFrame, analyzeFrameWithStability, sameStableAppearance, resetAutoScan } from '../services/autoScanService';
 import { useSettingsStore } from '../store/settingsStore';
-import { mapViewportRectToSource, Rect , chooseWebOverlayRect } from '../utils/scanGeometry';
+import { mapViewportRectToSource, Rect , chooseWebOverlayRect, previewCardBounds } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
@@ -422,7 +422,7 @@ export default function ScanScreen({ navigation }: any) {
     if (on) { autoMachine.resume(); setAutoPaused(false); }
   };
   // DIC-1427 Pen AQf9b: the 估值清單 count box asks the session panel to open.
-  const [sessionOpenRequest, setSessionOpenRequest] = useState(0);
+  const [sessionExpanded, setSessionExpanded] = useState(false);
   const autoScanRef = useRef<number | null>(null);
   const lastScanTimeRef = useRef<number>(0);
 
@@ -439,6 +439,14 @@ export default function ScanScreen({ navigation }: any) {
     card: CardInfo | null;
     confidence: number;
   }>({ visible: false, card: null, confidence: 0 });
+
+  // The explicit session sheet takes priority over the transient confirmation.
+  // On short viewports the 5-second result toast can overlap its header; clear
+  // it synchronously when opening so the header is immediately operable.
+  const openScanSession = () => {
+    setResultCard({ visible: false, card: null, confidence: 0 });
+    setSessionExpanded(true);
+  };
 
   // Candidate selector (mid/low confidence — user must confirm before adding)
   const [candidateSelector, setCandidateSelector] = useState<{
@@ -763,7 +771,7 @@ export default function ScanScreen({ navigation }: any) {
   // actual movement/removal/replacement re-arms, not "not yet stable".
   useEffect(() => {
     if (!isWeb || !autoScanActive || !isCameraReady || isScanning || isProcessingOCR
-        || candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch) return;
+        || candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch || sessionExpanded) return;
     let mounted = true;
     let lastProbe = 0;
     const loop = () => {
@@ -782,7 +790,7 @@ export default function ScanScreen({ navigation }: any) {
         webLatestSignature.current=result.signature;
         if (webNeedMotionRef.current) {
           const moved=result.signature && webCapturedSignature.current
-            ? !result.hasCard || frameDistance(result.signature,webCapturedSignature.current)>.075
+            ? !result.hasCard || !sameStableAppearance(result.signature,webCapturedSignature.current)
             : !result.isStable; // legacy fixture / absent signature, no inferred match
           webMotionCount.current=moved?webMotionCount.current+1:0;
           if(webMotionCount.current>=2){webNeedMotionRef.current=false;webMotionCount.current=0;}
@@ -799,7 +807,7 @@ export default function ScanScreen({ navigation }: any) {
     };
     autoScanRef.current=requestAnimationFrame(loop);
     return()=>{mounted=false;if(autoScanRef.current)cancelAnimationFrame(autoScanRef.current);};
-  }, [isCameraReady,autoScanActive,isScanning,isProcessingOCR,candidateSelector.visible,resultCard.visible,matchSheet,serviceFailure,scanError,showSearch,viewport.width,viewport.height,topInset,insets.bottom,insets.left,insets.right]);
+  }, [isCameraReady,autoScanActive,isScanning,isProcessingOCR,candidateSelector.visible,resultCard.visible,matchSheet,serviceFailure,scanError,showSearch,sessionExpanded,viewport.width,viewport.height,topInset,insets.bottom,insets.left,insets.right]);
 
   // Native automatic capture (v41, src/services/autoCapture): a silent low-res probe,
   // cropped to the frame and read ON THE DEVICE; only a card number held still in the
@@ -831,7 +839,7 @@ export default function ScanScreen({ navigation }: any) {
     if (isWeb || !autoScanActive || !permission?.granted) return;
     if (useFrameScanner) return;   // v42: preview frames, not still probes
     if (!isCameraReady || isScanning || isProcessingOCR || autoPaused) return;
-    if (candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch) return;
+    if (candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch || sessionExpanded) return;
     let stopped = false;
     const probeAllowed = () => mountedRef.current && lifecycle.isFocused() && !lifecycle.hasLiveJob()
       && AppState.currentState === 'active' && (LOCAL_FIRST_SCAN || (canScanNow() && hasUploadConsent()));
@@ -857,7 +865,7 @@ export default function ScanScreen({ navigation }: any) {
     };
     const id = setInterval(tick, AUTO_CAPTURE_PROBE_INTERVAL_MS);
     return () => { stopped = true; invalidateProbes(); clearInterval(id); };
-  }, [autoScanActive, useFrameScanner, permission?.granted, isCameraReady, isScanning, isProcessingOCR, autoPaused, candidateSelector.visible, resultCard.visible, matchSheet, serviceFailure, scanError, showSearch]);
+  }, [autoScanActive, useFrameScanner, permission?.granted, isCameraReady, isScanning, isProcessingOCR, autoPaused, candidateSelector.visible, resultCard.visible, matchSheet, serviceFailure, scanError, showSearch, sessionExpanded]);
 
   // v42 Android: preview-frame analysis. The native view analyses frames only while this
   // gate is open, and every frame event is re-checked here (a late event after background,
@@ -865,7 +873,7 @@ export default function ScanScreen({ navigation }: any) {
   // inside the frame starts ONE normal scan — the only still photo the automatic scan takes.
   const frameAnalysisOpen = () => useFrameScanner && !!permission?.granted && isCameraReady && !isScanning && !isProcessingOCR
     && !autoPaused && !candidateSelector.visible && !resultCard.visible && !matchSheet && !serviceFailure && !scanError
-    && !showSearch && lifecycle.isFocused() && !lifecycle.hasLiveJob() && AppState.currentState === 'active'
+    && !showSearch && !sessionExpanded && lifecycle.isFocused() && !lifecycle.hasLiveJob() && AppState.currentState === 'active'
     && (LOCAL_FIRST_SCAN || (canScanNow() && hasUploadConsent()));
   // Evaluated at render: a gate change starts a new session and drops the streak.
   const frameAnalysisSession = () => {
@@ -1215,7 +1223,7 @@ export default function ScanScreen({ navigation }: any) {
   // One local-first round for both shutter and album. No photo leaves the
   // browser/device; an unresolved number offers an explicit cloud action on the
   // SAME held photo. A known number with ambiguous art uses the printing picker.
-  const tryLocalRound = async (uri: string, photo: RetryPayload, job: ScanJob): Promise<boolean> => {
+  const tryLocalRound = async (uri: string, photo: RetryPayload, job: ScanJob, preview?: import('../services/robustArtworkSuggestions').PreviewArtworkGeometry): Promise<boolean> => {
     if (!LOCAL_FIRST_SCAN) return false;
     roundUsesCloudCredit.current = false;
     setScanningStatus(t('scan_local_recognizing'));
@@ -1225,7 +1233,7 @@ export default function ScanScreen({ navigation }: any) {
         resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
         matchArtwork: matchLocalArtwork,
       },ocrSignal),
-      ()=>suggestArtworkCandidates(uri,job.signal),
+      ()=>suggestArtworkCandidates(uri,job.signal,preview),
       job.signal,
     );
     if (!job.isCurrent()) return true;
@@ -1302,6 +1310,7 @@ export default function ScanScreen({ navigation }: any) {
 
       // 拍攝照片
       let photo;
+      let preview: import('../services/robustArtworkSuggestions').PreviewArtworkGeometry|undefined;
       if (isWeb) {
         // Encode one bounded source crop for local-first rather than the full
         // still plus a second live-video full frame and a third crop.
@@ -1314,7 +1323,9 @@ export default function ScanScreen({ navigation }: any) {
           const frame=webFrameRect(view,{...fallback,x:view.x+fallback.x,y:view.y+fallback.y});
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
-          webCapturedSignature.current=analyzeFrame(video,probe).signature??webCapturedSignature.current;
+          const detected=analyzeFrame(video,probe);
+          webCapturedSignature.current=detected.signature??webCapturedSignature.current;
+          if(detected.hasCard&&detected.box)preview={hasCard:true,bounds:previewCardBounds(probe,crop,detected.box)};
           webMotionCount.current=0;
         }
         // Let status update before JPEG encoding on the browser main thread.
@@ -1348,7 +1359,7 @@ export default function ScanScreen({ navigation }: any) {
         diagUpdate(diagId, { stagesMs: { prepare: Date.now() - stageT0 } });
         if (!job.isCurrent()) return;
         const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages };
-        if (await tryLocalRound(recognitionImages[1] || photo.uri, payload, job)) return;
+        if (await tryLocalRound(recognitionImages[1] || photo.uri, payload, job, preview)) return;
         retryRef.current = payload;
         await runWebCameraScan(photo.uri, buildScanFlowIo(recognitionImages, { signal, diagId }), buildScanFlowUi(job));
       } else {
@@ -1985,7 +1996,7 @@ export default function ScanScreen({ navigation }: any) {
             onToggleAutoScan={setAutoScan}
             autoScanNeedsConsent={autoScanNeedsConsent}
             onEnableAutoScan={enableAutoScan}
-            onOpenSession={() => setSessionOpenRequest((n) => n + 1)}
+            onOpenSession={openScanSession}
             isCameraReady={isCameraReady}
             cameraError={cameraError}
             onFlash={toggleFlash}
@@ -2034,7 +2045,7 @@ export default function ScanScreen({ navigation }: any) {
               // Native crop (CR 2026-10-15 P2_1): the frame is measured in window coords at
               // capture; without this ref every native capture fell back to the full photo.
               scanAreaRef={scanFrameRef}
-              onOpenSession={() => setSessionOpenRequest((n) => n + 1)}
+              onOpenSession={openScanSession}
               isCameraReady={isCameraReady}
               cameraError={cameraError}
               onFlash={toggleFlash}
@@ -2084,7 +2095,7 @@ export default function ScanScreen({ navigation }: any) {
             // Native crop (CR 2026-10-15 P2_1): the frame is measured in window coords at
             // capture; without this ref every native capture fell back to the full photo.
             scanAreaRef={scanFrameRef}
-            onOpenSession={() => setSessionOpenRequest((n) => n + 1)}
+            onOpenSession={openScanSession}
             isCameraReady={isCameraReady}
             cameraError={cameraError}
             onFlash={toggleFlash}
@@ -2101,7 +2112,7 @@ export default function ScanScreen({ navigation }: any) {
       {/* Floating result card */}
       <ScanResultCard
         card={resultCard.card!}
-        visible={resultCard.visible}
+        visible={resultCard.visible && !sessionExpanded}
         confidence={resultCard.confidence}
         preferredCurrency={preferredCurrency}
         preferredLanguage={preferredLanguage}
@@ -2372,7 +2383,8 @@ export default function ScanScreen({ navigation }: any) {
       {/* 掃描估值面板 */}
       <ScanSessionPanel
         preferredCurrency={preferredCurrency}
-        expandRequest={sessionOpenRequest}
+        expanded={sessionExpanded}
+        onExpandedChange={setSessionExpanded}
         // Last-known price: the scanned printing's OWN quote time travels with it (never
         // the representative's); unknown provenance → null → 報價日期不明 on the detail page.
         onViewCard={async (card) => {

@@ -148,6 +148,7 @@ export default function ScanResultCard({
 
   return (
     <Animated.View
+      testID="scan-result-card-overlay"
       style={[
         styles.container,
         { left: 16 + (insets.left ?? 0), right: 16 + (insets.right ?? 0) },

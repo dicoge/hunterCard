@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 
 const { visibleUprightRect, frameCropInFrame } = await import('../src/utils/frameGeometry.ts');
-const { planNativeCrop, CROP_PAD } = await import('../src/utils/scanFrame.ts');
+const { planNativeCrop, CROP_PAD, computeScanFrameSize, scanOverlayLayout, FRAME_RESERVED, CARD_ASPECT, isCompactScanLayout } = await import('../src/utils/scanFrame.ts');
 
 let passed = 0;
 const test = (label, fn) => { try { fn(); passed += 1; console.log(`  ✓ ${label}`); } catch (e) { process.exitCode = 1; console.error(`  ✗ ${label} — ${e.message}`); } };
@@ -75,6 +75,39 @@ for (const { name, W, H, c } of crops.slice(1)) {
     });
   }
 }
+
+// The real overlay measures its bottom panel (including all localized wrap,
+// gallery, shutter and list controls); this budget must win over minimum frame
+// width. Safe-area bottom is passed separately, exactly once.
+for (const [width, height, top, bottom] of [[390, 844, 47, 34], [390, 660, 47, 34], [320, 568, 20, 0], [320, 500, 20, 0]]) {
+  for (const consent of [false, true]) {
+    test(`scan layout ${width}×${height} safe ${top}/${bottom} consent=${consent}: measured controls fit first`, () => {
+      const viewport = { width, height };
+      const insets = { top, bottom };
+      const layout = scanOverlayLayout(viewport, insets, consent);
+      assert.equal(layout.bottomGap, 12);
+      if (height < 700) assert.equal(layout.tight, true);
+      const controls = layout.estimatedControlsHeight;
+      const frame = computeScanFrameSize(viewport, insets, controls);
+      assert.ok(frame.height <= height - top - bottom - FRAME_RESERVED.top - controls + 1);
+      assert.ok(frame.height > 0 && Math.abs(frame.height / frame.width - CARD_ASPECT) < 0.06);
+      const larger = computeScanFrameSize(viewport, insets, controls + 24);
+      assert.ok(larger.height <= frame.height, 'wrapped text / extra controls may shrink frame, never clip the shutter');
+    });
+  }
+}
+test('normal 390×844 visible frame still fills the card-sized target with a measured 230px bottom panel', () => {
+  const frame = computeScanFrameSize({ width: 390, height: 844 }, { top: 47, bottom: 34 }, 230);
+  assert.ok(frame.width >= 320 && frame.height >= 445, JSON.stringify(frame));
+});
+
+test('short landscape camera pane after sidebar uses a usable side-by-side frame', () => {
+  const viewport = { width: 560, height: 390 };
+  assert.equal(isCompactScanLayout(viewport), true);
+  const frame = computeScanFrameSize(viewport);
+  assert.ok(frame.width >= 200 && frame.height >= 280, JSON.stringify(frame));
+  assert.equal(isCompactScanLayout({ width: 390, height: 540 }), false);
+});
 
 if ((process.exitCode ?? 0) === 0) console.log(`\n✅ scan-frame-geometry: ${passed} checks passed`);
 else console.error('\n❌ scan-frame-geometry failed');

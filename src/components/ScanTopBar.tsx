@@ -92,6 +92,7 @@ const styles = StyleSheet.create({
   },
   touch: {
     width: SCAN_TOP_BAR_TOUCH,
+    flexShrink: 0,
     height: SCAN_TOP_BAR_TOUCH,
     alignItems: 'center',
     justifyContent: 'center',

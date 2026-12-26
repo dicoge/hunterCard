@@ -62,6 +62,7 @@ if (!dom.window.matchMedia) {
 if(localFirst){
   const sources=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
   const positives=sources.map(source=>sceneWithCard(source));
+  const exposure=sceneWithCard(sources[1],{contrast:.82});
   const negatives=[
     frame((x,y)=>[110+50*Math.sin(y*.6+x*.055),66+40*Math.sin(y*.6+x*.055),36+20*Math.sin(y*.6+x*.055)]),
     frame((x,y)=>x%10>1&&x%10<8&&y%10>1&&y%10<8?95+(x*y)%40:24),
@@ -69,7 +70,7 @@ if(localFirst){
   ];
   const absence=frame(()=>128);
   dom.window.HTMLCanvasElement.prototype.getContext=function(){
-    return {drawImage(){},getImageData(){return {data:globalThis.__frameNegative!==undefined?negatives[globalThis.__frameNegative]:globalThis.__frameStable===false?absence:positives[globalThis.__frameArt??1]}}};
+    return {drawImage(){},getImageData(){return {data:globalThis.__frameNegative!==undefined?negatives[globalThis.__frameNegative]:globalThis.__frameStable===false?absence:globalThis.__frameExposure===true?exposure:positives[globalThis.__frameArt??1]}}};
   };
 }
 
@@ -223,6 +224,12 @@ try {
         await tick(900);
         assert.equal(globalThis.__webCameraTakes,initial+i+1,'held card did not repeat '+i);
       }
+      globalThis.__frameExposure=true;
+      await tick(1200);
+      assert.equal(globalThis.__webCameraTakes,initial+5,'same held card at changed exposure must not trigger');
+      globalThis.__frameExposure=false;
+      await tick(750);
+      assert.equal(globalThis.__webCameraTakes,initial+5,'same held card returning to original exposure must not trigger');
       globalThis.__frameArt=0; // directly replace the held SR with the source-backed R, no blank gap.
       assert.ok(await waitFor(()=>byTestId('scan-match-none'),4000),'distinct art re-arms without blank gap');
       assert.equal(globalThis.__webCameraTakes,initial+6);

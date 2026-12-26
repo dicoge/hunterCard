@@ -8,4 +8,6 @@ export function analyzeFrameWithStability() {
 export function resetAutoScan() {}
 export function frameDistance(a,b){return Math.abs(a[0]-b[0]);}
 
+export function sameStableAppearance(a,b){return frameDistance(a,b)<.075;}
+
 export const analyzeFrame=analyzeFrameWithStability;

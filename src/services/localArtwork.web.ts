@@ -65,10 +65,10 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
   return exactRecommendation(rankArtwork(q,refs.filter(r=>r!==null)),true);
 }
 
-export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
+export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal, preview?: import('./robustArtworkSuggestions').PreviewArtworkGeometry): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
   const image = await readArt(uri,signal,420);
   if (!image || signal?.aborted) return [];
   const {refreshArtworkIndex,localArtworkSuggestions}=await import('./robustArtworkSuggestions');
   refreshArtworkIndex();
-  return localArtworkSuggestions(image);
+  return localArtworkSuggestions(image,preview);
 }

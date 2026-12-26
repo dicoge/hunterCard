@@ -58,6 +58,22 @@ export function frameDistance(a?:number[],b?:number[]):number {
   if(!a||!b||a.length!==b.length||!a.length)return 1;
   return a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
 }
+/** Preview-only continuity under autofocus/auto-exposure. Require both real
+ * card boundaries AND close spatial brightness structure; do not let arbitrary
+ * texture trigger a scan. This measures continuity, not card identity. */
+export function sameStableAppearance(a?:number[],b?:number[]):boolean {
+  if(frameDistance(a,b)<.075)return true;
+  if(!a||!b||a.length!==b.length||!a.length)return false;
+  const mean=(v:number[])=>v.reduce((sum,x)=>sum+x,0)/v.length;
+  const ma=mean(a),mb=mean(b);
+  if(Math.abs(ma-mb)>.16)return false;
+  const sa=Math.sqrt(mean(a.map(x=>(x-ma)**2)));
+  const sb=Math.sqrt(mean(b.map(x=>(x-mb)**2)));
+  if(Math.min(sa,sb)<.025||sa/sb<.7||sa/sb>1.43)return false;
+  const target=Math.min(sa,sb);
+  const residual=mean(a.map((x,i)=>Math.abs((x-ma)*target/sa-(b[i]-mb)*target/sb)));
+  return residual<.035;
+}
 function boxDistance(a?:WebCardBox,b?:WebCardBox):number {
   if(!a||!b)return 1;
   return Math.max(Math.abs(a.x-b.x)/W,Math.abs(a.y-b.y)/H,Math.abs(a.width-b.width)/W,Math.abs(a.height-b.height)/H);
@@ -66,7 +82,7 @@ export function analyzeFrameWithStability(video:HTMLVideoElement,source:{x:numbe
   const result=analyzeFrame(video,source);
   const history=histories.get(video)??[];histories.set(video,history);
   history.push(result);if(history.length>STABILITY_FRAMES)history.shift();
-  result.isStable=history.length===STABILITY_FRAMES&&history.every(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&frameDistance(f.signature,result.signature)<.075);
+  result.isStable=history.length===STABILITY_FRAMES&&history.every(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&sameStableAppearance(f.signature,result.signature));
   return result;
 }
 export function resetAutoScan():void {histories=new WeakMap();}

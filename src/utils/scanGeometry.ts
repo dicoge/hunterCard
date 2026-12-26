@@ -99,3 +99,16 @@ export function chooseWebOverlayRect(video: Rect, candidates: readonly Rect[], f
   }
   return fallback;
 }
+
+/** Convert a confirmed 48×64 padded-preview card box to shutter-crop-relative
+ * coordinates. If the actual card is cut off by the shutter crop, do not
+ * pretend the clipped rectangle is a complete card. */
+export function previewCardBounds(probe:Rect,crop:Rect,box:{x:number;y:number;width:number;height:number}):Rect|undefined {
+  if(![probe.x,probe.y,probe.width,probe.height,crop.x,crop.y,crop.width,crop.height,box.x,box.y,box.width,box.height].every(Number.isFinite)
+    ||probe.width<=0||probe.height<=0||crop.width<=0||crop.height<=0||box.width<=0||box.height<=0||box.x<0||box.y<0||box.x+box.width>48||box.y+box.height>64)return undefined;
+  const left=probe.x+box.x*probe.width/48,top=probe.y+box.y*probe.height/64;
+  const right=left+box.width*probe.width/48,bottom=top+box.height*probe.height/64;
+  const x0=Math.max(left,crop.x),y0=Math.max(top,crop.y),x1=Math.min(right,crop.x+crop.width),y1=Math.min(bottom,crop.y+crop.height);
+  if(x1<=x0||y1<=y0||(x1-x0)*(y1-y0)/(right-left)/(bottom-top)<.92)return undefined;
+  return {x:(x0-crop.x)/crop.width,y:(y0-crop.y)/crop.height,width:(x1-x0)/crop.width,height:(y1-y0)/crop.height};
+}

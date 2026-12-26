@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { analyzePixels, frameDistance, analyzeFrameWithStability, resetAutoScan } from '../src/services/autoScanService.ts';
 import { mapViewportRectToSource, chooseWebOverlayRect } from '../src/utils/scanGeometry.ts';
 import { frame, sceneWithCard, W,H } from './lib/web-scan-pixels.mjs';
@@ -57,6 +58,31 @@ assert.equal(analyzeFrameWithStability(video,r).isStable,true);
 assert.equal(allocations,1,'probe canvas reused');
 assert.equal(draws,3);
 assert.deepEqual(drawArgs.slice(1),[r.x,r.y,r.width,r.height,0,0,48,64]);
+// Off-centre Marine artwork under changing exposure: the three real preview
+// samples still contain the same card, but uncompensated luma distance exceeds
+// the old .075 gate. The artwork here is the public fixture, never a user photo.
+const marine=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-marine-glare.json',import.meta.url),'utf8'));
+marine.rgba=inflateSync(Buffer.from(marine.rgbaZlib[0],'base64')).toString('base64');
+const exposureFrames=[.86,1,1].map(contrast=>sceneWithCard(marine,{contrast,dx:1,dy:3}));
+const exposureAnalysis=exposureFrames.map(analyzePixels);
+assert.ok(exposureAnalysis.every(r=>r.hasCard),'geometry must independently pass for every exposure');
+assert.ok(frameDistance(exposureAnalysis[0].signature,exposureAnalysis[2].signature)>.075,'reproduces old auto-only stall');
+let nextFrame=0;
+globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage:()=>{},getImageData:()=>({data:exposureFrames[nextFrame++]})})})};
+resetAutoScan();
+const exposureVideo={};
+assert.equal(analyzeFrameWithStability(exposureVideo,r).isStable,false);
+assert.equal(analyzeFrameWithStability(exposureVideo,r).isStable,false);
+assert.equal(analyzeFrameWithStability(exposureVideo,r).isStable,true,'exposure change does not prevent the normal automatic shutter gate');
+const replaceFrames=[sceneWithCard(samples[0]),sceneWithCard(samples[0]),sceneWithCard(samples[1])];
+nextFrame=0;
+globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage:()=>{},getImageData:()=>({data:replaceFrames[nextFrame++]})})})};
+resetAutoScan();
+const replacementVideo={};
+assert.equal(analyzeFrameWithStability(replacementVideo,r).isStable,false);
+assert.equal(analyzeFrameWithStability(replacementVideo,r).isStable,false);
+assert.equal(analyzeFrameWithStability(replacementVideo,r).isStable,false,'different artwork does not pass as a stationary card');
+console.log('Public Marine off-centre changing exposure and replacement artwork: PASS');
 console.log('Source-image boundary, foil, jitter, '+Object.keys(negative).length+' negative scenes, '+recognized+'/25 held-out positive scenes; stable 3 samples, canvas reuse: PASS');
 
 // A viewfinder transform and mode layout can move without RN onLayout. Prefer the

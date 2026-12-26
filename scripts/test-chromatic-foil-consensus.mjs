@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {performance} from 'node:perf_hooks';
+import {inflateSync} from 'node:zlib';
+import {localArtworkSuggestions} from '../src/services/robustArtworkSuggestions.ts';
+import {descriptor,queryVectors,rankArtwork,numberSuggestions} from '../src/services/robustArtwork.ts';
+import {chromaticNumber,chromaticReference,cropValidatedArtwork} from '../src/services/chromaticRegionalArtwork.ts';
+import {previewCardBounds} from '../src/utils/scanGeometry.ts';
+const index=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url))).entries;
+const refs=index.map(([n,,b])=>chromaticReference(n,Float32Array.from(Buffer.from(b,'base64'),x=>x/255))).filter(Boolean);
+const byNumber=new Set(index.map(r=>r[0]));
+assert.ok(byNumber.has('hBP07-072')&&byNumber.has('hEB01-014'));
+let rng=0x6312ab24;
+const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/2**32};
+const W=100,H=140;
+const frame=fn=>{
+ const pixels=new Uint8ClampedArray(W*H*4);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const p=fn(x,y),k=(y*W+x)*4;
+  pixels[k]=p[0];pixels[k+1]=p[1];pixels[k+2]=p[2];pixels[k+3]=255;
+ }
+ return {width:W,height:H,pixels};
+};
+const synth=entry=>{
+ const grid=Buffer.from(entry[2],'base64');
+ return frame((x,y)=>{
+  // The generator pools the inner 92% of each art; recreate that shape, then
+  // add deterministic foil reflection and sensor noise. This is NOT camera data.
+  const gx=Math.max(0,Math.min(11,Math.floor((x-W*.04)/(W*.92)*12)));
+  const gy=Math.max(0,Math.min(15,Math.floor((y-H*.04)/(H*.92)*16)));
+  const k=(gy*12+gx)*3,alpha=Math.min(.8,.18+Math.max(0,1-Math.abs(gx+gy*.7-15)/4)*.55*(gy/15));
+  return [0,1,2].map(c=>grid[k+c]*(1-alpha)+255*alpha+(rand()-.5)*10);
+ });
+};
+const quantity=process.argv.includes('--extended')?160:40;
+let correct=0,abstain=0;
+const times=[];
+const selected=[index.find(r=>r[0]==='hBP07-072'&&r[1].includes('hCO03')),index.find(r=>r[0]==='hEB01-014'&&r[1].includes('_SR'))].filter(Boolean);
+while(selected.length<quantity){selected.push(index[Math.floor(rand()*index.length)]);}
+for(const entry of selected){
+ const photo=synth(entry);const start=performance.now(),result=chromaticNumber(photo,refs);
+ times.push(performance.now()-start);
+ if(result===entry[0])correct++;else if(result===null)abstain++;else assert.fail('wrong consensus '+entry[0]+' -> '+result);
+ assert.equal(chromaticNumber(photo,refs.filter(r=>r.number!==entry[0])),null,'withhold true number, do not nominate unrelated card');
+}
+assert.ok(correct>=quantity*.20,'must recover nontrivial synthetic examples');
+for(let i=0;i<40;i++){
+ const photo=frame((x,y)=>{
+  if(i<10)return [rand()*255,rand()*255,rand()*255];
+  if(i<20)return [140+80*Math.sin(x*.2+y*.01+i),90+50*Math.sin(x*.2+y*.01+i),50+20*Math.sin(x*.2+y*.01+i)];
+  if(i<30){const k=(x+i)%15<6&&(y+i)%20<14?190:70;return[k,k,k];}
+  return [120,120,120];
+ });
+ assert.equal(chromaticNumber(photo,refs),null,'noncard synthetic scene '+i);
+}
+const bounds=previewCardBounds({x:0,y:0,width:640,height:896},{x:40,y:40,width:560,height:784},{x:6,y:8,width:36,height:48});
+assert.ok(bounds&&cropValidatedArtwork(frame(()=>[128,128,128]),bounds));
+assert.equal(previewCardBounds({x:0,y:0,width:640,height:896},{x:40,y:40,width:560,height:784},{x:0,y:0,width:48,height:64}),undefined,'clipped card rejected');
+assert.equal(cropValidatedArtwork(frame(()=>[128,128,128]),{x:.1,y:.1,width:.05,height:.05}),null,'tiny crop rejected');
+// Public SR photo with explicitly generated off-centre framing, dark padding,
+// diffuse exposure and a diagonal lower-half reflection. The older matching
+// routes abstain; independent preview geometry permits only a neutral number.
+const source=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-laplus-public.json',import.meta.url),'utf8'));
+const raw=inflateSync(Buffer.from(source.rgbaZlib,'base64'));
+const offcenter=frame((x,y)=>{
+ const dx=10,dy=10,w=90,h=125;
+ if(x<dx||y<dy||x>=dx+w||y>=dy+h)return[32,32,32];
+ const sx=Math.floor((x-dx)*100/w),sy=Math.floor((y-dy)*140/h),j=(sy*100+sx)*4;
+ const strength=.35,alpha=Math.min(.95,strength*.25+Math.max(0,strength*(1-Math.abs(sx+sy*.7-143)/18))*Math.max(0,sy-60)/80);
+ return [0,1,2].map(c=>Math.round(raw[j+c]*(1-alpha)+255*alpha));
+});
+const verified={hasCard:true,bounds:{x:.1,y:10/140,width:.9,height:125/140}};
+assert.deepEqual(localArtworkSuggestions(offcenter),[],'no preview evidence: preserve existing abstention');
+assert.deepEqual(localArtworkSuggestions(offcenter,{...verified,hasCard:false}),[],'unconfirmed geometry cannot enable fallback');
+assert.deepEqual(localArtworkSuggestions(offcenter,verified),[{number:'hBP07-072',officialArtUrls:[]}],'candidate only: no recommended art, quick bypass, price, or automatic add');
+const recovered=cropValidatedArtwork(offcenter,verified.bounds);
+assert.ok(recovered);
+const otherRefs=refs.filter(r=>r.number!=='hBP07-072');
+assert.equal(chromaticNumber(offcenter,otherRefs),null);
+assert.equal(chromaticNumber(recovered,otherRefs),null);
+const otherWhole=index.filter(([n])=>n!=='hBP07-072').map(([number,id,b])=>({number,id,vector:descriptor(Float32Array.from(Buffer.from(b,'base64'),x=>x/255))})).filter(r=>r.vector);
+assert.deepEqual(numberSuggestions(rankArtwork(queryVectors(recovered),otherWhole)),[],'strict cropped matcher also abstains when true card absent');
+times.sort((a,b)=>a-b);
+console.log('Chromatic foil consensus:',{quantity,correct,abstain,wrong:0,withheldFalse:0,negativeFalse:0,p95Ms:Math.round(times[Math.ceil(times.length*.95)-1])});

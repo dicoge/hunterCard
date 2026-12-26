@@ -11,6 +11,7 @@ import {
   ScrollView,
   Image,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useScanSessionStore, SessionCard, getEffectivePrice } from '../stores/scanSessionStore';
 import { COLORS, convertPrice, CURRENCIES } from '../constants';
@@ -18,6 +19,8 @@ import { PALETTE } from '../theme/tokensV2';
 import { FEATURES } from '../config/releaseFlags';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTranslation } from '../i18n';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScanTopInset, SCAN_TOP_BAR_HEIGHT } from './ScanTopBar';
 
 interface ScanSessionPanelProps {
   onContinueScanning?: () => void;
@@ -27,6 +30,10 @@ interface ScanSessionPanelProps {
   expandRequest?: number;
   /** Test/evidence harness convenience: start expanded. */
   initialExpanded?: boolean;
+  /** Live camera owns expansion: its existing count button is the collapsed UI.
+   * In this controlled mode no duplicate footer is rendered over the shutter. */
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 export default function ScanSessionPanel({
@@ -35,16 +42,50 @@ export default function ScanSessionPanel({
   preferredCurrency = 'TWD',
   expandRequest = 0,
   initialExpanded = false,
+  expanded: controlledExpanded,
+  onExpandedChange,
 }: ScanSessionPanelProps) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [internalExpanded, setInternalExpanded] = useState(initialExpanded);
+  const expanded = controlledExpanded ?? internalExpanded;
+  const setExpanded = (next: boolean) => {
+    setInternalExpanded(next);
+    onExpandedChange?.(next);
+  };
+  const viewport = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const topInset = useScanTopInset();
+  const [visualHeight, setVisualHeight] = useState<number | undefined>();
   useEffect(() => {
-    if (expandRequest > 0) setExpanded(true);
-  }, [expandRequest]);
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const visual = window.visualViewport;
+    const update = () => setVisualHeight(visual && visual.scale === 1 && visual.height > 0
+      ? Math.floor(visual.height) : undefined);
+    update();
+    visual?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    return () => {
+      visual?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  // RN Web's Dimensions can already report the shorter visual viewport,
+  // even though the absolute sheet is positioned in the taller layout viewport.
+  // Measure both so browser chrome cannot hide the fixed Continue button.
+  const webLayoutHeight = Platform.OS === 'web' && typeof document !== 'undefined'
+    ? Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0)
+    : 0;
+  const windowHeight = Math.max(viewport.height || 0, webLayoutHeight) || 844;
+  const visibleHeight = Math.min(windowHeight, visualHeight ?? Infinity);
+  const panelBottom = Math.max(0, windowHeight - visibleHeight);
+  const panelMaxHeight = Math.max(0, visibleHeight - topInset - SCAN_TOP_BAR_HEIGHT - 8);
+  useEffect(() => {
+    if (expandRequest > 0 && controlledExpanded === undefined) setInternalExpanded(true);
+  }, [expandRequest, controlledExpanded]);
   const { cards, totalValue, cardCount, removeCard, setCardVersion, clearSession } = useScanSessionStore();
   const { setCurrency } = useSettingsStore();
 
-  if (cardCount === 0 && !expanded) return null;
+  if (!expanded && (controlledExpanded !== undefined || cardCount === 0)) return null;
 
   const pendingCount = cards.filter((c) => !c.versionConfident).length;
 
@@ -57,13 +98,22 @@ export default function ScanSessionPanel({
   };
 
   return (
-    <View style={styles.container}>
+    <View testID="scan-session-panel" style={[styles.container, expanded && {
+      bottom: panelBottom,
+      maxHeight: panelMaxHeight,
+      paddingBottom: (insets.bottom ?? 0) + 12,
+      paddingLeft: insets.left ?? 0,
+      paddingRight: insets.right ?? 0,
+    }]}>
+      <View style={styles.headerRow}>
       {/* Collapsed Header */}
       <TouchableOpacity
         style={styles.header}
         onPress={() => setExpanded(!expanded)}
         activeOpacity={0.7}
         testID="scan-session-header"
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
       >
         <View style={styles.headerLeft}>
           <Text style={styles.headerIcon}>📋</Text>
@@ -83,9 +133,9 @@ export default function ScanSessionPanel({
                   {totalValue > 0 ? formatPrice(totalValue) : '——'}
                 </Text>
               )}
-              <Text style={styles.expandArrow}>{expanded ? '▼' : '▲'}</Text>
             </>
           )}
+          {(expanded || cardCount > 0) && <Text style={styles.expandArrow}>{expanded ? '▼' : '▲'}</Text>}
         </View>
       </TouchableOpacity>
       {/* Pen wC1cO app-bar 清除 (node S7Pq3U): visible while expanded. */}
@@ -100,10 +150,11 @@ export default function ScanSessionPanel({
           <Text style={styles.clearLinkText}>{t('scan_clear')}</Text>
         </TouchableOpacity>
       ) : null}
+      </View>
 
       {/* Expanded List */}
       {expanded && (
-        <View style={styles.expandedBody}>
+        <ScrollView style={styles.expandedBody} nestedScrollEnabled testID="scan-session-scroll">
           {/* Currency selector — Store MVP 隱藏 (DIC-1256)：session 沒有價格
               可以換算幣別，這排就沒意義了。 */}
           {FEATURES.marketData && (
@@ -181,7 +232,7 @@ export default function ScanSessionPanel({
                   </Text>
                 )}
               </View>
-              <ScrollView style={styles.cardList} nestedScrollEnabled>
+              <View style={styles.cardList}>
                 {cards.map((card, index) => {
                   const hasVersions = card.priceVersions && card.priceVersions.length > 1;
                   const selected = card.priceVersions?.[card.selectedVersion];
@@ -196,7 +247,7 @@ export default function ScanSessionPanel({
                         <Text style={styles.cardIndex}>#{index + 1}</Text>
                       )}
                       <View style={styles.cardDetails}>
-                        <TouchableOpacity onPress={() => onViewCard?.(card)} activeOpacity={0.7} testID={`scan-session-open-${index}`}>
+                        <TouchableOpacity style={styles.cardTap} onPress={() => onViewCard?.(card)} activeOpacity={0.7} testID={`scan-session-open-${index}`}>
                           <Text style={styles.cardName} numberOfLines={1}>
                             {card.name}
                           </Text>
@@ -258,11 +309,16 @@ export default function ScanSessionPanel({
                   </View>
                   );
                 })}
-              </ScrollView>
+              </View>
 
-              {/* Pen wC1cO action bar (node Y1xPi/G3y9k): full-width 繼續掃描. */}
+            </>
+          )}
+        </ScrollView>
+      )}
+      {/* Fixed footer: never clipped by the scrollable list, even for empty sessions. */}
+      {expanded && (
               <View style={styles.footer}>
-                {onContinueScanning && cardCount > 0 && (
+                {onContinueScanning && (
                   <TouchableOpacity
                     style={[
                       styles.continueBar,
@@ -270,7 +326,7 @@ export default function ScanSessionPanel({
                         ? ({ backgroundImage: `linear-gradient(135deg, ${PALETTE.accent} 0%, ${PALETTE.accent3} 100%)` } as object)
                         : null,
                     ]}
-                    onPress={onContinueScanning}
+                    onPress={() => { setExpanded(false); onContinueScanning(); }}
                     accessibilityRole="button"
                     testID="scan-session-continue"
                   >
@@ -278,9 +334,6 @@ export default function ScanSessionPanel({
                   </TouchableOpacity>
                 )}
               </View>
-            </>
-          )}
-        </View>
       )}
     </View>
   );
@@ -299,7 +352,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#12121DF2',
     overflow: 'hidden',
   },
+  headerRow: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   header: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -309,6 +366,8 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   headerLeft: {
+    flexShrink: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -320,6 +379,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: 14,
     fontWeight: '600',
+    flexShrink: 1,
   },
   headerRight: {
     flexDirection: 'row',
@@ -337,15 +397,18 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   expandedBody: {
-    maxHeight: 420,
+    flexGrow: 0,
+    flexShrink: 1,
+    minHeight: 0,
   },
   // Pen wC1cO 清除 (node S7Pq3U)
   clearLink: {
-    position: 'absolute',
-    top: 12,
-    right: 48,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    minHeight: 48,
+    minWidth: 48,
+    paddingHorizontal: 8,
+    marginRight: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   clearLinkText: {
     color: COLORS.textSecondary,
@@ -385,6 +448,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(255,255,255,0.06)',
     borderRadius: 10,
+    minHeight: 44,
     paddingHorizontal: 13,
     paddingVertical: 9,
   },
@@ -424,9 +488,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.3)',
     fontSize: 12,
   },
-  cardList: {
-    maxHeight: 200,
-  },
+  cardList: {},
   cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -450,6 +512,7 @@ const styles = StyleSheet.create({
   cardDetails: {
     flex: 1,
   },
+  cardTap: { minHeight: 44, justifyContent: 'center' },
   cardName: {
     color: COLORS.text,
     fontSize: 14,
@@ -479,6 +542,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   versionChip: {
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
@@ -505,9 +572,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   removeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: 'rgba(255, 82, 82, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -518,7 +585,8 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   footer: {
-    padding: 16,
+    flexShrink: 0,
+    padding: 12,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.1)',
   },
@@ -581,6 +649,8 @@ const styles = StyleSheet.create({
   },
   currencyBtn: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 6,
     borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.08)',

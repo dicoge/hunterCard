@@ -686,6 +686,9 @@ jobs:
       - name: Local-first artwork evidence and native adapter
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-local-first-scan.mjs
 
+      - name: Verify number-only chromatic foil recovery and withheld negatives
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-chromatic-foil-consensus.mjs
+
       - name: Web camera bounded source probe, foil and movement
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-frame-probe.mjs
 
@@ -769,6 +772,20 @@ jobs:
 
       - name: Verify Store MVP render behavior across both build profiles (DIC-1256 / DIC-1319)
         run: npm run test:store-mvp-behavior
+
+      - name: Verify real mobile scanner viewport and reflected-card auto/manual recognition
+        env:
+          EXPO_PUBLIC_STORE_MVP: '1'
+          EXPO_PUBLIC_LOCAL_FIRST_SCAN: 'true'
+          EXPO_OFFLINE: '1'
+          CI: '1'
+        run: |
+          npm run build
+          node scripts/copy-assets.js
+          node scripts/verify-scan-mobile-layout.cjs
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --marine-exposure
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-exposure
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 
       - name: Check for console.log statements
         run: |
