@@ -1,4 +1,4 @@
-import {descriptor,queryVectors,rankArtwork,numberSuggestions,type Artwork,type Reference} from './robustArtwork';
+import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendation,type Artwork,type Reference} from './robustArtwork';
 // Production integration use static JSON import: fallback index only. To include
 // newly published artwork without app rebuild, publish as catalog-linked verified
 // asset and replace cache only after manifest integrity checks.
@@ -22,8 +22,24 @@ function prepare(i:Index):Reference[]{
  }
  return out;
 }
-export function localArtworkNumberSuggestions(a:Artwork):string[]{
+export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
+export function localArtworkSuggestions(a:Artwork):LocalArtworkSuggestion[]{
  const q=queryVectors(a);if(!q.length)return [];
  cached??=prepare(indexJson as Index);
- return numberSuggestions(rankArtwork(q,cached)).map(m=>m.ref.number);
+ const ranked=rankArtwork(q,cached);
+ return numberSuggestions(ranked).map(({ref})=>{
+   const group=ranked.filter(m=>m.ref.number===ref.number);
+   const allOfficial=group.every(m=>m.ref.id.startsWith('official:'));
+   const officialArtUrls=allOfficial?group.map(m=>m.ref.id.slice(9)):[];
+   const recommendation=allOfficial?exactRecommendation(group,true):null;
+   // A fast visual-only result is always a candidate sheet, never a confirmed
+   // result. Strict distance + separation is required before bypassing slow OCR.
+   const peer=ranked.find(m=>m.ref.number!==ref.number);
+   const best=group[0];
+   const quick=best===ranked[0] && best.distance<.023 && !!peer && peer.distance-best.distance>.025;
+   return {number:ref.number,officialArtUrls,...(quick?{quick:true}:{}),...(recommendation?{recommendedArtUrl:recommendation.slice(9)}:{})};
+ });
+}
+export function localArtworkNumberSuggestions(a:Artwork):string[]{
+ return localArtworkSuggestions(a).map(m=>m.number);
 }

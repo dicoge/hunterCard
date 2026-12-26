@@ -86,7 +86,7 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
   } catch { return null; }
 }
 
-export async function suggestArtworkNumbers(uri: string, signal?: AbortSignal): Promise<string[]> {
+export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
   if (!/^(file|content):/.test(uri) || signal?.aborted) return [];
   try {
     const core = require('expo-modules-core');
@@ -100,7 +100,7 @@ export async function suggestArtworkNumbers(uri: string, signal?: AbortSignal): 
         new Promise<null>(resolve=>{abort=()=>resolve(null); timer=setTimeout(abort,2000); signal?.addEventListener('abort',abort,{once:true});})
       ]);
       if (!vector || signal?.aborted) return [];
-      return (await import('./robustArtworkSuggestions')).localArtworkNumberSuggestions(vector);
+      return (await import('./robustArtworkSuggestions')).localArtworkSuggestions(vector);
     } finally {
       if (timer) clearTimeout(timer);
       if (abort) signal?.removeEventListener('abort',abort);

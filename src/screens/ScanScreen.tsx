@@ -48,8 +48,8 @@ import {
 } from '../services/scanRecognitionFlow';
 import { recognizeCardNumber, recognizeTextWeb } from '../services/webOcr';
 import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecognition';
-import { recognizeLocalScan } from '../services/localScan';
-import { matchLocalArtwork, suggestArtworkNumbers } from '../services/localArtwork';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
+import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import ScanOverlay from '../components/ScanOverlay';
 import ScanTopBar, { SCAN_TOP_BAR_HEIGHT, useScanTopInset } from '../components/ScanTopBar';
@@ -407,6 +407,7 @@ export default function ScanScreen({ navigation }: any) {
     visible: boolean;
     tier: 'mid' | 'low';
     candidates: RecognizedCandidate[];
+    highlightFirst?: boolean;
   }>({ visible: false, tier: 'mid', candidates: [] });
 
   const roundUsesCloudCredit = useRef(!LOCAL_FIRST_SCAN);
@@ -498,11 +499,11 @@ export default function ScanScreen({ navigation }: any) {
     if (presentation.kind === 'none') diagOutcome('no_match');
   };
 
-  const openCorrection = (candidates: RecognizedCandidate[]) => {
+  const openCorrection = (candidates: RecognizedCandidate[], highlightFirst = true) => {
     clearRetry();
     setMatchSheet(null);
     if (candidates.length === 0) { setShowSearch(true); return; }
-    setCandidateSelector({ visible: true, tier: 'mid', candidates: candidates.slice(0, 8) });
+    setCandidateSelector({ visible: true, tier: 'mid', candidates: candidates.slice(0, 8), highlightFirst });
   };
 
   const handleSheetAdd = (card: CardInfo) => {
@@ -514,8 +515,10 @@ export default function ScanScreen({ navigation }: any) {
   };
   const handleSheetCorrect = () => {
     if (!matchSheet) return;
-    openCorrection(matchSheet.kind === 'best' ? matchSheet.alternatives
-      : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions);
+    const choices = matchSheet.kind === 'best' ? matchSheet.alternatives
+      : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions;
+    openCorrection(choices, !(LOCAL_FIRST_SCAN && matchSheet.source === 'local_ocr') ||
+      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE));
   };
 
   // Map a raw API card payload to CardInfo via the single shared mapper so the
@@ -1166,11 +1169,15 @@ export default function ScanScreen({ navigation }: any) {
     if (!LOCAL_FIRST_SCAN) return false;
     roundUsesCloudCredit.current = false;
     setScanningStatus(t('scan_local_recognizing'));
-    const presentation = await recognizeLocalScan(uri, {
-      readNumber: async (image) => isWeb ? (await recognizeCardNumber(image, 'eng', job.signal)).rawText : performOcr(image),
-      resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
-      matchArtwork: matchLocalArtwork,
-    }, job.signal);
+    const {presentation,matches}=await raceLocalEvidence(
+      (ocrSignal)=>recognizeLocalScan(uri,{
+        readNumber: async (image) => isWeb ? (await recognizeCardNumber(image, 'eng', ocrSignal)).rawText : performOcr(image),
+        resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
+        matchArtwork: matchLocalArtwork,
+      },ocrSignal),
+      ()=>suggestArtworkCandidates(uri,job.signal),
+      job.signal,
+    );
     if (!job.isCurrent()) return true;
     if (presentation) {
       setIsProcessingOCR(false);
@@ -1182,18 +1189,16 @@ export default function ScanScreen({ navigation }: any) {
     }
     // Number OCR miss: historical, locally bundled thumbnail signatures can
     // propose choices, but never certify printing identity or auto-add a card.
-    const numbers = await suggestArtworkNumbers(uri, job.signal);
-    if (!job.isCurrent()) return true;
     const suggestions: RecognizedCandidate[] = [];
-    if (numbers.length) {
+    if (matches.length) {
       const all = await loadAllCards();
       if (!job.isCurrent()) return true;
-      for (const number of numbers) {
-        const resolved = resolvePrintingByCardNumber(all, number);
+      for (const match of matches) {
+        const resolved = resolvePrintingByCardNumber(all, match.number);
         const options = resolved.status === 'unique' ? [resolved.card]
           : resolved.status === 'ambiguous' ? resolved.printings : [];
         // Don't truncate a card's alternative printings into a misleading subset.
-        if (options.length + suggestions.length <= 8) suggestions.push(...options.map(card=>({card,confidence:0})));
+        if (options.length + suggestions.length <= 8) suggestions.push(...rankLocalPrintingSuggestions(options, match));
       }
     }
     setIsProcessingOCR(false);
@@ -2065,6 +2070,7 @@ export default function ScanScreen({ navigation }: any) {
         visible={candidateSelector.visible}
         tier={candidateSelector.tier}
         candidates={candidateSelector.candidates}
+        highlightFirst={candidateSelector.highlightFirst}
         preferredCurrency={preferredCurrency}
         preferredLanguage={preferredLanguage}
         onSelect={handleConfirmCandidate}

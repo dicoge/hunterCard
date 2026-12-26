@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { matchNativeArtwork, nativeSampleVector, nativeReferenceVector } from '../src/services/localArtwork.ts';
 import imageHandler from '../api/image.ts';
 import { artworkVector, chooseArtwork } from '../src/services/localArtworkMath.ts';
-import { recognizeLocalScan, LOCAL_ART_EVIDENCE } from '../src/services/localScan.ts';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
 import { LOCAL_OCR_EVIDENCE } from '../src/services/scanPresentation.ts';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json', import.meta.url),'utf8'));
@@ -101,3 +101,29 @@ for(const a of [...images,...thumbnails.map(t=>({id:t.number,width:t.width,heigh
 }
 assert.deepEqual(localArtworkNumberSuggestions(flat),[],'flat image not suggested');
 console.log('Robust index: local publisher variants + old thumbnails, rotation/exposure, flat rejection: PASS');
+
+const {localArtworkSuggestions}=await import('../src/services/robustArtworkSuggestions.ts');
+for(const im of images){
+ const match=localArtworkSuggestions(im).find(m=>m.number==='hBP10-066');
+ assert.ok(match);
+ const rows=rankLocalPrintingSuggestions(actual,match);
+ assert.equal(rows[0].card.id,im.id,'visual-only exact art recommendation ranks correct official printing first');
+ assert.ok(rows[0].evidence?.includes(LOCAL_ART_EVIDENCE),'recommendation requires complete sibling gallery');
+ assert.equal(rows.length,2);
+ const missing=[...actual,{...actual[0],id:'new-unindexed',imageUrl:'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/new.png'}];
+ assert.ok(rankLocalPrintingSuggestions(missing,match).every(c=>!c.evidence),'new or unseen art must not highlight any sibling');
+ const sameArt=[...actual,{...actual[0],id:'same-art'}];
+ assert.ok(rankLocalPrintingSuggestions(sameArt,match).every(c=>!c.evidence),'same artwork never highlights a specific printing');
+}
+console.log('Bundled R and SR recommendation order and neutral missing/same-art picker: PASS');
+
+let cancelled=false;
+const fast=await raceLocalEvidence(signal=>new Promise(resolve=>signal.addEventListener('abort',()=>{cancelled=true;resolve(null)},{once:true})),async()=>[{number:'hBP10-066',officialArtUrls:[],quick:true}],new AbortController().signal);
+assert.ok(cancelled,'fast visual choice cancels pending OCR');
+assert.equal(fast.presentation,null,'visual-only candidate never self-confirms');
+assert.equal(fast.matches[0].number,'hBP10-066');
+const exact=await raceLocalEvidence(async()=>({kind:'identity',card:actual[0],printings:[]}),async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
+assert.equal(exact.presentation.kind,'identity','strict OCR path proceeds when art not strong');
+const weak=await raceLocalEvidence(async()=>null,async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
+assert.equal(weak.matches.length,1,'weak visual suggestion retained only after OCR miss');
+console.log('Parallel local evidence: fast non-confirming visual choice; exact OCR priority; weak fallback: PASS');

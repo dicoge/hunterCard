@@ -65,8 +65,8 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
   return exactRecommendation(rankArtwork(q,refs.filter(r=>r!==null)),true);
 }
 
-export async function suggestArtworkNumbers(uri: string, signal?: AbortSignal): Promise<string[]> {
+export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
   const image = await readArt(uri,signal);
   if (!image || signal?.aborted) return [];
-  return (await import('./robustArtworkSuggestions')).localArtworkNumberSuggestions(image);
+  return (await import('./robustArtworkSuggestions')).localArtworkSuggestions(image);
 }

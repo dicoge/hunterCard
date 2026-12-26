@@ -61,3 +61,51 @@ export async function recognizeLocalScan(
   }
   return { kind: 'identity', card: withoutPrintingPrice(resolution.printings[0]), printings: options, source: 'local_ocr' };
 }
+
+/** A bundled visual recommendation is only highlighted when every currently
+ * known printing has its own available official reference; unknown/new/same-art
+ * variants keep a neutral picker, never a sibling price or implied identity. */
+export function rankLocalPrintingSuggestions(
+  options:CardInfo[], suggestion:import('./robustArtworkSuggestions').LocalArtworkSuggestion,
+):RecognizedCandidate[]{
+  const urls=options.map(c=>c.imageUrl);
+  const complete=urls.length>1 && new Set(urls).size===urls.length &&
+    suggestion.officialArtUrls.length===urls.length &&
+    urls.every(url=>suggestion.officialArtUrls.includes(url));
+  const top=complete && options.find(c=>c.imageUrl===suggestion.recommendedArtUrl);
+  const rows=options.map(card=>({card,confidence:0}));
+  if(!top)return rows;
+  return [{card:top,confidence:0,evidence:[LOCAL_ART_EVIDENCE]},...rows.filter(c=>c.card.id!==top.id)];
+}
+
+/** Run number OCR and the local image index concurrently. A very distinct visual
+ * match may surface choices immediately, without waiting on a cold OCR worker.
+ * It is deliberately NOT a confirmed card and never commits a price or quota. */
+export async function raceLocalEvidence(
+  readOcr:(signal:AbortSignal)=>Promise<ScanPresentation|null>,
+  readArt:()=>Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]>,
+  signal:AbortSignal,
+):Promise<{presentation:ScanPresentation|null;matches:import('./robustArtworkSuggestions').LocalArtworkSuggestion[]}> {
+  const ocrAbort=new AbortController();
+  const stop=()=>ocrAbort.abort();
+  signal.addEventListener('abort',stop,{once:true});
+  if(signal.aborted)stop();
+  const art=readArt().catch(()=>[]);
+  const ocr=readOcr(ocrAbort.signal).catch(()=>null);
+  try {
+    const first=await Promise.race([
+      ocr.then(presentation=>({kind:'ocr' as const,presentation})),
+      art.then(matches=>matches[0]?.quick?{kind:'art' as const,matches}:new Promise<never>(()=>{})),
+    ]);
+    if(signal.aborted)return{presentation:null,matches:[]};
+    if(first.kind==='art'){
+      stop();
+      return {presentation:null,matches:first.matches};
+    }
+    if(first.presentation)return {presentation:first.presentation,matches:[]};
+    return {presentation:null,matches:await art};
+  }finally{
+    signal.removeEventListener('abort',stop);
+    stop();
+  }
+}
