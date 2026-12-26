@@ -7,7 +7,8 @@ import { referencePath } from './localArtworkReference';
 import { PRODUCTION_ORIGIN } from '../config/apiOrigin';
 
 type RawPixels = { width: number; height: number; pixels: number[] };
-type Sampler = { sampleArtwork(uri: string): Promise<RawPixels | null> };
+type DetailedPixels = { width: number; height: number; rgbaB64: string };
+type Sampler = { sampleArtwork(uri: string): Promise<RawPixels | null>; sampleArtworkDetailed?(uri:string):Promise<DetailedPixels|null> };
 type NativeIo = {
   sampler: Sampler | null;
   // Public official reference only; photo URI never enters this function.
@@ -17,6 +18,18 @@ function nativeSampleArtwork(sample: RawPixels | null): Artwork | null {
   if (!sample || sample.width !== 72 || sample.height !== 101 || !Array.isArray(sample.pixels)
     || sample.pixels.length !== 72 * 101 * 4 || sample.pixels.some(p => !Number.isInteger(p) || p < 0 || p > 255)) return null;
   return {width: 72, height: 101, pixels: Uint8Array.from(sample.pixels)};
+}
+export function nativeDetailedSampleArtwork(sample:DetailedPixels|null):Artwork|null{
+ if(!sample||sample.width!==300||sample.height!==420||typeof sample.rgbaB64!=='string')return null;
+ const expected=300*420*4, text=sample.rgbaB64;
+ if(text.length!==4*Math.ceil(expected/3)||!/^[A-Za-z0-9+/]+={0,2}$/.test(text))return null;
+ const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ const lookup=new Int16Array(128).fill(-1);
+ for(let i=0;i<alphabet.length;i++)lookup[alphabet.charCodeAt(i)]=i;
+ const pixels=new Uint8Array(expected);let v=0,bits=0,k=0;
+ for(let i=0;i<text.length;i++){const code=text.charCodeAt(i);const d=code<128?lookup[code]:-1;if(d<0)break;
+   v=(v<<6)|d;bits+=6;if(bits>=8){bits-=8;if(k>=expected)return null;pixels[k++]=(v>>>bits)&255;}}
+ return k===expected?{width:300,height:420,pixels}:null;
 }
 export function nativeSampleVector(sample: RawPixels | null): ArtVector | null {
   const art=nativeSampleArtwork(sample); return art && artworkVector(art);
@@ -94,14 +107,23 @@ export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal
     if (typeof sampler?.sampleArtwork !== 'function') return [];
     let timer: ReturnType<typeof setTimeout> | undefined;
     let abort: (()=>void) | undefined;
+    let stopped=false;
     try {
-      const vector = await Promise.race([
-        sampler.sampleArtwork(uri).then(nativeSampleArtwork),
-        new Promise<null>(resolve=>{abort=()=>resolve(null); timer=setTimeout(abort,2000); signal?.addEventListener('abort',abort,{once:true});})
+      const work=async()=>{
+        const a=nativeSampleArtwork(await sampler.sampleArtwork!(uri));
+        if(!a||stopped||signal?.aborted)return [];
+        const {localArtworkSuggestions}=await import('./robustArtworkSuggestions');
+        const first=localArtworkSuggestions(a);
+        if(first.length||stopped||signal?.aborted||typeof sampler.sampleArtworkDetailed!=='function')return stopped?[]:first;
+        const detailed=nativeDetailedSampleArtwork(await sampler.sampleArtworkDetailed(uri));
+        return detailed&&!stopped&&!signal?.aborted?localArtworkSuggestions(detailed):[];
+      };
+      return await Promise.race([
+        work(),
+        new Promise<[]>(resolve=>{abort=()=>{stopped=true;resolve([])};timer=setTimeout(abort,2500);signal?.addEventListener('abort',abort,{once:true});})
       ]);
-      if (!vector || signal?.aborted) return [];
-      return (await import('./robustArtworkSuggestions')).localArtworkSuggestions(vector);
     } finally {
+      stopped=true;
       if (timer) clearTimeout(timer);
       if (abort) signal?.removeEventListener('abort',abort);
     }

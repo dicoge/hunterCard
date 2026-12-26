@@ -3,6 +3,7 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // newly published artwork without app rebuild, publish as catalog-linked verified
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
+import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
 type Index={version:number;width:number;height:number;entries:string[][]};
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function decode(s:string):Uint8Array{
@@ -11,6 +12,7 @@ function decode(s:string):Uint8Array{
  return bytes.subarray(0,k);
 }
 let cached:Reference[]|null=null;
+let regionalCache:RegionalReference[]|null=null;
 function prepare(i:Index):Reference[]{
  if(i.version!==1||i.width!==12||i.height!==16)return [];
  const out:Reference[]=[];
@@ -22,12 +24,28 @@ function prepare(i:Index):Reference[]{
  }
  return out;
 }
+function prepareRegional(i:Index):RegionalReference[]{
+ if(i.version!==1||i.width!==12||i.height!==16)return [];
+ const out:RegionalReference[]=[];
+ for(const [number,,data] of i.entries){
+   const bytes=decode(data);if(bytes.length!==576)continue;
+   const ref=regionalReference(number,Float32Array.from(bytes,v=>v/255));if(ref)out.push(ref);
+ }
+ return out;
+}
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
 export function localArtworkSuggestions(a:Artwork):LocalArtworkSuggestion[]{
- const q=queryVectors(a);if(!q.length)return [];
+ const q=queryVectors(a);
  cached??=prepare(indexJson as Index);
  const ranked=rankArtwork(q,cached);
- return numberSuggestions(ranked).map(({ref})=>{
+ const matches=numberSuggestions(ranked);
+ if(!matches.length){
+   regionalCache??=prepareRegional(indexJson as Index);
+   const number=regionalNumber(a,regionalCache);
+   // Glare evidence is number-only. No fast bypass, no printing preference.
+   return number?[{number,officialArtUrls:[]}]:[];
+ }
+ return matches.map(({ref})=>{
    const group=ranked.filter(m=>m.ref.number===ref.number);
    const allOfficial=group.every(m=>m.ref.id.startsWith('official:'));
    const officialArtUrls=allOfficial?group.map(m=>m.ref.id.slice(9)):[];

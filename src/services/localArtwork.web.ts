@@ -4,7 +4,7 @@ import type { CardInfo } from './cardRecognition';
 
 // Public reference vectors are cached. User photos are not uploaded or retained.
 const cache = new Map<string, RobustVector>();
-async function readArt(uri: string, signal?: AbortSignal): Promise<Artwork | null> {
+async function readArt(uri: string, signal?: AbortSignal, maxDimension=210): Promise<Artwork | null> {
   if (signal?.aborted) return null;
   return new Promise(resolve => {
     const img = new Image();
@@ -25,7 +25,7 @@ async function readArt(uri: string, signal?: AbortSignal): Promise<Artwork | nul
         const { naturalWidth: w, naturalHeight: h } = img;
         if (!w || !h || w / h < .67 || w / h > .79) return finish(null);
         // Low-res area signature; bound canvas/readback work.
-        const scale = Math.min(1, 210 / Math.max(w, h));
+        const scale = Math.min(1, maxDimension / Math.max(w, h));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
         const ctx = canvas.getContext('2d');
@@ -66,7 +66,7 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
 }
 
 export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
-  const image = await readArt(uri,signal);
+  const image = await readArt(uri,signal,420);
   if (!image || signal?.aborted) return [];
   return (await import('./robustArtworkSuggestions')).localArtworkSuggestions(image);
 }
