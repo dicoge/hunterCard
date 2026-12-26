@@ -23,7 +23,7 @@ const originalFetch = globalThis.fetch;
 const fixture = JSON.parse(fs.readFileSync('scripts/fixtures/decklog-x9552-art-slots.json', 'utf8')).deck;
 const rawDb = JSON.parse(fs.readFileSync('public/data/database.json', 'utf8'));
 const raw = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : { ...fixture, title: 'Public X9552' };
-const endpoint = (await import('../api/decklog.ts')).default;
+const { webHandler: endpoint, default: nodeEndpoint } = await import('../api/decklog.ts');
 const { parseDeckLogCode, draftFromDeckLog, encodePortableDeck, decodePortableDeck } = await import('../src/utils/deckTransfer.ts');
 const { compactDeckText, createDeckQr, decodeDeckQrPixels } = await import('../src/utils/deckQr.ts');
 const { PNG } = await import('pngjs');
@@ -35,7 +35,7 @@ let calls = 0;
 const mockUpstream = (body, status = 200) => async (url, init) => {
   calls++;
   assert.equal(String(url), 'https://decklog.bushiroad.com/system/app/api/view/X9552');
-  assert.equal(init.method, 'POST'); assert.equal(init.redirect, 'error');
+  assert.equal(init.method, 'POST'); assert.equal(init.body, ''); assert.equal(init.redirect, 'error');
   assert.equal(init.headers.Origin, 'https://decklog.bushiroad.com');
   return Response.json(body, { status });
 };
@@ -55,6 +55,13 @@ assert.deepEqual(Object.keys(payload).sort(), ['cards', 'code', 'title']);
 assert.equal(payload.code, 'X9552');
 assert.ok(!JSON.stringify(payload).includes('private'));
 assert.ok(payload.cards.every((c) => Object.keys(c).sort().join(',') === 'cardNumber,count,version,zone'));
+// Real Vercel Node adapter must write a complete response, not return an Edge
+// response that Node drops. Only normalized public cards reach the client.
+const nodeResponse={code:0,headers:{},body:null,status(n){this.code=n;return this;},setHeader(k,v){this.headers[k]=v;},send(b){this.body=b;},end(){}};
+await nodeEndpoint({method:'GET',url:'/api/decklog?code=X9552',headers:{host:'holohunter.dicoge.com'}},nodeResponse);
+assert.equal(nodeResponse.code,200);
+assert.deepEqual(JSON.parse(nodeResponse.body.toString()),payload);
+
 assert.throws(() => draftFromDeckLog(null, db.cards, db.priceRecords, []));
 assert.throws(() => draftFromDeckLog({ ...payload, cards: payload.cards.slice(1) }, db.cards, db.priceRecords, []));
 // Actual 1ZP888 fixture contains 3 C and 1 S of the same number, with distinct

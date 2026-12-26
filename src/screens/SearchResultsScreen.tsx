@@ -309,12 +309,9 @@ export default function SearchResultsScreen({ route, navigation }: any) {
   const [extraFilters, setExtraFilters] = useState<CatalogBrowseFilters>({});
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   useEffect(() => {
-    // A new query means a new result universe — stale refinements would
-    // silently hide fresh results.
-    setColorFilters(new Set());
-    setSeriesFilters(new Set());
-    setSrPlus(false);
-    setExtraFilters({});
+    // Editing the keyword on the result screen must compose with the active
+    // facets in either order. Chips and the explicit reset remain visible.
+    // A newly mounted result screen starts with its normal empty filters.
     setFilterPanelOpen(false);
   }, [query]);
 

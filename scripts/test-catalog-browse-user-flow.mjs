@@ -46,7 +46,7 @@ async function mount(Component, props) {
   const root = createRoot(container);
   await act(async () => root.render(React.createElement(Component, props)));
   await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-  return { container, async cleanup() { await act(async () => root.unmount()); container.remove(); } };
+  return { container, async rerender(nextProps) { await act(async () => root.render(React.createElement(Component, nextProps))); await act(async () => { await new Promise(r => setTimeout(r, 0)); }); }, async cleanup() { await act(async () => root.unmount()); container.remove(); } };
 }
 
 check('Traditional Chinese, Japanese and existing English member aliases all find the same actual card', () => {
@@ -95,6 +95,22 @@ try {
 } finally { await landing.cleanup(); }
 
 seedCache(database, nameMap);
+const browse = await mount(SearchResultsScreen, { navigation, route: { params: { query: '' } } });
+try {
+  await click(by('search-results-filter-button'));
+  await click(by('search-results-filter-series-hBP10'));
+  await click(by('search-results-filter-rarities-SR'));
+  await browse.rerender({ navigation, route: { params: { query: '鷹嶺ルイ' } } });
+  assert.ok(by('search-results-chip-series-hBP10'));
+  assert.ok(by('search-results-chip-rarities-SR'));
+  const tiles=browse.container.querySelectorAll('[data-testid="search-card-tile"]');
+  assert.equal(tiles.length,1);
+  await click(tiles[0]);
+  assert.equal(nav.at(-1)[1].card.cardNumber,'hBP10-066');
+  assert.equal(nav.at(-1)[1].card.rarity,'SR');
+  count++; console.log('  ✓ choose facets first, then edit Japanese query: both filters retained on the actual result route');
+} finally { await browse.cleanup(); }
+
 const results = await mount(SearchResultsScreen, { navigation, route: { params: { query: 'hBP03-029' } } });
 let promoCard;
 try {
