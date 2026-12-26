@@ -1,0 +1,69 @@
+name: HoloHunter native tournament and catalog isolated device QA
+
+on:
+  push:
+    branches: [qa/native-319-tournament-catalog-20261226]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compile-test-apk:
+    if: github.repository == 'dicoge/hunterCard' && github.ref == 'refs/heads/qa/native-319-tournament-catalog-20261226'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4 - 22'
+      - name: Validate only preinstalled SDK needed for test package
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {checkPackage} from './scripts/ci/android-sdk-guard.mjs';
+          const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME;
+          if (!sdk) throw Error('SDK root is not preinstalled');
+          const policy = JSON.parse(fs.readFileSync('./scripts/ci/android-sdk-policy.json','utf8'));
+          for (const p of ['platforms;android-36','build-tools;36.0.0']) {
+            const problem = checkPackage(sdk, policy, p);
+            if (problem) throw Error(problem);
+          }
+          console.log('Exact SDK packages read-only verified; no install or license acceptance.');
+          JS
+      - name: Get immutable test-only APK from scan CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api 'repos/dicoge/hunterCard/actions/artifacts/17900032696/zip' > "$RUNNER_TEMP/candidate.zip"
+          printf '%s  %s\n' 5c4faeb13acbc45b9e7904f4e32e107fd0e3272c7bab83ef1e5d09f766eb6097 "$RUNNER_TEMP/candidate.zip" | sha256sum -c -
+          unzip -p "$RUNNER_TEMP/candidate.zip" app-release.apk > "$RUNNER_TEMP/candidate.apk"
+          printf '%s  %s\n' 5893aace0ba767ad1c8288a8c8f0d7dd86ecff3594e0d07bc8c070a3a0557860 "$RUNNER_TEMP/candidate.apk" | sha256sum -c -
+      - name: Extract public Expo test key from locked dependency
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          tar -xOzf node_modules/expo/template.tgz package/android/app/debug.keystore > "$RUNNER_TEMP/qa-debug.keystore"
+      - name: Build same-signer isolated instrumentation companion
+        env:
+          EXPECTED_SCAN_APK_SHA256: 5893aace0ba767ad1c8288a8c8f0d7dd86ecff3594e0d07bc8c070a3a0557860
+        run: |
+          set -euo pipefail
+          bash qa/native-319/build-tournament-test.sh "$RUNNER_TEMP/candidate.apk" "$RUNNER_TEMP/qa-debug.keystore" "$RUNNER_TEMP/qa-result"
+          bash qa/native-319/build-catalog-test.sh "$RUNNER_TEMP/candidate.apk" "$RUNNER_TEMP/qa-debug.keystore" "$RUNNER_TEMP/qa-result"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: holohunter-native-tournament-instrumentation-TEST-ONLY
+          path: ${{ runner.temp }}/qa-result/holohunter-native-tournament-instrumentation-test-only.apk
+          retention-days: 5
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: holohunter-native-catalog-instrumentation-TEST-ONLY
+          path: ${{ runner.temp }}/qa-result/holohunter-native-catalog-instrumentation-test-only.apk
+          retention-days: 5
+          if-no-files-found: error
