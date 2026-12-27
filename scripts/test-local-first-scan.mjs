@@ -126,7 +126,20 @@ const exact=await raceLocalEvidence(async()=>({kind:'identity',card:actual[0],pr
 assert.equal(exact.presentation.kind,'identity','strict OCR path proceeds when art not strong');
 const weak=await raceLocalEvidence(async()=>null,async()=>[{number:'hBP10-066',officialArtUrls:[],quick:false}],new AbortController().signal);
 assert.equal(weak.matches.length,1,'weak visual suggestion retained only after OCR miss');
-console.log('Parallel local evidence: fast non-confirming visual choice; exact OCR priority; weak fallback: PASS');
+const wrong={...actual[0],cardNumber:'hBP10-067',id:'wrong'};
+const conflict=await raceLocalEvidence(async()=>({kind:'best',card:wrong,evidence:[],alternatives:[]}),async()=>{await new Promise(r=>setTimeout(r,20));return [{number:'hBP10-066',officialArtUrls:[],quick:true}]},new AbortController().signal);
+assert.equal(conflict.presentation,null,'warm but wrong OCR must not hide delayed independent visual evidence');
+assert.equal(conflict.matches[0].number,'hBP10-066');
+assert.equal(conflict.conflictingOcr.card.id,'wrong');
+const corroborated=await raceLocalEvidence(async()=>({kind:'best',card:actual[0],evidence:[],alternatives:[]}),async()=>{await new Promise(r=>setTimeout(r,20));return [{number:'hBP10-066',officialArtUrls:[]}]},new AbortController().signal);
+assert.equal(corroborated.presentation.card.id,actual[0].id);
+let slowCancelled=false;
+const brief=Date.now();
+const slow=await raceLocalEvidence(signal=>new Promise(resolve=>signal.addEventListener('abort',()=>{slowCancelled=true;resolve(null)},{once:true})),async()=>[{number:'hBP10-066',officialArtUrls:[]}],new AbortController().signal);
+assert.equal(slow.presentation,null);
+assert.equal(slow.matches[0].number,'hBP10-066');
+assert.ok(slowCancelled&&Date.now()-brief<2500,'visual candidate must be usable without blocking on slow OCR');
+console.log('Parallel local evidence: delayed visual contradiction never confirms wrong warm OCR; matching evidence and fast visual remain usable: PASS');
 
 // Synthetic glare over an official publisher reference, not a user's private photo.
 const {inflateSync}=await import('node:zlib');

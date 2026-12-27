@@ -10,6 +10,7 @@ export interface FrameAnalysis {
 }
 const W=48,H=64;
 const STABILITY_FRAMES=3;
+const STABILITY_WINDOW=5;
 const buffers=new WeakMap<HTMLVideoElement,HTMLCanvasElement>();
 let histories=new WeakMap<HTMLVideoElement,FrameAnalysis[]>();
 const empty=():FrameAnalysis=>({hasCard:false,isStable:false,confidence:0,brightness:0,edgeDensity:0});
@@ -81,8 +82,14 @@ function boxDistance(a?:WebCardBox,b?:WebCardBox):number {
 export function analyzeFrameWithStability(video:HTMLVideoElement,source:{x:number;y:number;width:number;height:number}):FrameAnalysis {
   const result=analyzeFrame(video,source);
   const history=histories.get(video)??[];histories.set(video,history);
-  history.push(result);if(history.length>STABILITY_FRAMES)history.shift();
-  result.isStable=history.length===STABILITY_FRAMES&&history.every(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&sameStableAppearance(f.signature,result.signature));
+  // A single intermittent failed boundary sample (reflection, autofocus) is
+  // not card removal. Still require three matching *positive* frames, latest
+  // positive; discard history on consecutive misses or a changed appearance.
+  if(!result.hasCard && history.length && !history[history.length-1].hasCard)history.length=0;
+  const previous=[...history].reverse().find(f=>f.hasCard);
+  if(result.hasCard&&previous&&(!sameStableAppearance(previous.signature,result.signature)||boxDistance(previous.box,result.box)>=.06))history.length=0;
+  history.push(result);if(history.length>STABILITY_WINDOW)history.shift();
+  result.isStable=result.hasCard&&history.filter(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&sameStableAppearance(f.signature,result.signature)).length>=STABILITY_FRAMES;
   return result;
 }
 export function resetAutoScan():void {histories=new WeakMap();}
