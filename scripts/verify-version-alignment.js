@@ -19,7 +19,9 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { buildPriceVersions, resolveVersionForCard } from '../src/utils/versionAlignment.ts';
-import { printingFromLabel, isPlainPrinting } from '../src/utils/printingIdentity.ts';
+import { printingFromLabel, isPlainPrinting, deckPrintingRank } from '../src/utils/printingIdentity.ts';
+import { officialPrintingImages } from '../src/utils/officialPrintingImages.ts';
+import { resolveExactPrice } from '../src/utils/deckRules.ts';
 import { adaptDatabase } from '../src/utils/deckCardData.ts';
 import { groupVariantsByCardNumber, buildLowCostIndex } from '../src/utils/deckVariants.ts';
 import { dedupeListings } from '../src/utils/canonicalCardRecord.ts';
@@ -232,7 +234,7 @@ console.log('\n=== 跨消費端一致性（卡片頁／掃描 vs 組牌搜尋／
 {
   const db = adaptDatabase(Object.values(liveCards));
   const deckPick = new Map(
-    groupVariantsByCardNumber(db.cards, db.priceRecords).map((g) => [g.cardNumber, g.card.printing]),
+    groupVariantsByCardNumber(db.cards, db.priceRecords).map((g) => [g.cardNumber, g.card]),
   );
 
   const detailPick = (row) => {
@@ -247,8 +249,8 @@ console.log('\n=== 跨消費端一致性（卡片頁／掃描 vs 組牌搜尋／
     const deck = deckPick.get(num);
     check(
       `${num} 卡片頁／掃描與組牌選到同一個版本代碼`,
-      detail === deck && !!deck,
-      `detail=${detail} deck=${deck}`,
+      !!deck && detail === deckPrintingRank(deck),
+      `detail=${detail} deck=${deck?.printing}`,
     );
   }
 
@@ -258,7 +260,22 @@ console.log('\n=== 跨消費端一致性（卡片頁／掃描 vs 組牌搜尋／
     const deck = deckPick.get(num);
     if (!deck) continue; // 組牌完全不提供（無可放置分區）的卡號
     compared++;
-    if (detailPick(row) !== deck) diverged.push(`${num}: detail=${detailPick(row)} deck=${deck}`);
+    const detail = detailPick(row);
+    if (detail !== deckPrintingRank(deck)) {
+      diverged.push(`${num}: detail=${detail} deck=${deck.printing}`);
+      continue;
+    }
+    // When the merchant label is mapped onto a new stable official key, prove
+    // that the default still refers to the same exact physical art and sell
+    // record. Comparing the logical token alone would hide a sibling mix-up.
+    if (deck.marketPrinting) {
+      const art = officialPrintingImages(rowsByNumber.get(num))[detail];
+      const price = resolveExactPrice(num, deck.printing, db.priceRecords);
+      const selected = buildPriceVersions(row).find(v => v.printing === detail);
+      if (!art || deck.exactImageUrl !== art || price.status !== 'ok' || price.price !== selected?.sellPrice) {
+        diverged.push(`${num}: official key has wrong art or sell price`);
+      }
+    }
   }
   console.log(`  比對卡號：${compared}`);
   check(
@@ -271,7 +288,7 @@ console.log('\n=== 跨消費端一致性（卡片頁／掃描 vs 組牌搜尋／
   const index = buildLowCostIndex(groupVariantsByCardNumber(db.cards, db.priceRecords));
   check(
     '草稿遷移索引與組牌搜尋同源（同一個 printing）',
-    CR_CASES.every((n) => index.get(n)?.printing === deckPick.get(n)),
+    CR_CASES.every((n) => index.get(n)?.printing === deckPick.get(n)?.printing),
     CR_CASES.map((n) => `${n}=${index.get(n)?.printing}`).join(' '),
   );
 

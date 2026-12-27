@@ -100,6 +100,14 @@ export function canonicalPrinting(printing: string): string {
   return parts.join('/');
 }
 
+/** An official ownership key is immutable, but an exact, source-proven listing
+ * can reveal a parallel treatment not encoded by the publisher's rarity (e.g.
+ * an alternate C reprint sold as パラレル/hBP10). Rank by that listing only
+ * after its unique association has been proven, without re-keying ownership. */
+export function deckPrintingRank(card: { printing: string; officialSourceId?: string; marketPrinting?: string }): string {
+  return card.officialSourceId && card.marketPrinting ? card.marketPrinting : card.printing;
+}
+
 export function isPlainPrinting(printing: string): boolean {
   return !PREMIUM_TOKEN_RE.test(normalizePrinting(printing));
 }

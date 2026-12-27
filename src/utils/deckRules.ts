@@ -39,6 +39,8 @@ export interface DeckCard {
   exactImageUrl?: string;
   /** Concrete publisher row for official-only stable printing identities. */
   officialSourceId?: string;
+  /** Exact uniquely associated market token for default ranking, not ownership identity. */
+  marketPrinting?: string;
   imageUrl?: string;
   /** the source named the card number but not which collectible printing it is,
    * and the card number has no ordinary printing to default to (DIC-1060). Such

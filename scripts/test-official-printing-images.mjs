@@ -67,6 +67,36 @@ for (const row of conflictRows.filter(row => row.yuyuName && printingFromLabel(r
   assert.ok(conflictCard.catalogPrintingsWithoutQuote.some(x => x.imageUrl === row.officialImage), `${row.id}: conflicting market linkage does not hide the separately proven official art`);
 }
 const newer = groups.get('hBP10-066');
-const newerCard = toCanonicalCardRecord(newer[0], {}, undefined, newer);
-assert.ok(newerCard.catalogPrintingsWithoutQuote.some(row => row.imageUrl.endsWith('hBP10-066_SR.png')), 'new unquoted alternate retains exact official image');
+const sr = newer.find(row => row.rarity === 'SR' && row.sourceProduct === 'hBP10');
+const base = newer.find(row => row.rarity === 'R' && row.sourceProduct === 'hBP10');
+const srArt = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hBP10-066_SR.png';
+assert.equal(sr.officialImage, srArt);
+assert.notEqual(base.officialImage, srArt);
+const project = rows => toCanonicalCardRecord({...rows[0], prices: dedupeListings(rows.flatMap(row => row.prices ?? []))}, {}, undefined, rows);
+const newerCard = project(newer);
+// Quote availability is market data. When this printing is newly priced,
+// verify its own quote and exact publisher art; never require it to stay unpriced.
+const ownQuote = sr.prices?.find(p => p.sellPrice > 0 && p.name === sr.yuyuName && p.imageUrl === sr.yuyuImage);
+if (ownQuote) {
+  assert.equal(sr.sellPrice, ownQuote.sellPrice);
+  assert.equal(ownQuote.rarity, 'SR');
+  assert.ok(ownQuote.imageUrl.endsWith('/hbp10/10140.jpg'), 'SR retains exact store listing identity');
+  assert.ok(sr._rawPricesArchive.some(p => p.imageUrl === ownQuote.imageUrl && p.name === ownQuote.name && p.sellPrice === ownQuote.sellPrice), 'SR quote has own raw sell evidence');
+  const token = printingFromLabel(ownQuote.name);
+  const displayed = buildPrintingDisplayRows(newerCard.prices, 'zh', newerCard.officialImageByPrinting);
+  const actual = displayed.find(row => row.printing === token);
+  assert.equal(actual?.imageUrl, srArt);
+  assert.equal(actual?.sellPrice, ownQuote.sellPrice);
+  assert.ok(!newerCard.catalogPrintingsWithoutQuote.some(row => row.imageUrl === srArt), 'quoted SR is not duplicated in unquoted list');
+} else {
+  assert.ok(newerCard.catalogPrintingsWithoutQuote.some(row => row.imageUrl === srArt), 'unquoted alternate retains exact official image');
+}
+// Deterministic no-quote regression, regardless of today's market status.
+// Keep publisher identity and the other printing's current quotes; remove this
+// one's evidence only, proving the alternate remains visible without borrowing.
+const unquoted = project(newer.map(row => row.id === sr.id
+  ? {...row, sellPrice: null, prices: [], yuyuName: '', yuyuImage: '', _rawPricesArchive: []}
+  : row));
+assert.ok(unquoted.catalogPrintingsWithoutQuote.some(row => row.imageUrl === srArt), 'unquoted SR retains exact official image');
+assert.ok(!Object.values(unquoted.officialImageByPrinting).includes(srArt), 'unquoted SR never inherits sibling quote');
 console.log(`Official image catalog guard: ${Object.keys(db.cards).length} catalog rows, ${verified}/${total} quoted tokens uniquely verified, ${unresolved} unresolved/conflicting tokens; no merchant display images.`);

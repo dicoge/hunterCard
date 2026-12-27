@@ -177,6 +177,7 @@ export function adaptCardNumber(rows: RawCard[]): AdaptedCards {
     const label = exactListing?.label || `${row.nameZh || row.name || rep.cardNumber} (${row.sourceProduct || row.series || '官方'}/${row.rarity || '?'} · ${file})`;
     const card = toDeckCard(rep, {printing: group.token, label, sellPrice: null, buyPrice: null, ambiguous: false, imageUrl: row.officialImage});
     card.officialSourceId = row.id;
+    if (exactListing) card.marketPrinting = exactListing.printing;
     card.imageUrl = row.officialImage;
     card.series = row.series || rep.series || '';
     officialCards.push({card, listing: exactListing});

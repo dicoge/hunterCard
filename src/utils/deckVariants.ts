@@ -16,14 +16,14 @@ import {
   type DeckCard, type DeckSlot, type Deck, type DeckZone, type PriceRecord,
 } from './deckRules';
 import {
-  BASE_PRINTING, comparePrintingTokens, pickDefaultPrintingIndex, type PrintingPrice,
+  BASE_PRINTING, comparePrintingTokens, deckPrintingRank, pickDefaultPrintingIndex, type PrintingPrice,
 } from './printingIdentity';
 
 /** Display order for a card number's printings — the same canonical order the
  * shared default resolver ranks by, so the row the editor lists first is the row
  * it defaults to. */
 function comparePrintings(a: DeckCard, b: DeckCard): number {
-  return comparePrintingTokens(a.printing, b.printing) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  return comparePrintingTokens(deckPrintingRank(a), deckPrintingRank(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 /**
@@ -49,8 +49,8 @@ export function resolveLowCostVariant(
   const entries: PrintingPrice[] = ordered.map((card) => {
     const p = resolveExactPrice(card.cardNumber, card.printing, priceRecords);
     return p.status === 'ok'
-      ? { printing: card.printing, sellPrice: p.price, currency: p.currency }
-      : { printing: card.printing, sellPrice: null };
+      ? { printing: deckPrintingRank(card), sellPrice: p.price, currency: p.currency }
+      : { printing: deckPrintingRank(card), sellPrice: null };
   });
   return ordered[pickDefaultPrintingIndex(entries)];
 }
