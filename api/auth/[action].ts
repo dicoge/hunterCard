@@ -169,6 +169,10 @@ async function handleSync(req: Request): Promise<Response> {
 
 async function webHandler(req: Request): Promise<Response> {
   const action = actionFromUrl(req.url);
+  if (action === 'billing') {
+    const { handleBilling } = await import('../_lib/billing-endpoint');
+    return handleBilling(req);
+  }
 
   // `me` is a read. Accept GET/HEAD (the production auth contract) alongside the
   // POST the current client already sends, and resolve it without parsing a body

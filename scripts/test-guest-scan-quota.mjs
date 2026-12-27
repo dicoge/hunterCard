@@ -191,7 +191,7 @@ await test('Store MVP: subscriber still collapses to free_user (no unlimited sca
 
 await test('ScanScreen: gate delegates to canScanWithRemaining; no guest lockout or login CTA', () => {
   const s = src('src/screens/ScanScreen.tsx');
-  assert.match(s, /const canScanNow = \(\): boolean => \{\s*(\/\/[^\n]*\n\s*)*return canScanWithRemaining\(useAuthStore\.getState\(\)\.role, getRemaining\(\)\);/);
+  assert.match(s, /const canScanNow = \(\): boolean => \{\s*(\/\/[^\n]*\n\s*)*if \(sandboxUnlimitedScan\(\)\) return true;\s*return canScanWithRemaining\(useAuthStore\.getState\(\)\.role, getRemaining\(\)\);/);
   assert.doesNotMatch(s, /=== 'guest'\) return false/);
   assert.doesNotMatch(s, /scan_login_/);
   assert.doesNotMatch(s, /logout\(\)/, 'blocked prompt must not log the guest out');

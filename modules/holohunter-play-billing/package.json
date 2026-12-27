@@ -1,0 +1,7 @@
+{
+  "name": "holohunter-play-billing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android-only HoloHunter Google Play subscription purchase bridge",
+  "license": "UNLICENSED"
+}
