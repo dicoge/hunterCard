@@ -10,8 +10,8 @@
  * so the imported deck opened in the editor with ERR_CARD_LIMIT on hBP01-068 and
  * isDeckLegal === false.
  *
- * The fix is ONLY the data-driven registry entry for hBP01-068, with its source
- * attribution. This suite runs the real chain — shipped October report →
+ * The fix initially added hBP01-068; the 2026-12-27 official snapshot
+ * audit extends the attributed registry to every confirmed extra-text number. This suite runs the real chain — shipped October report →
  * production catalog adapter (adaptDatabase) → buildImportedDeck → deckStore
  * importDeck → persist/rehydrate → the editor's load migrations →
  * validateDeck / isDeckLegal — and keeps the other limits honest:
@@ -39,6 +39,7 @@ const IMPORTED_AT = '2026-10-30T00:00:00.000Z';
 const POLKA = 'hBP01-068';
 const HOLOAN = 'hSD14-010';
 const RESTRICTED = 'hBP07-101';
+const IRYS = 'hBP01-030';
 const EXTRA_TEXT = 'このホロメンはデッキに何枚でも入れられる';
 
 let passed = 0;
@@ -106,28 +107,34 @@ const ordinaryCard = (cardNumber) => {
   return card;
 };
 
-// ── Registry: exactly one attributed entry, matching the official text ───────
-await test('registry lists ONLY hBP01-068 as unlimited, with official source attribution', () => {
-  assert.deepEqual(RULES.unlimitedCopyCards.cardNumbers, [POLKA]);
+// ── Registry: exact per-number official attribution, never names or quotes ──
+await test('registry covers the exact official extra-text numbers and only those', () => {
+  const official = read('data/official/all-cards.json');
+  const allowed = official.filter(r => r.cardType === 'Holomen' && r.extra?.trim() === 'エクストラ ' + EXTRA_TEXT);
+  const numbers = [...new Set(allowed.map(r => r.cardNumber))].sort();
+  assert.deepEqual([...RULES.unlimitedCopyCards.cardNumbers].sort(), numbers, 'source snapshot coverage');
   const sources = RULES.unlimitedCopyCards.sources ?? {};
-  assert.deepEqual(Object.keys(sources), RULES.unlimitedCopyCards.cardNumbers, 'every unlimited card needs its source, and only those');
-  const s = sources[POLKA];
-  assert.equal(s.label, 'エクストラ');
-  assert.equal(s.text, EXTRA_TEXT);
-  assert.equal(s.officialImage, 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-068_C.png');
-  assert.equal(s.officialImageSha256, '43baddd1d8dbc81580ede54a949bb7f34cf6d79c13f30337205366faad09a0a9');
-  assert.match(s.officialCardList, /^https:\/\/hololive-official-cardgame\.com\/cardlist\/cardsearch\//);
-  // The attributed text is the one the canonical catalog carries for every
-  // printing of that number, and the image is one of the catalog's own.
-  for (const p of ['data/database.json', 'public/data/database.json']) {
-    const rows = Object.values(read(p).cards);
-    const effects = keywordEffects(rows, POLKA);
-    assert.ok(effects.length > 0 && effects.every((e) => e === s.text), `${p}: ${POLKA} エクストラ text`);
-    assert.ok(rows.some((r) => r.cardNumber === POLKA && r.officialImage === s.officialImage), `${p}: official image`);
+  assert.deepEqual(Object.keys(sources).sort(), numbers, 'every unlimited number needs its source');
+  const databases = ['data/database.json', 'public/data/database.json'].map(p=>[p,Object.values(read(p).cards)]);
+  for (const n of numbers) {
+    const s = sources[n];
+    assert.equal(s.label, 'エクストラ'); assert.equal(s.text, EXTRA_TEXT);
+    assert.match(s.officialImageSha256, /^[a-f0-9]{64}$/);
+    const officialRow = allowed.find(r=>r.cardNumber===n && r.imageUrl===s.officialImage);
+    assert.ok(officialRow, n + ': source image belongs to the official row');
+    if (n !== POLKA) assert.equal(s.officialCardList, 'https://hololive-official-cardgame.com/cardlist/?id=' + officialRow.id + '&view=text');
+    for (const [p,rows] of databases) {
+      const effects = keywordEffects(rows,n);
+      assert.ok(effects.length > 0 && effects.every(e=>e===s.text), p + ': ' + n + ' exact text');
+      assert.ok(rows.some(r=>r.cardNumber===n && r.officialImage===s.officialImage), p + ': ' + n + ' exact image');
+    }
+    assert.equal(isDeckLegal(shift(importIntoStore(),POLKA,ordinaryCard(n),5)),true,n+' legal at five copies');
   }
-  // Every other limit is untouched.
-  assert.equal(RULES.copyLimits.mainDefault, 4);
-  assert.deepEqual(RULES.restrictedCards, { [RESTRICTED]: 1 });
+  const p = sources[POLKA];
+  assert.equal(p.officialImage,'https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-068_C.png');
+  assert.equal(p.officialImageSha256,'43baddd1d8dbc81580ede54a949bb7f34cf6d79c13f30337205366faad09a0a9');
+  assert.equal(RULES.copyLimits.mainDefault,4);
+  assert.deepEqual(RULES.restrictedCards,{[IRYS]:1,[RESTRICTED]:1});
 });
 
 // ── The real import chain ────────────────────────────────────────────────────
@@ -199,18 +206,29 @@ await test('negative: an unrelated ordinary card ×5 is still ERR_CARD_LIMIT (de
   assert.equal(isDeckLegal(shift(deck, POLKA, holoAN, 2)), true);
 });
 
-await test('negative: catalog text alone exempts nothing — an unlisted card with the same エクストラ ×5 is refused', () => {
-  const deck = importIntoStore();
-  const unlisted = [...new Set(liveRows
-    .filter((r) => !RULES.unlimitedCopyCards.cardNumbers.includes(r.cardNumber))
-    .filter((r) => keywordEffects([r], r.cardNumber).includes(EXTRA_TEXT))
-    .map((r) => r.cardNumber))]
-    .sort()
-    .find((n) => !deck.main.some((s) => s.card.cardNumber === n) && ordinaryCard(n).defaultedPrinting === true);
-  assert.ok(unlisted, 'the catalog has an unlisted card with the same text');
-  const bad = shift(deck, POLKA, ordinaryCard(unlisted), 5); // Polka 5→0, unlisted ×5
-  assert.deepEqual(codes(bad), [`ERR_CARD_LIMIT:${unlisted}`]);
-  assert.equal(isDeckLegal(bad), false);
+await test('negative: support and quoted extra text never grant a copy exemption', () => {
+  for (const n of ['hBP02-085','hBP03-086','hBP05-074','hBP08-062','hBP08-091']) {
+    assert.ok(!RULES.unlimitedCopyCards.cardNumbers.includes(n), n);
+    const bad = shift(importIntoStore(),POLKA,ordinaryCard(n),5);
+    assert.ok(codes(bad).includes('ERR_CARD_LIMIT:'+n), n+' remains limited to four');
+  }
+});
+
+await test('IRyS has one-copy cap across exact original and alternate art', () => {
+  const versions = db.cards.filter(c=>c.cardNumber===IRYS && !c.unresolvedPrinting);
+  const first = versions[0], second = versions.find(c=>c.printing!==first?.printing);
+  assert.ok(first && second,'two distinct IRyS printings from the catalog');
+  const one = shift(importIntoStore(),POLKA,first,1);
+  assert.equal(isDeckLegal(one),true);
+  const two = shift(one,POLKA,second,1);
+  // shift groups by number; split the added copy into its exact printing to
+  // exercise the same-number validator and the printing-aware ownership data.
+  const entry = two.main.find(s=>s.card.cardNumber===IRYS);
+  entry.qty=1;two.main.push({card:second,qty:1});
+  const before=JSON.stringify(two);
+  assert.deepEqual(codes(two),['ERR_RESTRICTED:'+IRYS]);
+  assert.equal(deckStats(two).main,50);
+  assert.equal(JSON.stringify(two),before,'validation never rewrites art/count');
 });
 
 await test('negative: the restricted card ×2 is still ERR_RESTRICTED; ×1 is legal', () => {

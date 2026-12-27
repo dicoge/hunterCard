@@ -1,11 +1,20 @@
 {
   "_comment": "Data-driven hOCG deck construction rules for the HoloHunter deck editor. Source of truth: DIC-943 official rule matrix. Only rules that the current card dataset can actually verify are enabled; unconfirmed rules (e.g. Bloom/Debut warnings that need Bloom-level data the dataset does not carry) are left disabled so they are NOT hardcoded as false positives. Update this file when the official rules or dataset change — do not hardcode rule values in TypeScript.",
-  "version": "2026-10-30",
-  "source": "DIC-943",
+  "version": "2026-12-27",
+  "source": "DIC-943; https://hololive-official-cardgame.com/rules/deck-building-rule/ (verified 2026-12-27)",
   "zones": {
-    "oshi": { "label": "推しホロメン", "exactCount": 1 },
-    "main": { "label": "主牌組", "exactCount": 50 },
-    "yell": { "label": "エール", "exactCount": 20 }
+    "oshi": {
+      "label": "推しホロメン",
+      "exactCount": 1
+    },
+    "main": {
+      "label": "主牌組",
+      "exactCount": 50
+    },
+    "yell": {
+      "label": "エール",
+      "exactCount": 20
+    }
   },
   "totalCards": 71,
   "identity": {
@@ -17,13 +26,183 @@
     "yellUnlimited": true
   },
   "restrictedCards": {
-    "_comment": "Official restricted cards: max 1 copy. cardNumber -> limit. Keep in sync with official announcements (e.g. hBP07-101 restricted to 1 from 2026-06-19).",
+    "_comment": "Official one-copy limit effective 2026-06-19; current list verified at https://hololive-official-cardgame.com/rules/deck-building-rule/.",
+    "hBP01-030": 1,
     "hBP07-101": 1
   },
   "unlimitedCopyCards": {
-    "_comment": "Cards printed with 'このカードはデッキに何枚でも入れられる' are exempt from the 4-copy limit. List their cardNumbers here as they are confirmed. Every listed cardNumber must carry its official source in `sources` (printed text + official card image) — never add a card by inference from its name, keywords or another number.",
-    "cardNumbers": ["hBP01-068"],
+    "_comment": "Complete verified extra-text registry from the current official catalog snapshot. Each number has exact printed rule text and a verified official image. Do not infer from names, quoted text, or other card numbers.",
+    "cardNumbers": [
+      "hBP01-009",
+      "hBP01-015",
+      "hBP01-021",
+      "hBP01-024",
+      "hBP01-028",
+      "hBP01-032",
+      "hBP01-038",
+      "hBP01-044",
+      "hBP01-048",
+      "hBP01-052",
+      "hBP01-056",
+      "hBP01-062",
+      "hBP01-068",
+      "hBP01-072",
+      "hBP01-076",
+      "hBP01-082",
+      "hBP01-088",
+      "hBP01-092",
+      "hBP02-008",
+      "hBP02-014",
+      "hBP02-018",
+      "hBP02-024",
+      "hBP02-028",
+      "hBP02-035",
+      "hBP02-042",
+      "hBP02-048",
+      "hBP02-054",
+      "hBP02-061",
+      "hBP02-065",
+      "hBP03-009",
+      "hBP03-016",
+      "hBP03-025",
+      "hBP03-031",
+      "hBP03-037",
+      "hBP03-040",
+      "hBP03-046",
+      "hBP03-051",
+      "hBP03-057",
+      "hBP03-061",
+      "hBP03-067",
+      "hBP03-073",
+      "hBP03-080",
+      "hBP04-008",
+      "hBP04-016",
+      "hBP04-020",
+      "hBP04-028",
+      "hBP04-032",
+      "hBP04-039",
+      "hBP04-043",
+      "hBP04-050",
+      "hBP04-054",
+      "hBP04-063",
+      "hBP04-067",
+      "hBP04-073",
+      "hBP04-079",
+      "hBP04-083",
+      "hBP06-015",
+      "hBP10-072",
+      "hSD02-002",
+      "hSD03-002",
+      "hSD04-002",
+      "hSD05-002",
+      "hSD07-002",
+      "hSD10-002",
+      "hSD10-007",
+      "hSD11-002",
+      "hSD11-007",
+      "hSD13-003",
+      "hSD13-008",
+      "hSD20-002",
+      "hSD20-008",
+      "hSD21-002"
+    ],
     "sources": {
+      "hBP01-009": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD08/hBP01-009_C.png",
+        "officialImageSha256": "e1dd695d491502ee11eb7b2c8f1c59b9d8c385beb183a19756a2a16cb06663f3",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=40&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-015": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-015_C.png",
+        "officialImageSha256": "147028581a37230bf3c33f36a3bbf28d370ef7355d5c73c15ca80307184d9e25",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=47&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-021": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-021_C.png",
+        "officialImageSha256": "290a958a302bb041be15b41381e8d27778f1455b39a7a00b791b2c82697785eb",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=53&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-024": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-024_C.png",
+        "officialImageSha256": "9400f12c25ec22fb2971534f64c36515e04e9b9a2cf2917e9a20058e2f7c0e44",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=57&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-028": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-028_C.png",
+        "officialImageSha256": "c68baed1b0210ae64b5d6d64770f2fcd98a735039c487d3b26e4d9f3886f4ece",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=62&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-032": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-032_C.png",
+        "officialImageSha256": "10cfd3777161f7381a2e92bd1b4653c857a59b77fb44068448ddf42e928de94d",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=66&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-038": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-038_C.png",
+        "officialImageSha256": "8367495143b186c278acff593cef4b468832d56f03da97b06a22b8c161791c5c",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=72&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-044": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-044_C.png",
+        "officialImageSha256": "ace23520213ca4a7af032a24263f2743cd62c750c2113ad6903323712f1ef445",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=79&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-048": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-048_C.png",
+        "officialImageSha256": "fbeee9b543163a79fefc606c4463afc60c7a866967fc0610c9758a1fa9ff257e",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=84&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-052": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-052_C.png",
+        "officialImageSha256": "fb99f7f3f6af749a0b8a096513fa55f800357777107a0cbc18c0da90c1c480ae",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=89&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-056": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-056_C.png",
+        "officialImageSha256": "9b428668cd72ff929d7aa5b695d5ac66f3c8229e289c0e936bdd9cb7a729c28e",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=93&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-062": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-062_C.png",
+        "officialImageSha256": "136769013fb076f63433e6a9e1a5d955fab76879156f59f7c9b8b88916442e82",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=99&view=text",
+        "verifiedAt": "2026-12-27"
+      },
       "hBP01-068": {
         "label": "エクストラ",
         "text": "このホロメンはデッキに何枚でも入れられる",
@@ -32,6 +211,478 @@
         "officialCardList": "https://hololive-official-cardgame.com/cardlist/cardsearch/?expansion=hBP05&view=text",
         "verifiedAt": "2026-10-29",
         "tournamentEvidence": "Deck Log X9552 (エクストリーマーカップ25-26 Final, deck-showcase vol.15) publishes 5 copies"
+      },
+      "hBP01-072": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-072_C.png",
+        "officialImageSha256": "36de78b2299882add108e6a37d460c3f9bd1403e4488297e9d395aaeb064035a",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=111&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-076": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-076_C.png",
+        "officialImageSha256": "c01b7891f7a9e3632f9b64c9a27377451210e590333597f56f822e7d55752b32",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=115&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-082": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-082_C.png",
+        "officialImageSha256": "c920d304becf4116fa9626a50b4e939d719fdae6d7ed86e07a5c6838aa35694d",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=122&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-088": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-088_C.png",
+        "officialImageSha256": "0aaf8bee2fe9129395df686fcf61eb7da2eecb62eee25d3c36b56a501bd1da24",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=128&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP01-092": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-092_C.png",
+        "officialImageSha256": "df0b0601af7d2ffe588cbdf4e5e742a304bbf8224dbfb7fa6ebce1e26a6d1e87",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=133&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-008": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-008_C.png",
+        "officialImageSha256": "75be34840d629c6335731cb685099ff33d7ead1218851e5f17caaea673b0590e",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=275&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-014": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-014_C.png",
+        "officialImageSha256": "8612712a1aca9f3a61fb129f2fb10bea003fc84fae16dc46df9c18f619e608bb",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=281&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-018": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-018_C.png",
+        "officialImageSha256": "78dea87b9f65c4f298168bc2759af2548a55ae0a896dd01a618a35b0512ad1cf",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=285&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-024": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-024_C.png",
+        "officialImageSha256": "0e1a033e4f9d127997244eed560d97738b416e416df29bee1de99216429f5c54",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=291&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-028": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-028_C.png",
+        "officialImageSha256": "9cd835ad35b30abd1f49f99ffe920f71b6486ed2488a5399f2f768289250f354",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=295&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-035": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-035_C.png",
+        "officialImageSha256": "6d47e741da86f1c4d01127e817ec53a6f7c73df635d677457e3409d39261bd02",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=302&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-042": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-042_C.png",
+        "officialImageSha256": "732d85811b386ca0ce45ae263460b50814fb1ead740b6ff7b1142de30f59f722",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=309&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-048": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-048_C.png",
+        "officialImageSha256": "b8bff8e1225fbdabf531e5861e59927a8d3a1e9d104b32b47ff485de8f2b37af",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=315&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-054": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-054_C.png",
+        "officialImageSha256": "4818bf5cd53d4d19fa02c996dc8df798577dcd939dc39a1313baac3884d5c62c",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=321&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-061": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-061_C.png",
+        "officialImageSha256": "679f90e5993ac1da052c4361145547daed032e0b747a962c54b0744038afe4d2",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=328&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP02-065": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-065_C.png",
+        "officialImageSha256": "3c87f6b48f624ecabd978c5b1ef5469b78b7ed53fc5cd193c8d8052132c5bdcf",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=332&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-009": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-009_C.png",
+        "officialImageSha256": "f4432101574cff87b48022c6f023e1bf58267586c1936b6302a95e43a885d376",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=573&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-016": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-016_C.png",
+        "officialImageSha256": "3e4a251841098e2beb1db1a6836bbb499fe0d94d838d620dfd81c5762985b070",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=580&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-025": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-025_C.png",
+        "officialImageSha256": "3b33955b8ac4e60e098afff28e62db2965c6f2ca1554a6b5b554c36f768d3fbb",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=589&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-031": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-031_C.png",
+        "officialImageSha256": "6c63fd244ae7a3f88996b1f968194d4a15a56e10bb8a1be8835b29d115744cc8",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=595&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-037": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-037_C.png",
+        "officialImageSha256": "43a0de2e7976fff004c4975a42e38f7a3b1fdc75cb17f240661c9e431d2da9dc",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=601&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-040": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-040_C.png",
+        "officialImageSha256": "1a4063d53df2cf44bc9a99e9ceba97344e4f9fa46358a38201164ac9281383b1",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=604&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-046": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-046_C.png",
+        "officialImageSha256": "6cdc063cd8c79e46d5e864ab079e03acbac5923887ce02054d9dbdc703694ffe",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=610&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-051": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-051_C.png",
+        "officialImageSha256": "ff3c8af6c8df4dbf4f2b77fbb243d52a778db55e0f7e5d27e26097aabaa9d3d4",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=615&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-057": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-057_C.png",
+        "officialImageSha256": "f4aeb9037a8503f434c110106fd7eb1ce3ad12e6ea56d920e630c59f50843e8f",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=621&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-061": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-061_C.png",
+        "officialImageSha256": "5e1f82429689a18ad05ba23d66012d8549aca68ac77919ccfae24e19e672024f",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=625&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-067": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-067_C.png",
+        "officialImageSha256": "dc29e538f51e0ef69aec2cc7bedf42b04e6980f70fb5dd567cda3b9cc2d14368",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=631&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-073": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-073_C.png",
+        "officialImageSha256": "703c35a999ba7bc59206ea9157e717824e36aa9ade29f42c68e6651237a93877",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=637&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP03-080": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hBP03-080_C.png",
+        "officialImageSha256": "1b63e745ef4c2ac7771085cdac6ad3f6009b6faa389a6e54aac6d6c2f51058f0",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=644&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-008": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-008_C.png",
+        "officialImageSha256": "7aaec19fdea478a87a5b0150744d3912fd6cd9070f607d11eeab6a16d7010fb5",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=870&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-016": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-016_C.png",
+        "officialImageSha256": "ba63c2ead37a58f6bc6f64ed78700d52bb1cfb49480882982c9758e7936a132c",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=878&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-020": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-020_C.png",
+        "officialImageSha256": "33707539015ecfe350c683053e20984cb034f98822f167d14b61dfd02ac07faf",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=882&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-028": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-028_C.png",
+        "officialImageSha256": "fc0348446b89885b889385c547034578375f09ff1a3f4183e42abe6c2bc12bd9",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=890&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-032": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-032_C.png",
+        "officialImageSha256": "2cce50318a3632c9ad27d02029e12fd1cb736d5aaeccd0d4363446ac56623955",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=894&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-039": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-039_C.png",
+        "officialImageSha256": "9202362a9d969c0710f9085455f76fdf07d2cb7e7218cff0a55f24b88c35840e",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=901&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-043": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-043_C.png",
+        "officialImageSha256": "8df415e28608d0e68950f42b6076589cafbb0cb7d779d03c954a55dea71215f5",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=905&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-050": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-050_C.png",
+        "officialImageSha256": "6125740d08162dea282d0411ce59b1e6deab27d9963964f81b42d0fa84431bc5",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=912&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-054": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-054_C.png",
+        "officialImageSha256": "d0d47a031bfcb921e077851a83522ca112653d4e09cf9fa4ee633ad9926b358f",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=916&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-063": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-063_C.png",
+        "officialImageSha256": "6a3d01ede1be68d3522772e0bc5d7848f0095a24264274a869777ca527e8f467",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=925&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-067": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-067_C.png",
+        "officialImageSha256": "f01d2952139e4cfaacdd3f2a27262ae442a9f2227b6a3361c5ab0089c5ffd86f",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=929&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-073": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-073_C.png",
+        "officialImageSha256": "10f3d881e87f8d0f96e71d0f2bd61c4649afae28447bfd615ba898f138928966",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=935&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-079": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-079_C.png",
+        "officialImageSha256": "63cca5e079f4f9149286969a80babca0ae5fa1c6aad9bcb0ca4b20649879086f",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=941&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP04-083": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hBP04-083_C.png",
+        "officialImageSha256": "3cec310cb3ebe403d6e8a029c3782b4b51283bb1459aad19aeaf44216647fd18",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=945&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP06-015": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP06/hBP06-015_C.png",
+        "officialImageSha256": "ddb4d2d2bab4ae06736fc898c7d0a3d5835ad4f1148ffe177e03c7d0983f2653",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1492&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hBP10-072": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hBP10-072_C.png",
+        "officialImageSha256": "4956b86f60ac4c1ea66df46b5ba65ea109315f64806824cb37e7013cda101bde",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=3151&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD02-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD02/hSD02-002_C.png",
+        "officialImageSha256": "099becd2e9b9c2e4af4f65c10e97ee0ab4a8aa3e0b027351a3f2fe0aa5667c9c",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=226&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD03-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD03/hSD03-002_C.png",
+        "officialImageSha256": "83ec70401d6a660ed50dc6f7a65ef0296e384277bd1a3f48e16f07971f8b99c8",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=240&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD04-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD04/hSD04-002_C.png",
+        "officialImageSha256": "e1b7bb1d61c5c97d39fe6f4eaeef4e3d1d6e3f35ccdb77f3b00abbf52646edac",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=254&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD05-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD05/hSD05-002_C.png",
+        "officialImageSha256": "b93e89a0d04b77e8de1d665738fc2549b26807d0fb5b2fb12842c45802489055",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=518&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD07-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD07/hSD07-002_C.png",
+        "officialImageSha256": "920e918ab0455e138ba269d5e3e462ae71f82836b0b3996599ad29a462be8dbf",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=547&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD10-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD10/hSD10-002_C.png",
+        "officialImageSha256": "676bf096751819d12b3756617af4fd7202be171f449a1d17c95013f7cbc1c7f0",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1457&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD10-007": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD10/hSD10-007_C.png",
+        "officialImageSha256": "574c7c8a0d8d68e161b198b05fb737176963916f7ae278e56fb12cc40d338b54",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1462&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD11-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD11/hSD11-002_C.png",
+        "officialImageSha256": "f4dc8ced095f064258d7f9920c15e9b9a8f4642156502a9243e9f1ff5556b1f5",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1470&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD11-007": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD11/hSD11-007_C.png",
+        "officialImageSha256": "387c4aa99f4d3d38d64068bde1489e2a8d7f0b649cb0f6ad073332c01b956645",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1475&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD13-003": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD13/hSD13-003_C.png",
+        "officialImageSha256": "37e8298ac6ea8db8592e887a2a98f5a1053971f1e23b2ffe3736b15cfe038c97",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1771&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD13-008": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD13/hSD13-008_C.png",
+        "officialImageSha256": "595323e23031b937e3bbcad57a0866a60fdf198b4ddfd94eda31cae156934a89",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=1776&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD20-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD20/hSD20-002_C.png",
+        "officialImageSha256": "49251dc2074745cc0045b5b7a703985d2d967e8a0a51bf129726906063868086",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=3029&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD20-008": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD20/hSD20-008_C.png",
+        "officialImageSha256": "c519343cf91013da6baa802dcc4d879a88c54f2e890e0ae8924a5b07aab147d9",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=3035&view=text",
+        "verifiedAt": "2026-12-27"
+      },
+      "hSD21-002": {
+        "label": "エクストラ",
+        "text": "このホロメンはデッキに何枚でも入れられる",
+        "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD21/hSD21-002_C.png",
+        "officialImageSha256": "a7db7773605efd4989ff5bc70d613ab388f89899d6e38a33fae93dade93d0239",
+        "officialCardList": "https://hololive-official-cardgame.com/cardlist/?id=3044&view=text",
+        "verifiedAt": "2026-12-27"
       }
     }
   }

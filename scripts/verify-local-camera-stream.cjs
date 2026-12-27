@@ -86,19 +86,28 @@ let page;try{
      return {hit:el.contains(hit),width:r.width,height:r.height,left:r.left,top:r.top,right:r.right,bottom:r.bottom,visibleWidth:v?.width||window.innerWidth,visibleHeight:v?.height||window.innerHeight};
    });
    assert.ok(g.hit&&g.width>=44&&g.height>=44&&g.left>=0&&g.top>=0&&g.right<=g.visibleWidth+.5&&g.bottom<=g.visibleHeight+.5,'covered or clipped '+id+' '+JSON.stringify(g));
+   return g;
  };
  const verifyCollapsed=async(count)=>{
    await waitCount(count);
    assert.equal(await page.$('[data-testid="scan-session-panel"]'),null,'collapsed session cannot have an overlay');
    for(const id of ['scan-primary-action','scan-gallery-action','scan-session-entry','scan-mode-auto','scan-mode-manual'])await hit(id);
  };
- const verifyExpanded=async(count,viaHeader=false)=>{
-   await page.click('[data-testid="scan-session-entry"]');
+ const touch=async(id)=>{
+   const g=await hit(id);
+   // CDP touch input at the measured center; no selector auto-scroll or mouse.
+   await page.touchscreen.tap(g.left+g.width/2,g.top+g.height/2);
+ };
+ const verifyExpanded=async(count,viaHeader=false,viaTouch=false)=>{
+   if(viaTouch)await touch('scan-session-entry');
+   else await page.click('[data-testid="scan-session-entry"]');
    await page.waitForSelector('[data-testid="scan-session-panel"]');
    assert.equal(await page.$('[data-testid="scan-result-card-overlay"]'),null,'opening session immediately dismisses the transient result overlay');
    assert.equal((await page.$$('[data-testid^="scan-session-item-"]')).length,count,'real stored cards appear in the explicit session list');
    for(const id of ['scan-session-header','scan-session-continue',...(count?['scan-session-clear']:[])])await hit(id);
-   await page.click('[data-testid="'+(viaHeader?'scan-session-header':'scan-session-continue')+'"]');
+   const closeId=viaHeader?'scan-session-header':'scan-session-continue';
+   if(viaTouch)await touch(closeId);
+   else await page.click('[data-testid="'+closeId+'"]');
    await page.waitForFunction(()=>!document.querySelector('[data-testid="scan-session-panel"]'));
    await verifyCollapsed(count);
  };
@@ -150,7 +159,27 @@ let page;try{
    await page.setViewport({width:320,height:568,deviceScaleFactor:1,isMobile:true,hasTouch:true});await wait(400);
    await verifyCollapsed(2);await verifyExpanded(2);
    await page.setViewport({width:390,height:540,deviceScaleFactor:1,isMobile:true,hasTouch:true});await wait(400);
-   await verifyCollapsed(2);await verifyExpanded(2,true);
+   await verifyCollapsed(2);await verifyExpanded(2,true,true);
+   await touch('scan-mode-manual');await wait(350);
+   await verifyCollapsed(2);
+   // Two actual stored cards, short screen, manual mode after a finger-equivalent
+   // list open/close. Inject a fresh public card; verify the physical coordinates
+   // of the shutter work, not just its CSS bounds.
+   await page.evaluate(()=>{window.__qaShutterTouch=false;document.addEventListener('touchstart',event=>{
+     if(event.isTrusted&&event.target.closest('[data-testid="scan-primary-action"]'))window.__qaShutterTouch=true;
+   },{capture:true,passive:true})});
+   await page.evaluate(u=>window.__hhQaCard(u,{scale:.92}),origin+'/qa-card/hEB01-014_SR-official-synthetic-glare.png');await wait(600);
+   assert.equal(await page.$('[data-testid="scan-match-suggestions"],[data-testid="scan-match-pick"]'),null,'manual mode must remain idle before tapping shutter');
+   await touch('scan-primary-action');
+   assert.equal(await page.evaluate(()=>window.__qaShutterTouch),true,'trusted touchscreen event must reach visible shutter');
+   await page.waitForSelector('[data-testid="scan-match-suggestions"],[data-testid="scan-match-pick"]',{timeout:20000});
+   const pick=await page.$('[data-testid="scan-match-suggestions"]')||await page.$('[data-testid="scan-match-pick"]');await pick.click();
+   await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="scan-candidate-meta"]')].some(e=>e.textContent.includes('#hEB01-014')&&e.textContent.includes(' · SR')),{timeout:10000});
+   await page.evaluate(()=>{let sheet=document.querySelector('[data-testid="scan-candidate-meta"]');let close;while(sheet&&!close){close=[...sheet.querySelectorAll('*')].find(el=>el.childElementCount===0&&el.textContent.trim()==='✕');if(!close)sheet=sheet.parentElement;}if(!close)throw Error('candidate close missing');close.click()});
+   await page.waitForFunction(()=>!document.querySelector('[data-testid="scan-candidate-meta"]'),{timeout:5000});
+   await page.evaluate(()=>window.__hhQaCard(null));await wait(350);
+   await verifyCollapsed(2);assert.equal(sends.length,0);
+   console.log('PASS trusted touchscreen shutter after two cards at 390x540, fresh Marine SR candidate, cancel retains count 2, no cloud POST');
    await page.setViewport({width:390,height:640,deviceScaleFactor:1,isMobile:true,hasTouch:true});await wait(400);
    // Keep the real layout viewport tall while reproducing Safari's browser
    // chrome reducing only the visual viewport. Both sheet and shutter fit.
