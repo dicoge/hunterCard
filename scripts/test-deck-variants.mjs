@@ -406,9 +406,8 @@ test('the store action normalizes an existing draft across all three zones', () 
 // any future import such as DIC-1000's tournament decklists) must land on the
 // SAME DeckCard for a card number. They all read buildLowCostIndex, so pin the
 // three observable paths together over the real dataset.
-const REAL = adaptDatabase(Object.values(
-  JSON.parse(fs.readFileSync('data/database.json', 'utf-8')).cards,
-));
+const RAW_CARDS = Object.values(JSON.parse(fs.readFileSync('data/database.json', 'utf-8')).cards);
+const REAL = adaptDatabase(RAW_CARDS);
 const REAL_GROUPS = groupVariantsByCardNumber(REAL.cards, REAL.priceRecords);
 const REAL_INDEX = buildLowCostIndex(REAL_GROUPS);
 
@@ -452,46 +451,81 @@ test('every real default is playable, and plain whenever the source lists one', 
   assert.ok(plainDefaults > 500, `too few plain defaults to be meaningful (${plainDefaults})`);
 });
 
-test('hBP04-005 really defaults to the ¥580 plain printing in the shipped data', () => {
+// Pin the print/product/retail listing identity, not a historical yen amount.
+// This expectation is independently extracted from the raw catalog row and
+// archive, not from adaptDatabase, the default resolver or computeGap.
+function ownSellPrice(rowId, listingPath, listingName, rarity) {
+  const row = RAW_CARDS.find((r) => r.id === rowId);
+  assert.ok(row, `${rowId} must exist`);
+  const product = listingPath.split('/')[0];
+  assert.equal(row.sourceProduct.toLowerCase(), product);
+  assert.equal(row.rarity, rarity);
+  assert.ok(row.officialImage.includes(`/${row.sourceProduct}/`), rowId);
+  const image = `https://card.yuyu-tei.jp/hocg/100_140/${listingPath}`;
+  const exact = (entries) => entries.filter((p) => p.imageUrl === image && p.name === listingName && p.rarity === rarity);
+  const listings = exact(row.prices ?? []);
+  const archived = exact(row._rawPricesArchive ?? []);
+  assert.equal(listings.length, 1, `${rowId}: exact sell listing`);
+  assert.equal(archived.length, 1, `${rowId}: exact raw sell evidence`);
+  const yen = archived[0].sellPrice;
+  assert.ok(Number.isFinite(yen) && yen > 0, `${rowId}: positive retail yen`);
+  assert.equal(listings[0].sellPrice, yen, `${rowId}: own listing sell price`);
+  assert.equal(row.sellPrice, yen, `${rowId}: row sell price`);
+  return yen;
+}
+
+function assertOwnGap(card, zone, records, expected) {
+  const deck = { id: 'd', name: 'd', oshi: [], main: [], yell: [], updatedAt: '' };
+  deck[zone] = [{ card, qty: 1 }];
+  const gap = computeGap(deck, {}, records);
+  assert.equal(gap.total, expected, `${card.id}: own sell price only`);
+  assert.equal(gap.currency, 'JPY');
+}
+
+test('hBP04-005 defaults to the original OSR and uses its own current sell listing', () => {
   const chosen = REAL_INDEX.get('hBP04-005');
   assert.equal(chosen.id, 'hBP04-005#BASE');
   assert.equal(chosen.printingLabel, 'ラプラス・ダークネス');
-  const gap = computeGap(
-    { id: 'd', name: 'd', oshi: [{ card: chosen, qty: 1 }], main: [], yell: [], updatedAt: '' },
-    {},
-    REAL.priceRecords,
-  );
-  // ¥580 is the hBP04 row's OWN 2026-09-19 listing. The ¥980 this pinned before
-  // came from the ent07 aggregate row, whose listing image resolves to a foreign
-  // product path, so DIC-1482 fails it closed as cross-product-image. Pinning a
-  // yen value is not the invariant — defaulting to the plain tier is, and ¥580
-  // is still neither the signed printing nor a store buy price.
-  assert.equal(gap.total, 580, 'not ¥69,800 (signed) and not ¥150 (store buy price)');
+  const expected = ownSellPrice('hBP04-005_hBP04_OSR_hBP04-005_OSR',
+    'hbp04/10011.jpg', 'ラプラス・ダークネス', 'OSR');
+  assertOwnGap(chosen, 'oshi', REAL.priceRecords, expected);
   assert.equal(REAL_INDEX.get('hBP04-057').id, 'hBP04-057#BASE');
+
+  // A deliberately wrong injected sibling price must fail the independent
+  // comparison even though the resolver still returns the original ID.
+  const signed = REAL.priceRecords.find((r) => r.cardNumber === chosen.cardNumber && r.version === 'PARALLEL/SIGN');
+  assert.ok(signed);
+  const bad = REAL.priceRecords.map((r) => r.cardNumber === chosen.cardNumber && r.version === 'BASE'
+    ? { ...r, price: expected + 1 } : r);
+  assert.throws(() => assertOwnGap(chosen, 'oshi', bad, expected), /own sell price only/);
+  if (signed.price !== expected) {
+    const sibling = REAL.priceRecords.map((r) => r.cardNumber === chosen.cardNumber && r.version === 'BASE'
+      ? { ...r, price: signed.price } : r);
+    assert.throws(() => assertOwnGap(chosen, 'oshi', sibling, expected), /own sell price only/);
+  }
 });
 
 test('an explicit base reprint is a separate, separately priced deck choice', () => {
-  // hBP02-084 ships both みっころね24 ¥80 and みっころね24(hBP04) ¥180; hSD01-017
-  // ships マネちゃん ¥80 and マネちゃん(hBP04) ¥120. Both printings must be
-  // offered, both must be priced, and the cheaper original must win the default.
-  // hBP02-084's original tracked ¥120 until the 2026-09-19 scrape settled it at
-  // ¥80 — the invariant is that both printings stay separately priced from their
-  // own listings, not any particular yen value.
-  for (const [cardNumber, base, reprint] of [['hBP02-084', 80, 180], ['hSD01-017', 80, 120]]) {
+  for (const [cardNumber, original, reprint] of [
+    ['hBP02-084',
+      ['hBP02-084_hBP02_U_hBP02-084_U', 'hbp02/10168.jpg', 'みっころね24', 'U'],
+      ['hBP02-084_hBP04_U_hBP02-084_02_U', 'hbp04/10216.jpg', 'みっころね24(hBP04)', 'U']],
+    ['hSD01-017',
+      ['hSD01-017_hSD01_C_hSD01-017_C', 'hsd01/10017.jpg', 'マネちゃん', 'C'],
+      ['hSD01-017_hBP04_C_hSD01-017_02_C', 'hbp04/10218.jpg', 'マネちゃん(hBP04)', 'C']],
+  ]) {
+    const basePrice = ownSellPrice(...original);
+    const reprintPrice = ownSellPrice(...reprint);
     const group = REAL_GROUPS.find((g) => g.cardNumber === cardNumber);
     const ids = group.variants.map((v) => v.id);
     assert.ok(ids.includes(`${cardNumber}#BASE`), `${cardNumber} must offer the original printing`);
     assert.ok(ids.includes(`${cardNumber}#HBP04`), `${cardNumber} must offer the hBP04 reprint`);
-    assert.equal(group.card.id, `${cardNumber}#BASE`, `${cardNumber} defaults to the cheaper original`);
-
-    const estimate = (card) => computeGap(
-      { id: 'd', name: 'd', oshi: [], main: [{ card, qty: 1 }], yell: [], updatedAt: '' },
-      {},
-      REAL.priceRecords,
-    );
-    assert.equal(estimate(group.card).total, base, `${cardNumber} original price`);
+    const baseCard = group.variants.find((v) => v.id === `${cardNumber}#BASE`);
     const reprintCard = group.variants.find((v) => v.id === `${cardNumber}#HBP04`);
-    assert.equal(estimate(reprintCard).total, reprint, `${cardNumber} reprint price`);
+    assert.equal(group.card.id, (basePrice <= reprintPrice ? baseCard : reprintCard).id,
+      `${cardNumber} defaults to cheaper plain listing (original on ties)`);
+    assertOwnGap(baseCard, 'main', REAL.priceRecords, basePrice);
+    assertOwnGap(reprintCard, 'main', REAL.priceRecords, reprintPrice);
   }
 });
 
