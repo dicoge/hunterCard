@@ -4768,23 +4768,10 @@
   },
   "hBP02-085": {
     "cardNumber": "hBP02-085",
-    "name": "涅莉莎·雷文克羅夫特",
-    "cardType": "成員",
-    "color": "紫",
-    "arts": [
-      {
-        "name": "嗨，親愛的！",
-        "cost": "◇",
-        "damage": "30+",
-        "effect": "這個成員上附有紅色應援時，這個招式+10。"
-      }
-    ],
-    "keywords": [
-      {
-        "label": "額外",
-        "effect": "這個成員可以在牌組中放入任意張數"
-      }
-    ]
+    "name": "HOLOLIVE FANTASY",
+    "cardType": "支援·事件·LIMITED",
+    "color": "",
+    "abilityText": "此卡必須在自己手牌不含此卡為6張以下時才能使用。\n\n查看自己牌組上方4張。從中公開任意張數持有#3期生的成員，將公開的成員加入手牌。然後將剩餘的卡牌以任意順序放回牌組下方。\n\nLIMITED:每回合只能使用1張。"
   },
   "hBP02-086": {
     "cardNumber": "hBP02-086",

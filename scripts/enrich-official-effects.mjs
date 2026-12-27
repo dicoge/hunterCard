@@ -50,7 +50,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseCardPage } from './scrape-effects.js';
+import { parseCardPage, cardNumberDeclaredOnPage } from './scrape-effects.js';
+export { cardNumberDeclaredOnPage };
 import {
   missingEffectsCardNumbers,
   deriveStructuralZh,
@@ -72,21 +73,6 @@ const OFFICIAL_DIR = path.join(repoRoot, 'data', 'official');
 const EFFECTS_JP_PATH = path.join(repoRoot, 'data', 'effects-jp.json');
 const EFFECTS_ZH_PATH = path.join(repoRoot, 'data', 'effects-zh.json');
 const NAME_ZH_PATH = path.join(repoRoot, 'data', 'character-names-zh.json');
-
-// The page's own card-number anchor, used to prove the fetched page really is
-// the card we asked for before we accept any skill text from it.
-const PAGE_CARD_NUMBER_RE = /カードナンバー[：:]\s*<span[^>]*>\s*([A-Za-z0-9-]+)\s*<\/span>/;
-
-/**
- * Does `html` itself declare `cardNumber`? Fail-closed: a page with no
- * recognizable anchor returns false rather than being trusted.
- */
-export function cardNumberDeclaredOnPage(html, cardNumber) {
-  if (typeof html !== 'string' || typeof cardNumber !== 'string' || !cardNumber) return false;
-  const match = html.match(PAGE_CARD_NUMBER_RE);
-  if (!match) return false;
-  return match[1] === cardNumber;
-}
 
 /** Retry transient wrong/empty payloads from the official detail endpoint;
  * never return mismatched text, including after the final attempt. */
