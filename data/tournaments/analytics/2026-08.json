@@ -28336,7 +28336,7 @@
       "oshi": "AZKi",
       "rank": 1,
       "rankLabel": "champion",
-      "sourceReportHash": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf"
+      "sourceReportHash": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769"
     },
     {
       "archetypeId": "auro-chrony",
@@ -28348,7 +28348,7 @@
       "oshi": "オーロ・クロニー",
       "rank": 1,
       "rankLabel": "champion",
-      "sourceReportHash": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf"
+      "sourceReportHash": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769"
     },
     {
       "archetypeId": null,
@@ -28360,7 +28360,7 @@
       "oshi": "一伊那尓栖",
       "rank": null,
       "rankLabel": "B 區入賞（名次未公開）",
-      "sourceReportHash": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf"
+      "sourceReportHash": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769"
     },
     {
       "archetypeId": null,
@@ -28372,7 +28372,7 @@
       "oshi": "鷹嶺ルイ",
       "rank": 1,
       "rankLabel": "B 區冠軍隊員",
-      "sourceReportHash": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf"
+      "sourceReportHash": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769"
     },
     {
       "archetypeId": null,
@@ -28384,11 +28384,11 @@
       "oshi": "こぼ・かなえる",
       "rank": null,
       "rankLabel": "B 區入賞（名次未公開）",
-      "sourceReportHash": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf"
+      "sourceReportHash": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769"
     }
   ],
   "excludedIncompleteDecks": [],
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-27T01:14:43.516Z",
   "inputDeckIds": [
     "decklog:DUKHN",
     "decklog:2H33J8",
@@ -28398,9 +28398,9 @@
   ],
   "inputReports": [
     {
-      "contentSha256": "5660ea93daaa97f31b74353c459f2b6d21eec21165a8a6cec8926b130f613cdf",
+      "contentSha256": "2ac2675427d6a7216744f68ab40314b453be346654c03d91e89e84fdc19af769",
       "file": "2026-08.json",
-      "generatedAt": "2026-12-26T09:58:57.204Z",
+      "generatedAt": "2026-12-27T01:14:43.516Z",
       "month": "2026-08"
     }
   ],

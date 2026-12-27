@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "month": "2026-08",
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-27T01:14:43.516Z",
   "source": {
     "name": "hololive OFFICIAL CARD GAME — 官方賽事報告",
     "url": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/",
@@ -184,7 +184,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-27T01:14:43.516Z"
         },
         {
           "deckId": "decklog:2H33J8",
@@ -313,22 +313,22 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-27T01:14:43.516Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-27T01:14:43.516Z"
     },
     {
       "eventId": "grand-stage-2026-osaka-individual",
       "name": "Grand Stage 2026 大阪 個人戦",
       "nameZh": null,
-      "date": null,
+      "date": "2026-08-30",
       "region": "大阪",
       "format": "個人賽",
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/",
       "sourceType": "official-column",
-      "coverageNote": "2026-08-29 至 08-30 舉行；個人賽確切日期未由這篇來源證實。",
+      "coverageNote": "主辦方ホビーステーション公告 WGPロード個人戰與三人團體戰於 2026-08-30 同日舉行；收錄官方開發部公開的入賞牌組樣本，非全體賽果。",
       "decks": [
         {
           "deckId": "decklog:108R5W",
@@ -484,22 +484,22 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-27T01:14:43.516Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-27T01:14:43.516Z"
     },
     {
       "eventId": "grand-stage-2026-osaka-trio",
       "name": "Grand Stage 2026 大阪 トリオバトル",
       "nameZh": null,
-      "date": null,
+      "date": "2026-08-30",
       "region": "大阪",
       "format": "三人團體賽",
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/",
       "sourceType": "official-column",
-      "coverageNote": "2026-08-29 至 08-30 舉行；團體賽確切日期未由這篇來源證實。",
+      "coverageNote": "主辦方ホビーステーション公告 WGPロード個人戰與三人團體戰於 2026-08-30 同日舉行；收錄官方開發部公開的入賞牌組樣本，非全體賽果。",
       "decks": [
         {
           "deckId": "decklog:H2QS8",
@@ -655,7 +655,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-27T01:14:43.516Z"
         },
         {
           "deckId": "decklog:VFNCY",
@@ -841,10 +841,10 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-27T01:14:43.516Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-27T01:14:43.516Z"
     }
   ],
   "archetypeShare": [
