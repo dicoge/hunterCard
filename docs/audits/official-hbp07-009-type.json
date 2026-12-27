@@ -1,0 +1,38 @@
+{
+  "verifiedAt": "2026-12-27T02:08:00Z",
+  "sources": [
+    {
+      "id": "1795",
+      "cardNumber": "hBP07-009",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=1795&view=text",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP07/hBP07-009_U.png",
+      "htmlSha256": "d41ade374bc69ae9b27c9a1cded63c4b93119c2b8256b553182c2cc6a0208a7b",
+      "excerptSha256": "4a6bf44fabb59a7e9877ca5f70e877814868a94a7753d46541ad7c1a4111738c",
+      "bloomLevel": "Debut",
+      "cardType": "Holomen"
+    },
+    {
+      "id": "1919",
+      "cardNumber": "hBP07-009",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=1919&view=text",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP07/hBP07-009_S.png",
+      "htmlSha256": "62c44540ab790a4c21df8f335bef2d051439a58561f72612ad047242a07f9247",
+      "excerptSha256": "6f96f55ca7e4d422256c6fbab8c67fb745cac30ee22c28c95f23e15f6e9e6bf9",
+      "bloomLevel": "Debut",
+      "cardType": "Holomen"
+    },
+    {
+      "id": "2047",
+      "cardNumber": "hBP07-009",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=2047&view=text",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP07/hBP07-009_P.png",
+      "htmlSha256": "055a09f86cdf06294fc4390d2634985d891ad791aa77084bb6ad03b20214ace7",
+      "excerptSha256": "0e89b96040fdeee589b1b3792281daf4a5da5e032a7ce9f5bff7f55ebfe548dd",
+      "bloomLevel": "Debut",
+      "cardType": "Holomen"
+    }
+  ],
+  "correctedField": "skillsJp.cardType",
+  "previous": "ホロ��ン",
+  "corrected": "ホロメン"
+}

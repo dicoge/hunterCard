@@ -11,8 +11,14 @@ export type OpeningClass = 'debut' | '1st' | '2nd' | 'spot' | 'support' | 'unkno
 type OpeningMetadataRow = {cardNumber:string; type?:string; bloomLevel?:string; skillsJp?:{cardType?:string; bloomLevel?:string}};
 export function openingClasses(rows: OpeningMetadataRow[]): Map<string, OpeningClass> {
   const observed = new Map<string, Set<OpeningClass>>();
+  const contradictions = new Set<string>();
   for (const row of rows) {
-    const category = categoryOf(row.skillsJp?.cardType || row.type || '');
+    // A malformed but nonempty skill type must not mask a recognized catalog type.
+    // If both are recognized and disagree, fail closed for the entire card number.
+    const skillCategory = categoryOf(row.skillsJp?.cardType || '');
+    const catalogCategory = categoryOf(row.type || '');
+    if (skillCategory && catalogCategory && skillCategory !== catalogCategory) contradictions.add(row.cardNumber);
+    const category = skillCategory ?? catalogCategory;
     let kind:OpeningClass = 'unknown';
     if(category==='support') kind='support';
     if(category==='holomen'){
@@ -22,7 +28,7 @@ export function openingClasses(rows: OpeningMetadataRow[]): Map<string, OpeningC
     if(!observed.has(row.cardNumber)) observed.set(row.cardNumber,new Set());
     if(kind!=='unknown')observed.get(row.cardNumber)!.add(kind);
   }
-  return new Map([...observed].map(([num,classes])=>[num,classes.size===1?[...classes][0]:'unknown']));
+  return new Map([...observed].map(([num,classes])=>[num,classes.size===1&&!contradictions.has(num)?[...classes][0]:'unknown']));
 }
 
 export type OpeningCopy = {card:DeckCard; kind:OpeningClass};
