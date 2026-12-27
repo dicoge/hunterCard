@@ -93,3 +93,19 @@ assert.deepEqual(chooseWebOverlayRect(v,[{...live,width:0}],stale),stale);
 const freshCrop=mapViewportRectToSource(v,{width:780,height:1688},live);
 assert.equal(freshCrop.y,312);assert.equal(freshCrop.height,938);
 console.log('Live visible viewfinder measurement wins over stale layout snapshot: PASS');
+
+// One missed edge sample from autofocus or specular reflection may intervene.
+// Real public card pixels are still required for each of the three votes.
+const positive=sceneWithCard(samples[1]);
+const flicker=[positive,negative.blank,positive,negative.blank,positive];
+nextFrame=0;
+globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage:()=>{},getImageData:()=>({data:flicker[nextFrame++]})})})};
+resetAutoScan();
+const flickerVideo={};
+assert.deepEqual(flicker.map(()=>analyzeFrameWithStability(flickerVideo,r).isStable),[false,false,false,false,true],'an intermittent reflection must not starve stable auto capture');
+const removal=[positive,positive,negative.blank,negative.blank,positive];nextFrame=0;
+globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage:()=>{},getImageData:()=>({data:removal[nextFrame++]})})})};
+resetAutoScan();
+const removedVideo={};
+assert.deepEqual(removal.map(()=>analyzeFrameWithStability(removedVideo,r).isStable),[false,false,false,false,false],'actual removal discards history');
+console.log('Intermittent boundary loss re-arms only same positive card; actual removal clears streak: PASS');

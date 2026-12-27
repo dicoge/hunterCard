@@ -78,33 +78,54 @@ export function rankLocalPrintingSuggestions(
   return [{card:top,confidence:0,evidence:[LOCAL_ART_EVIDENCE]},...rows.filter(c=>c.card.id!==top.id)];
 }
 
-/** Run number OCR and the local image index concurrently. A very distinct visual
- * match may surface choices immediately, without waiting on a cold OCR worker.
- * It is deliberately NOT a confirmed card and never commits a price or quota. */
+/** Run OCR and local artwork concurrently. A distinct visual match can surface
+ * choices immediately; other evidence-backed visual candidates get a short
+ * window for OCR to corroborate. They are never a confirmed printing. */
 export async function raceLocalEvidence(
   readOcr:(signal:AbortSignal)=>Promise<ScanPresentation|null>,
   readArt:()=>Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]>,
   signal:AbortSignal,
-):Promise<{presentation:ScanPresentation|null;matches:import('./robustArtworkSuggestions').LocalArtworkSuggestion[]}> {
+):Promise<{presentation:ScanPresentation|null;matches:import('./robustArtworkSuggestions').LocalArtworkSuggestion[];conflictingOcr?:ScanPresentation}> {
   const ocrAbort=new AbortController();
   const stop=()=>ocrAbort.abort();
   signal.addEventListener('abort',stop,{once:true});
   if(signal.aborted)stop();
-  const art=readArt().catch(()=>[]);
+  const art=bounded(readArt,signal,6500).catch(()=>[]);
+  let grace:ReturnType<typeof setTimeout>|undefined;
   const ocr=readOcr(ocrAbort.signal).catch(()=>null);
   try {
     const first=await Promise.race([
       ocr.then(presentation=>({kind:'ocr' as const,presentation})),
-      art.then(matches=>matches[0]?.quick?{kind:'art' as const,matches}:new Promise<never>(()=>{})),
+      art.then(matches=>{
+        if(!matches.length)return new Promise<never>(()=>{});
+        if(matches[0]?.quick)return {kind:'art' as const,matches};
+        // Do not wait for the entire OCR/model/network deadline merely to
+        // display a candidate list. OCR that finishes inside this grace still
+        // gets checked against artwork; a late OCR never replaces the list.
+        return new Promise<{kind:'art';matches:typeof matches}>(resolve=>{
+          grace=setTimeout(()=>resolve({kind:'art',matches}),1000);
+        });
+      }),
     ]);
     if(signal.aborted)return{presentation:null,matches:[]};
     if(first.kind==='art'){
       stop();
       return {presentation:null,matches:first.matches};
     }
-    if(first.presentation)return {presentation:first.presentation,matches:[]};
-    return {presentation:null,matches:await art};
+    // An OCR token that exists in the catalogue can still be a different card.
+    // Do not let scheduling (a warm OCR worker vs a cold art index) decide identity.
+    const matches=await art;
+    if(signal.aborted)return {presentation:null,matches:[]};
+    if(first.presentation && first.presentation.kind!=='none'){
+      const number=first.presentation.card.cardNumber.toLowerCase();
+      if(matches.length && !matches.some(m=>m.number.toLowerCase()===number)){
+        return {presentation:null,matches,conflictingOcr:first.presentation};
+      }
+      return {presentation:first.presentation,matches:[]};
+    }
+    return {presentation:null,matches};
   }finally{
+    if(grace)clearTimeout(grace);
     signal.removeEventListener('abort',stop);
     stop();
   }

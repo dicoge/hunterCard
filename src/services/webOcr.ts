@@ -31,7 +31,7 @@ export async function recognizeTextWeb(imageUri: string): Promise<{ text: string
  * hololive 卡牌的卡號固定印在卡片右下角，裁切後送 OCR 可大幅減少雜訊干擾。
  * @returns data URI of the cropped region
  */
-async function cropCardNumberArea(imageUri: string): Promise<string> {
+async function cropCardNumberArea(imageUri: string, bounds?: import('./chromaticRegionalArtwork').ArtworkBounds): Promise<string> {
   const img = await new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
@@ -46,11 +46,21 @@ async function cropCardNumberArea(imageUri: string): Promise<string> {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
 
-  // 裁切區域：底部 20%，左右各裁 10%
-  const cropX = Math.round(w * 0.03);
-  const cropY = Math.round(h * 0.8);
-  const cropW = w - cropX;
-  const cropH = Math.round(h * 0.2);
+  // The camera frame is not necessarily the card. If independently detected
+  // preview geometry describes a plausible complete portrait, read the footer
+  // of that card instead of the bottom of the surrounding background.
+  const b=bounds;
+  const valid=!!b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.x>=0&&b.y>=0
+    &&b.x+b.width<=1.001&&b.y+b.height<=1.001&&b.width*b.height>=.4
+    &&b.width*w/(b.height*h)>=.67&&b.width*w/(b.height*h)<=.79;
+  const x=valid?b!.x:0,y=valid?b!.y:0,bw=valid?b!.width:1,bh=valid?b!.height:1;
+  // A low-resolution preview edge may be a few pixels off. Preserve a little
+  // surrounding margin so an imperfect edge cannot cut the printed number.
+  const cropX=Math.max(0,Math.floor(w*(x+bw*.01-.02)));
+  const cropY=Math.max(0,Math.floor(h*(y+bh*.78-.02)));
+  const right=Math.min(w,Math.ceil(w*(x+bw+.02)));
+  const bottom=Math.min(h,Math.ceil(h*(y+bh+.02)));
+  const cropW=right-cropX,cropH=bottom-cropY;
 
   const scale = Math.min(4, 2048 / Math.max(cropW, cropH));
   canvas.width = Math.max(1, Math.round(cropW * scale));
@@ -83,7 +93,13 @@ let latinIdle: ReturnType<typeof setTimeout> | null = null;
 function getLatinWorker(t: any): Promise<any> {
   if (latinIdle) { clearTimeout(latinIdle); latinIdle=null; }
   if (!latinWorker) {
-    const created=t.createWorker('eng') as Promise<any>;
+    const base=new URL('/ocr-latin-v7/', window.location.origin).href;
+    const created=t.createWorker('eng', t.OEM.LSTM_ONLY, {
+      workerPath:base+'worker.min.js',
+      corePath:base,
+      langPath:base,
+      workerBlobURL:false,
+    }) as Promise<any>;
     latinWorker=created;
     void created.catch(()=>{if(latinWorker===created)latinWorker=null;});
   }
@@ -100,7 +116,7 @@ function releaseLatinWorker(owner: Promise<any>): void {
   if(latinIdle)clearTimeout(latinIdle);
   latinIdle=setTimeout(()=>{if(!latinBusy)disposeLatinWorker(owner);},45000);
 }
-export async function recognizeCardNumber(imageUri: string, language = 'jpn+eng', signal?: AbortSignal): Promise<{ cardId: string | null; rawText: string }> {
+export async function recognizeCardNumber(imageUri: string, language = 'jpn+eng', signal?: AbortSignal, bounds?: import('./chromaticRegionalArtwork').ArtworkBounds): Promise<{ cardId: string | null; rawText: string }> {
   const t = await getTesseract();
 
   if (language === 'eng') {
@@ -115,7 +131,7 @@ export async function recognizeCardNumber(imageUri: string, language = 'jpn+eng'
     let abort:(()=>void)|undefined;
     try {
       const work=async()=>{
-        const cropped=await cropCardNumberArea(imageUri).catch(()=>imageUri);
+        const cropped=await cropCardNumberArea(imageUri,bounds).catch(()=>imageUri);
         if(stopped||signal?.aborted)return {cardId:null,rawText:''};
         owner=getLatinWorker(t);
         worker=await owner;

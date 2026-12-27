@@ -1227,9 +1227,9 @@ export default function ScanScreen({ navigation }: any) {
     if (!LOCAL_FIRST_SCAN) return false;
     roundUsesCloudCredit.current = false;
     setScanningStatus(t('scan_local_recognizing'));
-    const {presentation,matches}=await raceLocalEvidence(
+    const {presentation,matches,conflictingOcr}=await raceLocalEvidence(
       (ocrSignal)=>recognizeLocalScan(uri,{
-        readNumber: async (image) => isWeb ? (await recognizeCardNumber(image, 'eng', ocrSignal)).rawText : performOcr(image),
+        readNumber: async (image) => isWeb ? (await recognizeCardNumber(image, 'eng', ocrSignal, preview?.bounds)).rawText : performOcr(image),
         resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
         matchArtwork: matchLocalArtwork,
       },ocrSignal),
@@ -1259,11 +1259,18 @@ export default function ScanScreen({ navigation }: any) {
         if (options.length + suggestions.length <= 8) suggestions.push(...rankLocalPrintingSuggestions(options, match));
       }
     }
+    // Keep contradictory OCR as an explicitly unverified alternative, never a
+    // committed card/price. Display visual candidates before contradictory OCR.
+    if(conflictingOcr && conflictingOcr.kind!=='none'){
+      const possible=conflictingOcr.kind==='identity'?conflictingOcr.printings:[{card:conflictingOcr.card,confidence:0}];
+      const distinct=possible.filter(c=>!suggestions.some(v=>v.card.id===c.card.id));
+      if(suggestions.length+distinct.length<=8)suggestions.push(...distinct.map(c=>({card:c.card,confidence:0})));
+    }
     setIsProcessingOCR(false);
     setIsScanning(false);
     setScanningStatus('');
     setScanProgress(0);
-    showPresentation({ kind: 'none', reason: 'no_card_number', suggestions, source: 'local_ocr' });
+    showPresentation({ kind: 'none', reason: conflictingOcr?'number_name_conflict':'no_card_number', suggestions, source: 'local_ocr' });
     // showPresentation clears old retries. Keep only the current in-memory photo.
     retryRef.current = photo;
     return true;
