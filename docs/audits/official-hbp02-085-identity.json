@@ -1,0 +1,54 @@
+{
+  "verifiedAt": "2026-12-27T01:09:00Z",
+  "publisherDetailBase": "https://hololive-official-cardgame.com/cardlist/?id=",
+  "fantasy": [
+    {
+      "id": "352",
+      "cardNumber": "hBP02-085",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-085_U.png",
+      "htmlSha256": "9eed4b1f846be7deaeeef9f28f42fe47304a30f971153832b1624f375187b413",
+      "excerptSha256": "eb8884423bb9d92d636f151f2c0832632bea3098ba234aed9ad0feb42cd8feed",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=352&view=text"
+    },
+    {
+      "id": "459",
+      "cardNumber": "hBP02-085",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hBP02-085_S.png",
+      "htmlSha256": "3c5b7ac0297f17717588a96ec8e9d77cbe5bce8e1c3e57c9eb1e772d2d51abc2",
+      "excerptSha256": "4a4878ec9a6ea70c4492ed61b7074e4ee42f8a28cd7fb3178bc7315ae156126c",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=459&view=text"
+    },
+    {
+      "id": "1154",
+      "cardNumber": "hBP02-085",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD09/hBP02-085_U_02.png",
+      "htmlSha256": "06b9821f69c7e7007f06b1311c145104993ac6b3da46eea468949e5e4436145a",
+      "excerptSha256": "61f06f67c031a9654a843dd6391c2546eb9b7db22b63b9fc0a4d4a30e2dc0691",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=1154&view=text"
+    },
+    {
+      "id": "1164",
+      "cardNumber": "hBP02-085",
+      "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP02-085_02_P.png",
+      "htmlSha256": "1f9a28db0c0f5fb6615f947017e83b8467449298b7af1a460473105828f6769f",
+      "excerptSha256": "a67204ad354a2ab278590cc627692c29750ee67ccc17e7c949bad01e4961a476",
+      "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=1164&view=text"
+    }
+  ],
+  "nerissa": {
+    "id": "1373",
+    "cardNumber": "hBP02-065",
+    "imageUrl": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP05/hBP02-085_HR.png",
+    "correctRow": "hBP02-065_hBP05_HR_hBP02-085_HR",
+    "htmlSha256": "d0176abd26b3e1d922e4ccf75e652269bef9bc8cea4c09a51d7884ce3333cbc1",
+    "excerptSha256": "a52268c567920e36cfbcc3899aba4c4d266c2d02b048c65f834e487748ccdd12",
+    "detailUrl": "https://hololive-official-cardgame.com/cardlist/?id=1373&view=text"
+  },
+  "retiredLegacyRow": {
+    "id": "hBP02-085_ent07",
+    "cardNumber": "hBP02-085",
+    "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP05/hBP02-085_HR.png",
+    "sellPrice": null,
+    "reason": "legacy exact source id1373 and URL refer to hBP02-065, not hBP02-085. Retire from catalog; saved legacy keys remain untouched and unresolved."
+  }
+}

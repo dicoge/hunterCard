@@ -239,7 +239,19 @@ function parseCardType(html) {
   return m ? cleanText(m[1]) : '';
 }
 
+// The legacy/manual and daily acquisition paths share one fail-closed check.
+// The printed card number comes from the detail body, never its image basename.
+const PAGE_CARD_NUMBER_RE = /カードナンバー[：:]\s*<span[^>]*>\s*([A-Za-z0-9-]+)\s*<\/span>/;
+export function cardNumberDeclaredOnPage(html, cardNumber) {
+  if (typeof html !== 'string' || typeof cardNumber !== 'string' || !cardNumber) return false;
+  const match = html.match(PAGE_CARD_NUMBER_RE);
+  return !!match && match[1] === cardNumber;
+}
+
 function parseCardPage(html, card) {
+  if (!cardNumberDeclaredOnPage(html, card?.cardNumber)) {
+    throw new Error(`official detail card-number mismatch: expected ${card?.cardNumber || '(missing)'}`);
+  }
   const result = {
     cardNumber: card.cardNumber || '',
     name: card.name || '',
