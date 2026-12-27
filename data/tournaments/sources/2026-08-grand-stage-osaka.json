@@ -12,13 +12,13 @@
     {
       "eventId": "grand-stage-2026-osaka-individual",
       "name": "Grand Stage 2026 大阪 個人戦",
-      "date": null,
+      "date": "2026-08-30",
       "region": "大阪",
       "format": "個人賽",
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/",
       "sourceType": "official-column",
-      "coverageNote": "2026-08-29 至 08-30 舉行；個人賽確切日期未由這篇來源證實。",
+      "coverageNote": "主辦方ホビーステーション公告 WGPロード個人戰與三人團體戰於 2026-08-30 同日舉行；收錄官方開發部公開的入賞牌組樣本，非全體賽果。",
       "decks": [
         {
           "decklogCode": "108R5W",
@@ -173,18 +173,19 @@
           "cardsVerified": true,
           "fetchedAt": "2026-12-26T09:59:48.562Z"
         }
-      ]
+      ],
+      "dateEvidenceUrl": "https://www.hbst.net/wgp26-27osaka/"
     },
     {
       "eventId": "grand-stage-2026-osaka-trio",
       "name": "Grand Stage 2026 大阪 トリオバトル",
-      "date": null,
+      "date": "2026-08-30",
       "region": "大阪",
       "format": "三人團體賽",
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-12/",
       "sourceType": "official-column",
-      "coverageNote": "2026-08-29 至 08-30 舉行；團體賽確切日期未由這篇來源證實。",
+      "coverageNote": "主辦方ホビーステーション公告 WGPロード個人戰與三人團體戰於 2026-08-30 同日舉行；收錄官方開發部公開的入賞牌組樣本，非全體賽果。",
       "decks": [
         {
           "decklogCode": "H2QS8",
@@ -522,7 +523,8 @@
           "cardsVerified": true,
           "fetchedAt": "2026-12-26T09:59:52.336Z"
         }
-      ]
+      ],
+      "dateEvidenceUrl": "https://www.hbst.net/wgp26-27osaka/"
     }
   ]
 }
