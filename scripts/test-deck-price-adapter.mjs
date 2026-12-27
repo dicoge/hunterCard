@@ -30,7 +30,8 @@ import {
   PRICE_CURRENCY, PRICE_SOURCE,
 } from '../src/utils/deckCardData.ts';
 import { computeGap, resolveExactPrice } from '../src/utils/deckRules.ts';
-import { buildSourcePrintings, printingFromLabel, isPlainPrinting } from '../src/utils/printingIdentity.ts';
+import { resolveLowCostVariant } from '../src/utils/deckVariants.ts';
+import { buildSourcePrintings, printingFromLabel, isPlainPrinting, deckPrintingRank } from '../src/utils/printingIdentity.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -498,6 +499,31 @@ test('future single official unquoted card has one stable printing, not a duplic
   const now=adaptCardNumber([row]);assert.equal(now.cards.length,1);assert.equal(now.cards[0].printing,officialDeckToken(row));assert.equal(now.priceRecords.length,0);
   const quote={...row,sellPrice:100,yuyuName:'新カード',yuyuImage:'https://card.yuyu-tei.jp/hocg/100_140/hbp99/10001.jpg',prices:[{name:'新カード',sellPrice:100,imageUrl:'https://card.yuyu-tei.jp/hocg/100_140/hbp99/10001.jpg'}]};
   const later=adaptCardNumber([quote]);assert.equal(later.cards.length,1);assert.equal(later.cards[0].printing,now.cards[0].printing);assert.equal(later.priceRecords[0].version,now.cards[0].printing);
+});
+
+test('new same-rarity official alternate keeps stable ownership but ranks by proven parallel listing', () => {
+  const rows = RAW_CARDS.filter(r => r.cardNumber === 'hBP01-032');
+  const base = rows.find(r => r.sourceProduct === 'hBP01' && r.rarity === 'C');
+  const alt = rows.find(r => r.sourceProduct === 'hBP10' && r.rarity === 'C');
+  assert.ok(base && alt && base.officialImage !== alt.officialImage);
+  const quote = (r, name, amount, image) => ({ ...r, yuyuName: name, yuyuImage: image, sellPrice: amount, prices: [{name, sellPrice: amount, imageUrl: image}] });
+  const original = quote(base, base.name, 120, 'https://card.yuyu-tei.jp/hocg/100_140/hbp01/10045.jpg');
+  const noQuote = {...alt, yuyuName:'', yuyuImage:'', sellPrice:null, prices:[]};
+  const first = adaptCardNumber([original, noQuote]);
+  const stable = first.cards.find(c => c.officialSourceId === alt.id);
+  assert.ok(stable && stable.printing === officialDeckToken(alt));
+  const listed = quote(noQuote, alt.name + '(パラレル/hBP10)', 50, 'https://card.yuyu-tei.jp/hocg/100_140/hbp10/10213.jpg');
+  const next = adaptCardNumber([original, listed]);
+  const exact = next.cards.find(c => c.officialSourceId === alt.id);
+  assert.equal(exact.printing, stable.printing, 'ownership key remains unchanged after first quotation');
+  assert.equal(deckPrintingRank(exact), 'PARALLEL/HBP10');
+  assert.equal(isPlainPrinting(deckPrintingRank(exact)), false);
+  assert.equal(resolveExactPrice(exact.cardNumber, exact.printing, next.priceRecords).price, 50);
+  assert.equal(exact.exactImageUrl, alt.officialImage);
+  const chosen = resolveLowCostVariant(next.cards, next.priceRecords);
+  assert.equal(chosen.printing, 'BASE', 'cheaper alternate must not become default over original');
+  assert.equal(resolveExactPrice(chosen.cardNumber, chosen.printing, next.priceRecords).price, 120);
+  assert.equal(resolveLowCostVariant(next.cards.slice().reverse(), next.priceRecords).printing, 'BASE');
 });
 
 console.log(`\nDIC-1013 deck price adapter: ${passed} tests passed`);

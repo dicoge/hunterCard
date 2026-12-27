@@ -104,8 +104,9 @@ console.log(
 //
 // The small tolerance absorbs genuine churn — a listing selling out legitimately
 // drops a row — without absorbing a purge.
-const PRICED_ROWS_BASELINE = 2529;
-const PRICED_CARDNUMBERS_BASELINE = 1288;
+// Dec 27 verified recovery: 2,771 priced rows / 1,412 card numbers.
+const PRICED_ROWS_BASELINE = 2771;
+const PRICED_CARDNUMBERS_BASELINE = 1412;
 const EROSION_TOLERANCE = 0.02; // 2%
 const rowsFloor = Math.floor(PRICED_ROWS_BASELINE * (1 - EROSION_TOLERANCE));
 const numbersFloor = Math.floor(PRICED_CARDNUMBERS_BASELINE * (1 - EROSION_TOLERANCE));
@@ -201,9 +202,10 @@ check(
 
   // The defect the ratchet exists for is NOT a total blanking — it is quiet
   // erosion. Replay the real 08-29 → 09-02 drop (1,885 → 1,547 priced rows,
-  // an 18% loss) against today's catalog and prove the ratchet trips on it.
+  // an 18% loss) against the pinned healthy baseline and prove the ratchet trips on it.
+  // Do not make a future coverage improvement fail a mutation.
   // The old floor of 500 passed this, which is exactly why it was replaced.
-  const erodedRows = Math.round(withSellPrice.length * (1547 / 1885));
+  const erodedRows = Math.round(PRICED_ROWS_BASELINE * (1547 / 1885));
   check(
     'mutation: replaying the observed 08-29 → 09-02 erosion (-18% priced rows) trips the ratchet',
     erodedRows < rowsFloor,
@@ -217,8 +219,9 @@ check(
 
   // Losing every priced printing for a set of cardNumbers — the 55-cardNumber
   // regression PM measured — must trip the cardNumber ratchet too.
-  const doomed = new Set([...pricedCardNumbers].slice(0, 60));
-  const survivors = new Set([...pricedCardNumbers].filter((n) => !doomed.has(n)));
+  const baseline = Array.from({ length: PRICED_CARDNUMBERS_BASELINE }, (_, i) => `fixture-${i}`);
+  const doomed = new Set(baseline.slice(0, 60));
+  const survivors = new Set(baseline.filter((n) => !doomed.has(n)));
   check(
     'mutation: dropping 60 priced cardNumbers trips the cardNumber ratchet',
     survivors.size < numbersFloor,

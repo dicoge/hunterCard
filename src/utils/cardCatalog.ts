@@ -10,7 +10,7 @@
 // node, the same way deckRules / deckVariants are.
 
 import type { DeckCard } from './deckRules';
-import { isPlainPrinting } from './printingIdentity';
+import { isPlainPrinting, deckPrintingRank } from './printingIdentity';
 import type { VariantGroup } from './deckVariants';
 
 /** Player-facing card class. `main` in deck terms splits into the two classes a
@@ -332,10 +332,10 @@ export function hasActiveFilters(criteria: PickerCriteria): boolean {
 
 function matchesParallel(variants: DeckCard[], mode: ParallelMode): boolean {
   if (mode === 'all') return true;
-  const hasParallel = variants.some((v) => !isPlainPrinting(v.printing));
+  const hasParallel = variants.some((v) => !isPlainPrinting(deckPrintingRank(v)));
   if (mode === 'hasParallel') return hasParallel;
   if (mode === 'noParallel') return !hasParallel;
-  return variants.some((v) => isPlainPrinting(v.printing));
+  return variants.some((v) => isPlainPrinting(deckPrintingRank(v)));
 }
 
 function matchesQuery(

@@ -52,7 +52,7 @@
 import type { DeckEntry, TournamentEvent, DeckCardRef } from '../types/tournament';
 import { duplicateSlotsWithinZone, isReadableVersion } from './tournamentReport';
 import { resolveLowCostVariant } from './deckVariants';
-import { isPlainPrinting } from './printingIdentity';
+import { isPlainPrinting, deckPrintingRank } from './printingIdentity';
 import {
   RULES,
   eligibleZone,
@@ -244,7 +244,7 @@ function unresolvedCard(entries: DeckCard[], sourceVersion: string | null | unde
 function ordinaryDefault(candidate: DeckCard | null | undefined, zone: DeckZone): DeckCard | null {
   if (!candidate) return null;
   if (candidate.unresolvedPrinting === true) return null;
-  if (!isPlainPrinting(candidate.printing)) return null;
+  if (!isPlainPrinting(deckPrintingRank(candidate))) return null;
   if (eligibleZone(candidate) !== zone) return null;
   return candidate;
 }
