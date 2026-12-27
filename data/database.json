@@ -1,6 +1,6 @@
 {
   "lastUpdated": "2026-12-25T18:25:23.871Z",
-  "totalCards": 4270,
+  "totalCards": 4269,
   "source": "hunterCard unified database",
   "cards": {
     "hBD24-007_ent07": {
@@ -69814,43 +69814,17 @@
       },
       "skillsJp": {
         "cardNumber": "hBP02-085",
-        "name": "ネリッサ・レイヴンクロフト",
-        "cardType": "ホロメン",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "Hiya darlings!",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "このホロメンに赤エールが付いている時、このアーツ+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "エクストラ",
-            "effect": "このホロメンはデッキに何枚でも入れられる"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "サポート・イベント・LIMITED",
+        "color": "",
+        "abilityText": "このカードは、自分の手札がこのカードを含まずに6枚以下でなければ使えない。\n\n自分のデッキの上から4枚を見る。その中から、#3期生を持つホロメンを好きな枚数公開し、公開したホロメンを手札に加える。そして残ったカードを好きな順でデッキの下に戻す。\n\nLIMITED:ターンに1枚しか使えない。"
       },
       "skillsZh": {
         "cardNumber": "hBP02-085",
-        "name": "涅莉莎·雷文克羅夫特",
-        "cardType": "成員",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "嗨，親愛的！",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "這個成員上附有紅色應援時，這個招式+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "額外",
-            "effect": "這個成員可以在牌組中放入任意張數"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "支援·事件·LIMITED",
+        "color": "",
+        "abilityText": "此卡必須在自己手牌不含此卡為6張以下時才能使用。\n\n查看自己牌組上方4張。從中公開任意張數持有#3期生的成員，將公開的成員加入手牌。然後將剩餘的卡牌以任意順序放回牌組下方。\n\nLIMITED:每回合只能使用1張。"
       },
       "nameZh": "HOLOLIVE FANTASY",
       "sellQuoteRetained": true
@@ -69989,43 +69963,17 @@
       },
       "skillsJp": {
         "cardNumber": "hBP02-085",
-        "name": "ネリッサ・レイヴンクロフト",
-        "cardType": "ホロメン",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "Hiya darlings!",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "このホロメンに赤エールが付いている時、このアーツ+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "エクストラ",
-            "effect": "このホロメンはデッキに何枚でも入れられる"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "サポート・イベント・LIMITED",
+        "color": "",
+        "abilityText": "このカードは、自分の手札がこのカードを含まずに6枚以下でなければ使えない。\n\n自分のデッキの上から4枚を見る。その中から、#3期生を持つホロメンを好きな枚数公開し、公開したホロメンを手札に加える。そして残ったカードを好きな順でデッキの下に戻す。\n\nLIMITED:ターンに1枚しか使えない。"
       },
       "skillsZh": {
         "cardNumber": "hBP02-085",
-        "name": "涅莉莎·雷文克羅夫特",
-        "cardType": "成員",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "嗨，親愛的！",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "這個成員上附有紅色應援時，這個招式+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "額外",
-            "effect": "這個成員可以在牌組中放入任意張數"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "支援·事件·LIMITED",
+        "color": "",
+        "abilityText": "此卡必須在自己手牌不含此卡為6張以下時才能使用。\n\n查看自己牌組上方4張。從中公開任意張數持有#3期生的成員，將公開的成員加入手牌。然後將剩餘的卡牌以任意順序放回牌組下方。\n\nLIMITED:每回合只能使用1張。"
       },
       "nameZh": "HOLOLIVE FANTASY",
       "buyPriceHistory": {
@@ -70122,143 +70070,20 @@
       },
       "skillsJp": {
         "cardNumber": "hBP02-085",
-        "name": "ネリッサ・レイヴンクロフト",
-        "cardType": "ホロメン",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "Hiya darlings!",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "このホロメンに赤エールが付いている時、このアーツ+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "エクストラ",
-            "effect": "このホロメンはデッキに何枚でも入れられる"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "サポート・イベント・LIMITED",
+        "color": "",
+        "abilityText": "このカードは、自分の手札がこのカードを含まずに6枚以下でなければ使えない。\n\n自分のデッキの上から4枚を見る。その中から、#3期生を持つホロメンを好きな枚数公開し、公開したホロメンを手札に加える。そして残ったカードを好きな順でデッキの下に戻す。\n\nLIMITED:ターンに1枚しか使えない。"
       },
       "skillsZh": {
         "cardNumber": "hBP02-085",
-        "name": "涅莉莎·雷文克羅夫特",
-        "cardType": "成員",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "嗨，親愛的！",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "這個成員上附有紅色應援時，這個招式+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "額外",
-            "effect": "這個成員可以在牌組中放入任意張數"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "支援·事件·LIMITED",
+        "color": "",
+        "abilityText": "此卡必須在自己手牌不含此卡為6張以下時才能使用。\n\n查看自己牌組上方4張。從中公開任意張數持有#3期生的成員，將公開的成員加入手牌。然後將剩餘的卡牌以任意順序放回牌組下方。\n\nLIMITED:每回合只能使用1張。"
       },
       "nameZh": "HOLOLIVE FANTASY",
       "sellQuoteRetained": true
-    },
-    "hBP02-085_ent07": {
-      "id": "hBP02-085_ent07",
-      "cardNumber": "hBP02-085",
-      "name": "ネリッサ・レイヴンクロフト",
-      "type": "Holomen",
-      "color": "purple",
-      "rarity": "HR",
-      "series": "ent07",
-      "sourceProduct": "ent07",
-      "sourceProductName": "",
-      "sourceProductText": "",
-      "sellPrice": null,
-      "yuyuName": "",
-      "yuyuImage": "",
-      "prices": [],
-      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP05/hBP02-085_HR.png",
-      "localImage": "/images/hBP02-085.jpg",
-      "hp": "",
-      "life": "",
-      "arts": "",
-      "bloomLevel": "",
-      "timestamp": "",
-      "_rawPricesArchive": [],
-      "ytStats": {
-        "subscriberCount": 1030000,
-        "totalViewCount": 144353896,
-        "date": "2026-10-03",
-        "channelId": "UC_sFNM0z0MWm9A6WlKPuMMg",
-        "source": "youtube_about_ssr",
-        "parser": "ytInitialData.aboutChannelViewModel/v1",
-        "fetchedAt": "2026-10-03T12:04:58.850Z",
-        "subscriberDate": "2026-10-03",
-        "viewChannelId": "UC_sFNM0z0MWm9A6WlKPuMMg",
-        "viewSource": "youtube_about_ssr",
-        "viewParser": "ytInitialData.aboutChannelViewModel/v1",
-        "viewFetchedAt": "2026-10-03T12:04:58.850Z",
-        "subscriberGrowth_1d": null,
-        "subscriberGrowth_7d": null,
-        "subscriberGrowth_15d": null,
-        "subscriberGrowth_30d": 10000,
-        "viewCount_1d": null,
-        "viewCount_7d": 720829,
-        "viewCount_15d": 2214070,
-        "viewCount_30d": 5884849,
-        "newsCount": 0,
-        "newsPositive": 0,
-        "newsNegative": 0,
-        "growth_1d": null,
-        "growth_7d": null,
-        "growth_15d": null,
-        "growth_30d": 10000,
-        "viewCount_daily": null,
-        "viewCount_weekly": 720829,
-        "viewCount_monthly": 5884849
-      },
-      "skillsJp": {
-        "cardNumber": "hBP02-085",
-        "name": "ネリッサ・レイヴンクロフト",
-        "cardType": "ホロメン",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "Hiya darlings!",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "このホロメンに赤エールが付いている時、このアーツ+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "エクストラ",
-            "effect": "このホロメンはデッキに何枚でも入れられる"
-          }
-        ]
-      },
-      "skillsZh": {
-        "cardNumber": "hBP02-085",
-        "name": "涅莉莎·雷文克羅夫特",
-        "cardType": "成員",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "嗨，親愛的！",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "這個成員上附有紅色應援時，這個招式+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "額外",
-            "effect": "這個成員可以在牌組中放入任意張數"
-          }
-        ]
-      },
-      "nameZh": "涅莉莎·雷文克羅夫特"
     },
     "hBP02-085_hPR_P_hBP02-085_02_P": {
       "id": "hBP02-085_hPR_P_hBP02-085_02_P",
@@ -70285,43 +70110,17 @@
       "_rawPricesArchive": [],
       "skillsJp": {
         "cardNumber": "hBP02-085",
-        "name": "ネリッサ・レイヴンクロフト",
-        "cardType": "ホロメン",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "Hiya darlings!",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "このホロメンに赤エールが付いている時、このアーツ+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "エクストラ",
-            "effect": "このホロメンはデッキに何枚でも入れられる"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "サポート・イベント・LIMITED",
+        "color": "",
+        "abilityText": "このカードは、自分の手札がこのカードを含まずに6枚以下でなければ使えない。\n\n自分のデッキの上から4枚を見る。その中から、#3期生を持つホロメンを好きな枚数公開し、公開したホロメンを手札に加える。そして残ったカードを好きな順でデッキの下に戻す。\n\nLIMITED:ターンに1枚しか使えない。"
       },
       "skillsZh": {
         "cardNumber": "hBP02-085",
-        "name": "涅莉莎·雷文克羅夫特",
-        "cardType": "成員",
-        "color": "紫",
-        "arts": [
-          {
-            "name": "嗨，親愛的！",
-            "cost": "◇",
-            "damage": "30+",
-            "effect": "這個成員上附有紅色應援時，這個招式+10。"
-          }
-        ],
-        "keywords": [
-          {
-            "label": "額外",
-            "effect": "這個成員可以在牌組中放入任意張數"
-          }
-        ]
+        "name": "HOLOLIVE FANTASY",
+        "cardType": "支援·事件·LIMITED",
+        "color": "",
+        "abilityText": "此卡必須在自己手牌不含此卡為6張以下時才能使用。\n\n查看自己牌組上方4張。從中公開任意張數持有#3期生的成員，將公開的成員加入手牌。然後將剩餘的卡牌以任意順序放回牌組下方。\n\nLIMITED:每回合只能使用1張。"
       },
       "nameZh": "HOLOLIVE FANTASY"
     },
