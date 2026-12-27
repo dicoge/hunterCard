@@ -1,0 +1,17 @@
+{
+  "cardId": "hBP10-019_hBP10_SR_hBP10-019_SR",
+  "cardNumber": "hBP10-019",
+  "name": "轟はじめ",
+  "records": [
+    {
+      "date": "2026-12-27",
+      "price": 500,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-019_hBP10_SR_hBP10-019_SR",
+      "sourceProduct": "hBP10"
+    }
+  ],
+  "lastUpdated": "2026-12-27T14:05:14.125Z",
+  "nameZh": "轟一"
+}
