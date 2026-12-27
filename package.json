@@ -188,7 +188,7 @@
     "test:scan-pen-parity": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-web-render.mjs scripts/test-dic1427-scan-pen-parity.mjs",
     "test:login-pen-parity": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-web-render.mjs scripts/test-dic1427-login-pen-parity.mjs",
     "test:hub-pen-parity": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-web-render.mjs scripts/test-dic1427-hub-pen-parity.mjs",
-    "test:opening-hand": "node --import ./scripts/register-web-render.mjs scripts/test-opening-hand.mjs",
+    "test:opening-hand": "node --import ./scripts/register-web-render.mjs scripts/test-opening-hand.mjs && node --import ./scripts/register-web-render.mjs scripts/test-opening-watame-identity.mjs",
     "test:tournament-explore": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/test-tournament-explore.mjs",
     "test:deck-transfer": "node --import ./scripts/register-web-render.mjs scripts/test-deck-transfer.mjs",
     "test:deck-list-flow": "node --import ./scripts/register-web-render.mjs scripts/test-deck-list-flow.mjs",
