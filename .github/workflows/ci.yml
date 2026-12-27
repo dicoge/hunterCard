@@ -787,6 +787,9 @@ jobs:
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-exposure
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 
+      - name: Verify real mobile guest deck imports and official copy-limit validation
+        run: node --experimental-strip-types --import ./scripts/register-web-render.mjs scripts/verify-deck-copy-rules.mjs
+
       - name: Check for console.log statements
         run: |
           CONSOLE_LOGS=$(grep -r "console.log" src/ --include="*.ts" --include="*.tsx" || true)
