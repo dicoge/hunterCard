@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP01-123_hBP01_C_hBP01-123_C_02",
       "sourceProduct": "hBP01"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP01-123_hBP01_C_hBP01-123_C_02",
+      "sourceProduct": "hBP01"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:13.902Z",
+  "lastUpdated": "2026-12-28T12:07:05.464Z",
   "nameZh": "野兔同盟"
 }

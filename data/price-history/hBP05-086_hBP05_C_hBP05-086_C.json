@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP05-086_hBP05_C_hBP05-086_C",
       "sourceProduct": "hBP05"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP05-086_hBP05_C_hBP05-086_C",
+      "sourceProduct": "hBP05"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.021Z",
+  "lastUpdated": "2026-12-28T12:07:06.535Z",
   "nameZh": "Cilus"
 }

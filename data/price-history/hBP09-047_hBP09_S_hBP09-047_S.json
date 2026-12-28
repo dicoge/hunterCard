@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP09-047_hBP09_S_hBP09-047_S",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-047_hBP09_S_hBP09-047_S",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.101Z",
+  "lastUpdated": "2026-12-28T12:07:07.304Z",
   "nameZh": "霸子·貝爾茲"
 }

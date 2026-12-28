@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP01-104_hSD16_C_hBP01-104_04_C",
       "sourceProduct": "hSD16"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 500,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP01-104_hSD16_C_hBP01-104_04_C",
+      "sourceProduct": "hSD16"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:13.897Z",
+  "lastUpdated": "2026-12-28T12:07:05.445Z",
   "nameZh": "普通電腦"
 }

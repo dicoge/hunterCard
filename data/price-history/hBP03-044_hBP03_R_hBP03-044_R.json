@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP03-044_hBP03_R_hBP03-044_R",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-044_hBP03_R_hBP03-044_R",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:13.952Z",
+  "lastUpdated": "2026-12-28T12:07:05.827Z",
   "nameZh": "星街彗星"
 }

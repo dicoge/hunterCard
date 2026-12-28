@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP06-081_hBP06_SR_hBP06-081_SR",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-081_hBP06_SR_hBP06-081_SR",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.040Z",
+  "lastUpdated": "2026-12-28T12:07:06.701Z",
   "nameZh": "大空昴"
 }

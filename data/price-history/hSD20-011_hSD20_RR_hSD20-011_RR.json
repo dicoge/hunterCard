@@ -146,8 +146,16 @@
       "currency": "JPY",
       "cardId": "hSD20-011_hSD20_RR_hSD20-011_RR",
       "sourceProduct": "hSD20"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD20-011_hSD20_RR_hSD20-011_RR",
+      "sourceProduct": "hSD20"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.179Z",
+  "lastUpdated": "2026-12-28T12:07:07.911Z",
   "nameZh": "宙科索比亞"
 }
