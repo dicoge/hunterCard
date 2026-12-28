@@ -521998,16 +521998,7 @@
         "viewCount_daily": null,
         "viewCount_weekly": 128473,
         "viewCount_monthly": 730326
-      },
-      "buyPriorSource": [
-        {
-          "sourceKey": "hBP09-079-S",
-          "token": "S",
-          "price": 200,
-          "source": "fullahead",
-          "timestamp": "2026-12-27T14:05:25.813Z"
-        }
-      ]
+      }
     },
     "hEB01-022_hSS01_SR_hEB01-022_SR_02": {
       "id": "hEB01-022_hSS01_SR_hEB01-022_SR_02",
