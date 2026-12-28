@@ -300,13 +300,14 @@ export function computeCoverage(events: TournamentEvent[]): CoverageInfo {
     (n, e) => n + e.decks.filter((d) => d.rank != null).length,
     0,
   );
+  const completeDecks = events.reduce((n, e) => n + e.decks.filter((d) => d.cardsVerified === true).length, 0);
   return {
     knownEvents: events.length,
     // The real number of events held is not published anywhere → unknown.
     totalEvents: null,
     observedDecks,
     rankedDecks,
-    note: `本月僅收錄 ${events.length} 場的公開精選牌組（共 ${observedDecks} 副，其中 ${rankedDecks} 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。`,
+    note: `本月收錄 ${events.length} 場、${observedDecks} 筆公開樣本（${rankedDecks} 筆有名次、${completeDecks} 副完整牌表）。賽事總場數未公開，涵蓋率無法計算完整母體。`,
   };
 }
 

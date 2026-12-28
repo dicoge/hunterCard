@@ -228,6 +228,9 @@ test('coverage never fabricates the event universe (totalEvents null)', () => {
   assert.equal(cov.totalEvents, null); // unknown universe, never invented
   assert.equal(cov.observedDecks, 1);
   assert.equal(cov.rankedDecks, 1);
+  assert.match(cov.note, /1 筆公開樣本（1 筆有名次、0 副完整牌表）/);
+  const withComplete = { ...events[0], decks: [...events[0].decks, { ...events[0].decks[0], deckId: 'complete', rank: null, cardsVerified: true }] };
+  assert.match(computeCoverage([withComplete]).note, /2 筆公開樣本（1 筆有名次、1 副完整牌表）/);
 });
 
 // ── Incremental merge + source-failure preservation ─────────────────────────

@@ -33624,7 +33624,7 @@
       "oshi": "儒烏風亭らでん",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33636,7 +33636,7 @@
       "oshi": "儒烏風亭らでん",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33648,7 +33648,7 @@
       "oshi": "儒烏風亭らでん",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33660,7 +33660,7 @@
       "oshi": "一条莉々華",
       "rank": 2,
       "rankLabel": "2位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33672,7 +33672,7 @@
       "oshi": "儒烏風亭らでん",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33684,7 +33684,7 @@
       "oshi": "風真いろは",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33696,7 +33696,7 @@
       "oshi": "一条莉々華",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33708,7 +33708,7 @@
       "oshi": "宝鐘マリン",
       "rank": 3,
       "rankLabel": "3位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33720,7 +33720,7 @@
       "oshi": "常闇トワ",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33732,7 +33732,7 @@
       "oshi": "輪堂千速",
       "rank": 2,
       "rankLabel": "2位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     },
     {
       "archetypeId": null,
@@ -33744,7 +33744,7 @@
       "oshi": "こぼ・かなえる",
       "rank": 1,
       "rankLabel": "1位",
-      "sourceReportHash": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a"
+      "sourceReportHash": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889"
     }
   ],
   "excludedIncompleteDecks": [
@@ -34419,7 +34419,7 @@
   ],
   "inputReports": [
     {
-      "contentSha256": "88aeb91992ba28fca0ce846e6ec70ac94561d07b9c80b767986eb92448a1568a",
+      "contentSha256": "eb165a7e81c389569c57742d61381ea0ed6cb424865455354fc326035275b889",
       "file": "2026-12.json",
       "generatedAt": "2026-12-28T01:13:22.343Z",
       "month": "2026-12"

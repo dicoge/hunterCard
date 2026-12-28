@@ -15,6 +15,7 @@ import { COLORS } from '../constants';
 import { PALETTE, SEMANTIC, CATEGORY_COLORS } from '../theme/tokensV2';
 import { openUrl } from '../utils/openUrl';
 import { tournamentDataUrl } from '../utils/tournamentDataUrl';
+import { computeCoverage } from '../utils/tournamentReport';
 import { useTranslation } from '../i18n';
 import { useBreakpoint } from '../hooks/useBreakpoint';
 import type {
@@ -874,7 +875,7 @@ export default function TournamentReportScreen() {
                   </Text>
                   {reports.map((r) => (
                     <Text key={r.month} style={styles.coverageNote}>
-                      {r.month}：{language === 'zh' ? r.coverage.note : t('tournament_coverage_note_generic')}
+                      {r.month}：{language === 'zh' ? computeCoverage(r.events).note : t('tournament_coverage_note_generic')}
                     </Text>
                   ))}
                   <View style={styles.statRow}>
