@@ -145,7 +145,10 @@ const SPECIAL_URLS = {
 // entry. The nearest product, ohc04 "オフィシャルホロカコレクション-2nd Anniversary-", lists
 // 52 cardNumbers (a superset of hCS02's 7), so its identity with hCS02 is not proven; hCS02
 // printings ship unpriced (fail-closed, no borrowed price) until a matching page is confirmed.
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
+// hSS01 (Christmas Special Set 2026): official product is confirmed, but no
+// exact-print Yuyu product page was verified on 2026-12-28. Keep this source
+// unmapped pending evidence rather than guessing a page or borrowing sibling prices.
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01', 'hSS01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.
