@@ -117,6 +117,9 @@ export function runCompletenessGate(repo = defaultRepo) {
   assert.ok(products.length > 0, 'data/official/_meta.json must contain dynamic product discovery results');
 
   const productCodes = new Set(products.map((p) => p.code));
+  if (Array.isArray(meta.discoveredSeries)) {
+    assert.deepEqual([...new Set(meta.discoveredSeries)].sort(), [...productCodes].sort(), 'all discovered official series must be ingested before publication; partial --only snapshots cannot pass');
+  }
   const officialBySignature = new Map();
   const officialFailures = [];
   let officialTotal = 0;

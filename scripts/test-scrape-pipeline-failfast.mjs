@@ -263,7 +263,7 @@ const MALFORMED_DB = '{ "cards": { truncated mid-write';
  * generate-native-database.mjs records its invocation so we can prove it never runs.
  */
 const PIPELINE_STUBS = [
-  'scrape-official-cards.js', 'scrape-yt-stats.js', 'scrape-news-sentiment.js',
+  'scrape-official-cards.js', 'enrich-official-effects.mjs', 'scrape-yt-stats.js', 'scrape-news-sentiment.js',
   'build-database.js', 'scrape-yt-subscribers.js', 'trend-analysis.js',
   'send-push-alerts.js', 'scrape-torecolo-buy.js', 'scrape-fullahead-buy.js',
   'generate-native-database.mjs',

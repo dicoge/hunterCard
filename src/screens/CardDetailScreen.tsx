@@ -513,6 +513,7 @@ export default function CardDetailScreen({ route, navigation }: any) {
                     {t('card_detail_set_original', { title: setLabel.original })}
                   </Text>
                 ) : null}
+                {card.artwork ? <Text style={styles.heroSetOriginal} numberOfLines={2} testID="card-detail-artwork-series">{card.artwork.series} · {preferredLanguage === 'zh' ? card.artwork.campaignZh : card.artwork.campaignJp}</Text> : null}
                 <View style={styles.heroBadges}>
                   {canonicalColorIds.map((colorId, i) => (
                     <View key={`c${colorId}`} style={styles.heroBadge} testID={`card-detail-badge-color-${colorId}`}>

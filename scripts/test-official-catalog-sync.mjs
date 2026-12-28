@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoverExpansionsFromHtml, parseCardsFromHtml } from './scrape-official-cards.js';
+import { campaignLinks, campaignSamples, reconcileCampaignSamples } from './audit-official-campaign-cards.mjs';
+import { applyOfficialArtworkLabels } from './lib/official-artwork-labels.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(__dirname, '..');
@@ -13,6 +15,10 @@ const selectFixture = `
   <option value="">指定なし</option>
   <option value="selehGS26">【使用可能カード】hGS 2026 大阪 セレクションロード</option>
   <option value="hEB01">エクストラブースター サマー・ホログラム</option>
+  <option value="hSS01">クリスマススペシャルセット2026</option>
+  <option value="hFuture27">Future official product</option>
+  <option value="sele10">【使用可能カード】セレクションカップ</option>
+  <option value="format2027">【使用可能カード】special format</option>
 </select>`;
 
 // DIC-1192: the official colourless icon is texticon/type_null.png (alt "◇"); it must map
@@ -30,8 +36,17 @@ const selectFixture = `
 }
 
 const discovered = discoverExpansionsFromHtml(selectFixture);
-assert.deepStrictEqual(discovered.map((e) => e.code), ['hEB01'], 'discovery must include hEB01 and exclude legality label selehGS26');
+assert.deepStrictEqual(discovered.map((e) => e.code), ['hEB01','hSS01','hFuture27'], 'all official safe product options, including new prefixes, must be discovered while legality filters are not products');
 
+assert.throws(()=>discoverExpansionsFromHtml('<select name="expansion_name"><option value="../unknown">Unexpected selector</option></select>'), /unrecognized official expansion/);
+const yellFixture = '<li><a href="/cardlist/?id=3201&expansion=hPR&view=text"><img src="/wp-content/images/cardlist/hPR/hY05-015_P.png"><p class="number">hY05-015</p><p class="name">紫エール</p><dl><dt>カードタイプ</dt><dd>エール</dd><dt>レアリティ</dt><dd>P</dd><dt>収録商品</dt><dd>PRカード</dd></dl></a></li>';
+assert.equal(parseCardsFromHtml(yellFixture,'hPR')[0].color,'purple','Yell exact official name supplies missing list color');
+const campaignUrl='https://hololive-official-cardgame.com/news_detail/camp_cheer/';
+assert.deepEqual(campaignLinks('<a href="/news/post/camp_cheer/">campaign</a><a href="https://evil.example/news/post/x/">no</a>'),[campaignUrl]);
+const samples=campaignSamples('<img src="../../images/news_detail/camp_cheer/hY05-015_P_sample.png"><img src="https://evil.example/images/news_detail/camp_cheer/hY05-015_P_sample.png">', 'https://hololive-official-cardgame.com/news_detail/camp_cheer/');
+assert.equal(samples.length,1);
+assert.equal(reconcileCampaignSamples(samples,parseCardsFromHtml(yellFixture,'hPR'))[0].status,'catalogued');
+assert.equal(reconcileCampaignSamples(samples,[])[0].status,'not-yet-catalogued');
 const lazyPageFixture = `
 <li class="ex-item"><a href="/cardlist/?id=2525&%2Fcardlist%2Fcardsearch_ex=&expansion=hEB01&view=text">
 <div class="img w100"><img src="/wp-content/images/cardlist/hEB01/hBP01-081_RR_02.png" alt="星街すいせい"></div>
@@ -106,12 +121,30 @@ assert.strictEqual(auditHEB01.missingCount, 0);
   const { addDiscoveredOfficialSeriesNames } = await import('./sync-official-catalog-to-database.mjs');
   const result = addDiscoveredOfficialSeriesNames({ seriesStats: [
     { code: 'hBP99', name: 'ブースターパック 新パック' },
+    { code: 'hSS01', name: 'クリスマススペシャルセット2026' },
+    { code: 'hFuture27', name: 'Future set' },
     { code: 'hBP01', name: 'Do not overwrite' },
     { code: '__proto__', name: 'Not a product' },
   ] }, { hBP01: '原有名稱' });
-  assert.deepEqual(result, { hBP01: '原有名稱', hBP99: '新パック' });
+  assert.deepEqual(result, { hBP01: '原有名稱', hBP99: '新パック', hSS01: 'クリスマススペシャルセット2026', hFuture27: 'Future set' });
 }
 
+const labels=JSON.parse(fs.readFileSync(path.join(repo,'data/official-artwork-labels.json'),'utf8'));
+for(const [id,label] of Object.entries(labels)){
+ const row=db.cards[id];
+ assert.ok(row&&row.officialImage===label.officialImage&&row.artwork?.characterJp===label.characterJp,id);
+ assert.equal(row.skillsJp.name,row.name,'art character must not rename gameplay rules');
+}
+const badArt={...db.cards['hY05-015_hPR_P_hY05-015_P'],officialImage:'https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/other.png'};
+applyOfficialArtworkLabels({[badArt.id]:badArt},labels);
+assert.equal(badArt.artwork,undefined,'must never attach character to a sibling or mismatched image');
+const yellColors={白:'white',赤:'red',緑:'green',青:'blue',紫:'purple',黄:'yellow'};
+for(const row of Object.values(db.cards).filter(r=>r.type==='Yell')){
+ const color=yellColors[row.skillsJp?.color]; assert.ok(color&&row.color===color,row.id+' incorrectly colored');
+}
+const christmas=Object.values(db.cards).filter(r=>r.sourceProduct==='hSS01');
+assert.deepEqual(christmas.map(r=>r.cardNumber).sort(),['hBP07-065','hBP09-079','hEB01-022']);
+assert.ok(christmas.every(r=>r.rarity==='SR'&&r.officialImage.includes('/hSS01/')&&r.skillsZh&&r.nameZh));
 const missingNameZh = Object.values(db.cards || {}).filter((c) => !c.nameZh);
 assert.deepStrictEqual(missingNameZh.map((c) => `${c.id}:${c.name}`), [], 'database must fail closed instead of shipping empty Traditional-Chinese names');
 

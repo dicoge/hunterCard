@@ -219,6 +219,7 @@ const stepUses = steps.map((s) => s.uses ?? '').filter(Boolean);
 // The DIC-1167 pipeline stays in place as ordered, distinct steps.
 const REQUIRED_PIPELINE_COMMANDS = [
   'scripts/scrape-official-cards.js',
+  'scripts/audit-official-campaign-cards.mjs',
   // DIC-1468: skill-text acquisition for newly discovered cardNumbers. Without
   // this step the pipeline ingests new printings and then fails its own
   // completeness gate on the rows it just added.
@@ -259,6 +260,7 @@ const EXPECTED_SYNC_PATHS = [
   'data/local-art-robust-index.json',
   'public/data/database.json',
   'docs/audits/official-catalog-audit.json',
+  'docs/audits/official-campaign-discovery.json',
   'docs/audits/official-production-lag-state.json',
 ];
 for (const p of EXPECTED_SYNC_PATHS) {

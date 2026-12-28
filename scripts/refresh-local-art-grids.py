@@ -17,6 +17,7 @@ p.add_argument('--output',required=True,type=pathlib.Path,help='staged complete 
 p.add_argument('--dry-run',action='store_true',help='list selected URLs, no network')
 p.add_argument('--auto',action='store_true',help='prioritize newly added canonical official printings, then missing card numbers; bounded batch')
 p.add_argument('--queue-output',type=pathlib.Path,help='stage remaining new-print URL queue; auto only')
+p.add_argument('--exact-source',action='append',default=[],help='prioritize an exact canonical official image URL, bounded by --limit')
 p.add_argument('--resume',type=pathlib.Path,help='previous staged manifest, preserves successful rows')
 args=p.parse_args()
 existing=ROOT/'data/official-art-grid-sample.json'
@@ -78,6 +79,10 @@ def add_source(n,source):
     seen_sources.add(source)
     selected.append(dict(number=rows[0][1]['cardNumber'],source=source,ids=sorted(i for i,_ in rows)))
 pending_new=[]
+for source in args.exact_source:
+    candidates=[n for n,rows in groups.items() if any(c['officialImage']==source for _,c in rows)]
+    if len(candidates)!=1: raise ValueError('exact source is not an unambiguous canonical official URL: '+source)
+    add_source(candidates[0],source)
 if args.auto:
     # The workflow checks out main then modifies the canonical JSON in place.
     # Any newly introduced official image is highest priority, including a

@@ -59,6 +59,7 @@ export const SYNC_PATHS = Object.freeze([
   'data/local-art-robust-index.json',
   'public/data/database.json',
   'docs/audits/official-catalog-audit.json',
+  'docs/audits/official-campaign-discovery.json',
   'docs/audits/official-production-lag-state.json',
 ]);
 

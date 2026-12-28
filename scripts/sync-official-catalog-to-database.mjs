@@ -11,6 +11,8 @@ import {
   restoreBuyQuotes,
 } from './lib/preserve-market-fields.js';
 import { printingId, imageSuffix } from './lib/printing-identity.js';
+import { isOfficialProductCode } from './scrape-official-cards.js';
+import { applyOfficialArtworkLabels, normalizeVerifiedYellColors } from './lib/official-artwork-labels.mjs';
 import { capturePriorBuySources } from './lib/buy-source-cache.js';
 import { broadcastYtStats } from './lib/yt-stats-fanout.js';
 import {
@@ -308,6 +310,8 @@ export function syncOfficialCatalogToDatabase({
   // current then pre-sync rows). Runs before pruning so a to-be-pruned row can
   // still serve as the proven seed for its member's surviving printings.
   const ytStatsBroadcast = broadcastYtStats(db.cards, previousCards);
+  normalizeVerifiedYellColors(db.cards);
+  applyOfficialArtworkLabels(db.cards);
 
   // DIC-1511: every upserted row is rebuilt from `toDatabaseCard`, which has no
   // `buyPriceHistory`, and `applyPreservedMarketFields` only carries yuyu sell
@@ -414,7 +418,7 @@ export function syncOfficialCatalogToDatabase({
 export function addDiscoveredOfficialSeriesNames(meta, displayNames) {
   const next = { ...displayNames };
   for (const { code, name } of meta.seriesStats ?? []) {
-    if (typeof code !== 'string' || !/^h[A-Za-z]{1,4}\d{0,3}$/.test(code) ||
+    if (typeof code !== 'string' || !isOfficialProductCode(code) ||
         typeof name !== 'string' || !name.trim() || Object.hasOwn(next, code)) continue;
     const source = name.trim().replace(/^【[^】]*】/u, '').trim();
     const booster = source.match(/^ブースターパック「(.+)」$/u) || source.match(/^ブースターパック\s+(.+)$/u);

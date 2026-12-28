@@ -17,6 +17,8 @@ import https from 'https';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { addZhNames } from './add-zh-names.js';
+import { applyOfficialArtworkLabels, normalizeVerifiedYellColors } from './lib/official-artwork-labels.mjs';
+import { addDiscoveredOfficialSeriesNames } from './sync-official-catalog-to-database.mjs';
 import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 import { computeGrowthDeltas } from './lib/yt-growth.js';
 import { canonicalVariantKey, normalizeRarityCode } from './lib/variant-key.js';
@@ -3248,6 +3250,19 @@ async function buildDatabase() {
   // Step 7: Merge VTuber YouTube stats (subscriber/view counts + growth) (DIC-249)
   console.log('\n── Step 7: Merge VTuber YouTube stats ──');
   mergeYtStats(database);
+
+  // Attach reviewed art identity only to exact official printings after names/skills.
+  normalizeVerifiedYellColors(database.cards);
+  applyOfficialArtworkLabels(database.cards);
+  const seriesPath = path.join(DATA_DIR, 'series-names.json');
+  const officialMetaPath = path.join(OFFICIAL_DIR, '_meta.json');
+  if (fs.existsSync(seriesPath) && fs.existsSync(officialMetaPath)) {
+    const current = JSON.parse(fs.readFileSync(seriesPath, 'utf8'));
+    const updated = addDiscoveredOfficialSeriesNames(JSON.parse(fs.readFileSync(officialMetaPath, 'utf8')), current);
+    if (Object.keys(updated).length !== Object.keys(current).length) {
+      writeJsonAtomic(seriesPath, Object.fromEntries(Object.entries(updated).sort(([a],[b]) => a.localeCompare(b))));
+    }
+  }
 
   // Re-write database.json with priceHistory + preserved buyPriceHistory included
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(database, null, 2)}\n`);

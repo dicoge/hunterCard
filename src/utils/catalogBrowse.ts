@@ -68,7 +68,7 @@ function rowIndex(row: CardRecord): BrowseRow {
     categories: identity.category === 'mascot' ? ['support', 'mascot'] : identity.category ? [identity.category] : [], stages: identity.stage ? [identity.stage] : [],
     supportTypes, effectTypes,
   };
-  const names = [row.name, row.nameZh, row.skillsJp?.name, row.skillsZh?.name]
+  const names = [row.name, row.nameZh, row.skillsJp?.name, row.skillsZh?.name, row.artwork?.characterJp, row.artwork?.characterZh, row.artwork?.characterEn]
     .filter((name): name is string => typeof name === 'string' && !!name);
   const expandedNames = [...new Set(names.flatMap((name) => [name, ...(memberAliases.get(compact(normalize(name))) ?? [])]))];
   const nameFields = expandedNames.flatMap((name) => [normalize(name), compact(normalize(name))]);
@@ -78,7 +78,7 @@ function rowIndex(row: CardRecord): BrowseRow {
     ...colors.flatMap((key) => [key, ...(COLOR_NAMES[key] ?? [])]),
     ...supportTypes.flatMap((key) => [key, ...(SUPPORT_NAMES[key] ?? [])]),
     ...stringLeaves(row.skillsJp), ...stringLeaves(row.skillsZh), ...stringLeaves(row.effects),
-    row.arts, ...nameFields,
+    row.arts, row.artwork?.series, row.artwork?.campaignJp, row.artwork?.campaignZh, ...nameFields,
   ].map(normalize).filter(Boolean).join('\n');
   return { row, facets, text, names: nameFields };
 }
@@ -99,7 +99,7 @@ function matchesQuery(entry: BrowseRow, raw: string) {
   // ability that merely references another card.
   const cardNumber = query.match(/^([a-z]+\d+)[\s-]?(\d{3})$/);
   if (cardNumber) return number.replace(/-/g, '') === cardNumber[1] + cardNumber[2];
-  if (/^h(?:bp|sd|eb|co|pc|ys|wf|cs|bd)\d+$|^hpr$/i.test(query)) {
+  if (/^h[a-z]{1,12}\d+[a-z0-9]*$|^hpr$/i.test(query)) {
     return entry.facets.series.some((series) => normalize(series) === query) || number.startsWith(query + '-');
   }
   const compactQuery = compact(query);
@@ -112,7 +112,7 @@ function matchesQuery(entry: BrowseRow, raw: string) {
 export function catalogNameRank(row: CardRecord, raw: string): number {
   const query = compact(normalize(raw));
   if (!query) return 1;
-  const names = [row.name, row.nameZh, row.skillsJp?.name, row.skillsZh?.name]
+  const names = [row.name, row.nameZh, row.skillsJp?.name, row.skillsZh?.name, row.artwork?.characterJp, row.artwork?.characterZh, row.artwork?.characterEn]
     .filter((name): name is string => typeof name === 'string' && !!name);
   const aliases = names.flatMap((name) => [name, ...(memberAliases.get(compact(normalize(name))) ?? [])])
     .map((name) => compact(normalize(name)));

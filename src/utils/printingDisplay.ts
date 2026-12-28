@@ -55,6 +55,7 @@ export function printingDisplayLabel(listingName: unknown, language: DisplayLang
 
 // Longest first so ライブスタートデッキ is not read as スタートデッキ.
 const ZH_PRODUCT_TYPES: Array<[string, string]> = [
+  ['クリスマススペシャルセット', '聖誕特別套組'],
   ['オフィシャルホロカコレクション', '官方收藏集'],
   ['ライブスタートデッキ', 'Live 起始牌組'],
   ['スタートエールセット', '起始應援組'],
@@ -74,6 +75,7 @@ const ZH_CODE_FAMILY: Array<[RegExp, (n: number) => string]> = [
   [/^hYS(\d+)$/, () => '起始應援組'],
   [/^h(?:CO|PC)(\d+)$/, () => '官方收藏集'],
   [/^hWF(\d+)$/, () => '雙層威化餅贈卡'],
+  [/^hSS(\d+)$/, () => '特別套組'],
   [/^hPR$/, () => 'PR 宣傳卡'],
 ];
 
