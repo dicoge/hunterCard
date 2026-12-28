@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "month": "2026-11",
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2026-12-28T01:13:58.870Z",
   "source": {
     "name": "hololive OFFICIAL CARD GAME — イチ推し！デッキ紹介 vol.18",
     "url": "https://hololive-official-cardgame.com/news/post/deck-showcase_vol-18/",
@@ -12,7 +12,7 @@
     "totalEvents": null,
     "observedDecks": 19,
     "rankedDecks": 15,
-    "note": "本月僅收錄 2 場的公開精選牌組（共 19 副，其中 15 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
+    "note": "本月收錄 2 場、19 筆公開樣本（15 筆有名次、19 副完整牌表）。賽事總場數未公開，涵蓋率無法計算完整母體。"
   },
   "events": [
     {
@@ -25,7 +25,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/",
       "sourceType": "official-column",
-      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。",
+      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。 官方 vol.18 另附個人賽預選主推使用率圖（hBP09環境），並非此處上位名次或完整牌組採用率；未公開確切分母，不併入統計。 原圖Mio卡號標示有疑點，未採計數值。",
       "decks": [
         {
           "deckId": "decklog:QTS6U",
@@ -150,7 +150,7 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:1ZP888",
@@ -301,7 +301,7 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:1D27GU",
@@ -462,7 +462,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:1A0VFE",
@@ -533,7 +533,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:E5S9J",
@@ -688,7 +688,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:2524TW",
@@ -819,7 +819,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:169FYC",
@@ -956,7 +956,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:T06Q0",
@@ -1135,10 +1135,10 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-28T01:13:58.870Z"
     },
     {
       "eventId": "wgp2026-tokyo-trio",
@@ -1150,7 +1150,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/",
       "sourceType": "official-column",
-      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。",
+      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。 官方 vol.18 另附三人賽預選主推使用率圖（hBP09環境），並非此處上位名次或完整牌組採用率；未公開確切分母，不併入統計。",
       "decks": [
         {
           "deckId": "decklog:1D6JF2",
@@ -1293,7 +1293,7 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:13QKA8",
@@ -1450,7 +1450,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:BEBEC",
@@ -1593,7 +1593,7 @@
           ],
           "cardsVerified": true,
           "coverage": "featured",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:2P5112",
@@ -1754,7 +1754,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:QFKCQ",
@@ -1879,7 +1879,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:PRTRS",
@@ -2004,7 +2004,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:MJ9YQ",
@@ -2153,7 +2153,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:1XWLKJ",
@@ -2290,7 +2290,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:1L9R8C",
@@ -2415,7 +2415,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:M4ZVE",
@@ -2546,7 +2546,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         },
         {
           "deckId": "decklog:163VTE",
@@ -2695,10 +2695,10 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-26T09:58:57.204Z"
+          "fetchedAt": "2026-12-28T01:13:58.870Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2026-12-28T01:13:58.870Z"
     }
   ],
   "archetypeShare": [

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-12",
+  "publishedDate": "2026-12-27",
+  "liveDecklog": true,
+  "source": {
+    "name": "ブシナビ — 大会結果発表",
+    "url": "https://www.bushi-navi.com/event/result/list",
+    "disclaimer": "官方公開賽果樣本，不代表全部名次或全體參賽者；不儲存會員 ID，完整牌組只採原始公開、與名次主推相符的登錄牌表。"
+  },
+  "events": [
+    {
+      "eventId": "bushi-navi-1844594",
+      "name": "【ホロカ】ブルームカップ「白銀ノエル」（2026年12月開催） / オレタン福岡天神店",
+      "nameZh": "Bloom Cup 白銀諾艾爾（福岡 OreTan 天神店）",
+      "date": "2026-12-27",
+      "region": "福岡",
+      "format": "Standard",
+      "entrants": 39,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+      "sourceType": "bushi-navi",
+      "coverageNote": "原始賽果實到39人、公開前8名主推；冠軍登錄牌組 1CHD2Y 已核對主推與完整1/50/20張。第2至8名具公開排名，未確認可用完整牌表。登錄版本不代表實際出賽實物稀有度。",
+      "decks": [
+        {
+          "decklogCode": "1CHD2Y",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-004",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-020",
+              "version": "HR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-033",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-046",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-047",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-048",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-050",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-051",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-052",
+              "version": "UR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-090",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-101",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-093",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-094",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-087",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-094",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-014",
+              "version": "SY",
+              "count": 2
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-018",
+              "version": "P",
+              "count": 18
+            }
+          ]
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "鷹嶺ルイ",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}
