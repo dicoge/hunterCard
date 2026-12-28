@@ -42,6 +42,7 @@ env:
     data/price-rejections.json
     public/data/database.json
     docs/audits/official-catalog-audit.json
+    docs/audits/official-campaign-discovery.json
     docs/audits/official-production-lag-state.json
 
 jobs:
@@ -78,6 +79,9 @@ jobs:
       # production-lag state + alerts.
       - name: Sync official catalog
         run: node scripts/scrape-official-cards.js --check-production=https://holohunter.dicoge.com/data/database.json --report-production-lag
+
+      - name: Audit official campaign card announcements
+        run: node scripts/audit-official-campaign-cards.mjs || echo "::warning::Official campaign announcement audit unavailable; retain previous evidence."
 
       # DIC-1468: acquire skill text for cardNumbers the step above just
       # discovered. Without this the pipeline ingests brand-new printings and

@@ -49,6 +49,7 @@ export interface CardRecord {
   cardNumber?: string;
   color: string; localImage?: string; officialImage?: string; sourceProduct?: string;
   physicalPrinting?: string;
+  artwork?: { characterJp: string; characterZh: string; characterEn: string; series: string; campaignJp: string; campaignZh: string; sourceUrl: string };
   sellPrice?: number | null; buyPrice?: number | null; yuyuName?: string; yuyuImage?: string;
   prices?: {
     name: string; sellPrice: number | null; rarity: string; buyPrice?: number | null;
@@ -79,6 +80,7 @@ export interface CardResult {
   id: string; name: string; type: string; grade: string; rarity: string; sourceRarity: string;
   colors: string[]; colorNames: string[]; series: string[]; seriesNames: string[];
   tags: string[]; cardNumber: string; imageUrl: string;
+  artwork?: CardRecord['artwork'];
   yuyuUrl: string; carousellUrl: string; officialUrl: string;
   yuyuPrice?: number | null;
   /** Official artwork that has no displayable exact quote. Never carries a price. */
@@ -222,7 +224,7 @@ export function toCanonicalCardRecord(
 
   return stripDisabledCardFields({
     id,
-    name,
+    name: c.artwork ? `${name}（${c.artwork.characterJp}）` : name,
     cardNumber,
     type: normalized.category || '',
     grade: normalized.stage || '',
@@ -247,6 +249,7 @@ export function toCanonicalCardRecord(
     priceHistory: c.priceHistory || {},
     yuyuImage: c.yuyuImage || '',
     officialImage: c.officialImage || '',
+    artwork: c.artwork,
     localImage: c.localImage || '',
     effects: c.effects || [],
     hp: c.hp || '',
@@ -254,9 +257,9 @@ export function toCanonicalCardRecord(
     arts: c.arts || '',
     skillsJp: (c as any).skillsJp,
     skillsZh: (c as any).skillsZh,
-    searchKeywords: [c.name || '', '', ''],
+    searchKeywords: [c.artwork ? `${c.name}（${c.artwork.characterJp}）` : c.name || '', c.artwork?.characterZh || '', c.artwork?.characterEn || ''],
     tags: [],
-    nameZh: c.nameZh || '',
+    nameZh: c.artwork && c.nameZh ? `${c.nameZh}（${c.artwork.characterZh}）` : c.nameZh || '',
     yuyuUrl: `https://yuyu-tei.jp/sell/hocg/s/search?search_word=${encodeURIComponent(cardNumber)}`,
     carousellUrl: '',
     officialUrl: `https://hololive-official-cardgame.com/cardlist/?keyword=${encodeURIComponent(cardNumber)}&view=image`,

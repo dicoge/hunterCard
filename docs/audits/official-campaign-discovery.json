@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "articles": [
+    "https://hololive-official-cardgame.com/news_detail/camp_repost_glory-echo/",
+    "https://hololive-official-cardgame.com/news_detail/camp_repost_2611/",
+    "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+    "https://hololive-official-cardgame.com/news_detail/camp_repost_kyoko-mera/",
+    "https://hololive-official-cardgame.com/news_detail/camp_repost_volume-vortex/",
+    "https://hololive-official-cardgame.com/news_detail/camp_repost_summer-hologram/"
+  ],
+  "results": [
+    {
+      "number": "hY01-018",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY01-018_P_sample.png",
+      "basename": "hY01-018_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY01-018_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY01-019",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY01-019_P_sample.png",
+      "basename": "hY01-019_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY01-019_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY01-020",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY01-020_P_sample.png",
+      "basename": "hY01-020_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY01-020_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY01-021",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY01-021_P_sample.png",
+      "basename": "hY01-021_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY01-021_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY03-021",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY03-021_P_sample.png",
+      "basename": "hY03-021_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY03-021_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY03-022",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY03-022_P_sample.png",
+      "basename": "hY03-022_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY03-022_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY04-018",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY04-018_P_sample.png",
+      "basename": "hY04-018_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY04-018_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY04-019",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY04-019_P_sample.png",
+      "basename": "hY04-019_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY04-019_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY04-020",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY04-020_P_sample.png",
+      "basename": "hY04-020_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY04-020_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY05-015",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY05-015_P_sample.png",
+      "basename": "hY05-015_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY05-015_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY06-015",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY06-015_P_sample.png",
+      "basename": "hY06-015_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY06-015_P.png",
+      "status": "catalogued"
+    },
+    {
+      "number": "hY06-016",
+      "rarity": "P",
+      "sampleUrl": "https://hololive-official-cardgame.com/images/news_detail/camp_cheer/hY06-016_P_sample.png",
+      "basename": "hY06-016_P.png",
+      "articleUrl": "https://hololive-official-cardgame.com/news_detail/camp_cheer/",
+      "officialImage": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hY06-016_P.png",
+      "status": "catalogued"
+    }
+  ]
+}

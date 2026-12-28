@@ -76,4 +76,19 @@ for (const code of ['hCO02', 'hCO03']) {
 }
 console.log('  ✓ hCO02 / hCO03: page-less, no guessed page, no sibling-reprint price ingested');
 
+// The newly discovered official Christmas set is a distinct catalog product.
+// An unverified merchant product route must not prevent catalog publication
+// or imply any of the three SR reprints has the sibling's quote.
+assert.ok(NO_PAGE_SERIES.has('hSS01'), 'hSS01 has no verified exact-print Yuyu page yet');
+assert.ok(!byName.has('hSS01'), 'do not guess a Yuyu URL');
+const christmas = Object.values(db.cards).filter((c) => c.series === 'hSS01');
+assert.deepEqual(christmas.map(c => c.cardNumber).sort(), ['hBP07-065', 'hBP09-079', 'hEB01-022']);
+for (const c of christmas) {
+  assert.equal(c.rarity, 'SR');
+  assert.equal(c.sellPrice ?? null, null, `${c.id}: no sibling sale price`);
+  assert.equal(c.buyPrice ?? null, null, `${c.id}: no sibling buy price`);
+  assert.deepEqual(c.prices ?? [], [], `${c.id}: no sibling listing`);
+}
+console.log('  ✓ hSS01: 3 official SR printings, no unverified merchant URL or borrowed price');
+
 console.log('\n✅ yuyu series pages OK');

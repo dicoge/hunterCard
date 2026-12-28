@@ -122,3 +122,19 @@ for(const photo of promoPhotos){
  }
 }
 console.log('Real public new promo references: hBP10-036 now recovered; same-number different P artwork selectable; old ¥420/new unquoted; incomplete gallery neutral: PASS');
+
+// Owner-reported Spotlight Laplus cheer: use a downsample of the actual
+// publisher art, never the owner's private photograph. The older index has
+// no reference; a verified dynamic index must place the correct number first.
+const spotlight=JSON.parse(fs.readFileSync('scripts/fixtures/local-art-spotlight-laplus.json','utf8'));
+const spotlightPhoto={width:spotlight.width,height:spotlight.height,pixels:Uint8Array.from(inflateSync(Buffer.from(spotlight.rgbaZlib,'base64')))};
+applyArtworkIndex({...bundled,entries:bundled.entries.filter(r=>r[0]!==spotlight.number)},'prior-spotlight-gallery');
+assert.ok(!localArtworkSuggestions(spotlightPhoto).some(x=>x.number===spotlight.number));
+applyArtworkIndex(bundled,'updated-spotlight-gallery');
+const spotlightMatches=localArtworkSuggestions(spotlightPhoto);
+assert.equal(spotlightMatches[0]?.number,spotlight.number);
+assert.ok(spotlightMatches[0]?.officialArtUrls.includes(spotlight.sourceUrl));
+const artworkLabels=JSON.parse(fs.readFileSync('data/official-artwork-labels.json','utf8'));
+for(const l of Object.values(artworkLabels))assert.ok(bundled.entries.some(r=>r[0]===l.cardNumber&&r[1]==='official:'+l.officialImage),l.cardNumber);
+for(const row of Object.values(db.cards).filter(r=>r.sourceProduct==='hSS01'))assert.ok(bundled.entries.some(r=>r[0]===row.cardNumber&&r[1]==='official:'+row.officialImage),row.id);
+console.log('Spotlight official art now ranks Laplus first and all 12 campaign/3 Christmas printings have source-backed refs: PASS');

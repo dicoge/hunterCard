@@ -158,6 +158,10 @@ function makeSandbox() {
     'data/trends/placeholder.json',
     'data/buy-prices/placeholder.json',
     'data/series-names.json',
+    // Official discovery now enriches rules before building and stages both
+    // existing source/translation artifacts. Mirror those tracked paths.
+    'data/effects-jp.json',
+    'data/effects-zh.json',
     'data/yt-stats-history.json',
     'public/data/database.json',
     'docs/audits/official-catalog-audit.json',
@@ -211,6 +215,12 @@ if [[ " $* " == *"console.log(s.size)"* ]]; then
   done
   [ -n "$dbPath" ] && [ -f "$dbPath" ] && ${REAL_NODE} "$COUNT_HELPER_PATH" "$dbPath"
   exit 0
+fi
+if [[ " $* " == *"enrich-official-effects.mjs"* ]]; then
+  # Simulate newly reviewed source/effect artifacts in the disposable checkout.
+  # The isolated commit must include them, not just the regenerated catalog.
+  printf '%s\n' '{"hSMP-001":{"name":"source fixture"}}' > data/effects-jp.json
+  printf '%s\n' '{"hSMP-001":{"name":"translation fixture"}}' > data/effects-zh.json
 fi
 if [[ " $* " == *"build-database.js"* ]]; then
   # DIC-1472 mutation sensor: the real build imports puppeteer + cheerio. A
@@ -453,6 +463,8 @@ function assertNoNodeModulesStagedOrCommitted(sandbox, lines) {
       `artifact commit ${sha} must not contain node_modules paths; got:\n${files.join('\n')}`,
     );
     assert.ok(files.includes('data/database.json'), `artifact commit ${sha} must carry the managed db artifact`);
+    assert.ok(files.includes('data/effects-jp.json'), `artifact commit ${sha} must carry new Japanese source effects`);
+    assert.ok(files.includes('data/effects-zh.json'), `artifact commit ${sha} must carry reviewed Traditional Chinese effects`);
   }
 }
 

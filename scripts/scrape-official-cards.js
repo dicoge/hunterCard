@@ -110,10 +110,12 @@ function parseMaxPage(html) {
   return m ? Number.parseInt(m[1], 10) : 1;
 }
 
-function isProductExpansion(code) {
-  // The official select also contains legality labels (for example selehGS26).
-  // Product expansions are the sourceProduct values that should become printings.
-  return /^h(?:BP|SD|YS|PR|PC|CS|CO|WF|EB)\d*/i.test(code) || /^ent\d+$/i.test(code);
+export function isOfficialProductCode(code) {
+  // The publisher can introduce new product prefixes (e.g. hSS01). Treat
+  // every safe selector value as a candidate, except explicit legality
+  // selectors. Scraping/audit must prove its product and count; never silently
+  // discard a new series because its prefix wasn't known when we shipped.
+  return /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(code) && !/^sele/i.test(code);
 }
 
 export function discoverExpansionsFromHtml(html) {
@@ -128,7 +130,8 @@ export function discoverExpansionsFromHtml(html) {
     const name = stripTags(m[2]);
     if (!code || seen.has(code)) continue;
     seen.add(code);
-    if (!isProductExpansion(code)) continue;
+    if (/^sele/i.test(code) || /【使用可能カード】/.test(name)) continue;
+    if (!isOfficialProductCode(code) || !name) throw new Error(`unrecognized official expansion option: ${code}`);
     expansions.push({ code, name });
   }
   if (!expansions.length) throw new Error('official expansion discovery returned 0 product expansions');
@@ -191,13 +194,17 @@ export function parseCardsFromHtml(html, fallbackExpansion) {
     const detail = parseInfo(block, 'info_Detail');
     const cardTypeJp = info['カードタイプ'] || '';
     const sourceProductText = info['収録商品'] || '';
+    // The publisher's list omits the color detail for Yell, but its official
+    // name is exactly <color>エール. Never mark these as colorless.
+    const yellNameColor = cardTypeJp === 'エール' ? name.match(/^([白赤緑青紫黄])エール$/u)?.[1] : undefined;
+    const sourceColor = yellNameColor ? COLOR_MAP[yellNameColor] : (detail['色'] || 'colorless');
     cards.push({
       id,
       cardNumber,
       name,
       cardType: TYPE_MAP[cardTypeJp] || cardTypeJp,
       cardTypeJp,
-      color: detail['色'] || 'colorless',
+      color: sourceColor,
       rarity: info['レアリティ'] || '',
       expansion,
       series: expansion,
@@ -243,6 +250,7 @@ function auditExpansion(expansion, cards, expected) {
   const missing = [];
   const required = ['id', 'cardNumber', 'name', 'cardType', 'rarity', 'imageUrl', 'sourceProduct'];
   for (const card of cards) {
+    if (card.sourceProduct !== expansion.code) missing.push({ cardNumber: card.cardNumber || card.id, id: card.id, field: `sourceProduct mismatch: ${card.sourceProduct}` });
     for (const field of required) {
       if (!card[field]) missing.push({ cardNumber: card.cardNumber || card.id || '(unknown)', id: card.id || '', field });
     }

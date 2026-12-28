@@ -17,6 +17,8 @@ import https from 'https';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { addZhNames } from './add-zh-names.js';
+import { applyOfficialArtworkLabels, normalizeVerifiedYellColors } from './lib/official-artwork-labels.mjs';
+import { addDiscoveredOfficialSeriesNames } from './sync-official-catalog-to-database.mjs';
 import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
 import { computeGrowthDeltas } from './lib/yt-growth.js';
 import { canonicalVariantKey, normalizeRarityCode } from './lib/variant-key.js';
@@ -143,7 +145,10 @@ const SPECIAL_URLS = {
 // entry. The nearest product, ohc04 "オフィシャルホロカコレクション-2nd Anniversary-", lists
 // 52 cardNumbers (a superset of hCS02's 7), so its identity with hCS02 is not proven; hCS02
 // printings ship unpriced (fail-closed, no borrowed price) until a matching page is confirmed.
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
+// hSS01 (Christmas Special Set 2026): official product is confirmed, but no
+// exact-print Yuyu product page was verified on 2026-12-28. Keep this source
+// unmapped pending evidence rather than guessing a page or borrowing sibling prices.
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01', 'hSS01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.
@@ -3248,6 +3253,19 @@ async function buildDatabase() {
   // Step 7: Merge VTuber YouTube stats (subscriber/view counts + growth) (DIC-249)
   console.log('\n── Step 7: Merge VTuber YouTube stats ──');
   mergeYtStats(database);
+
+  // Attach reviewed art identity only to exact official printings after names/skills.
+  normalizeVerifiedYellColors(database.cards);
+  applyOfficialArtworkLabels(database.cards);
+  const seriesPath = path.join(DATA_DIR, 'series-names.json');
+  const officialMetaPath = path.join(OFFICIAL_DIR, '_meta.json');
+  if (fs.existsSync(seriesPath) && fs.existsSync(officialMetaPath)) {
+    const current = JSON.parse(fs.readFileSync(seriesPath, 'utf8'));
+    const updated = addDiscoveredOfficialSeriesNames(JSON.parse(fs.readFileSync(officialMetaPath, 'utf8')), current);
+    if (Object.keys(updated).length !== Object.keys(current).length) {
+      writeJsonAtomic(seriesPath, Object.fromEntries(Object.entries(updated).sort(([a],[b]) => a.localeCompare(b))));
+    }
+  }
 
   // Re-write database.json with priceHistory + preserved buyPriceHistory included
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(database, null, 2)}\n`);

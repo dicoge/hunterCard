@@ -36,7 +36,10 @@ const SPECIAL_URLS = {
 // Sibling listings cannot leak in: yuyuEntryMatchesOfficial requires the listing's
 // sourceSeries to equal the printing's own product.
 // hCS02: see build-database.js (2026-11-30, no confirmed yuyu-tei page).
-const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01']);
+// hSS01 (Christmas Special Set 2026): official product is confirmed, but no
+// exact-print Yuyu product page was verified on 2026-12-28. Keep this source
+// unmapped pending evidence rather than guessing a page or borrowing sibling prices.
+const NO_PAGE_SERIES = new Set(['hCO01', 'hCO02', 'hCO03', 'hCS02', 'hWF01', 'hSS01']);
 
 /**
  * Generate series page list from database.json, replacing hardcoded SERIES_PAGES.

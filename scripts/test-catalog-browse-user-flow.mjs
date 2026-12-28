@@ -54,6 +54,25 @@ check('Traditional Chinese, Japanese and existing English member aliases all fin
   assert.equal(searchCards(database, 'Takane Lui', nameMap)[0].name, '鷹嶺ルイ', 'direct named card before rule references');
   for (const query of ['櫻巫女', 'さくらみこ', 'Sakura Miko']) includesNumber(query, 'hBP03-029');
 });
+check('Spotlight twelve official promo illustrations are findable by art series and card character', () => {
+  const set = matchedCatalogRows(database, 'Spotlight', { categories: new Set(['yell']), rarities: new Set(['P']) });
+  assert.equal(set.length,12);
+  for(const query of ['拉普拉斯','ラプラス・ダークネス','La+ Darknesss']) {
+    const match=matchedCatalogRows(database,query,{categories:new Set(['yell']),colors:new Set(['purple'])});
+    assert.ok(match.some(r=>r.cardNumber==='hY05-015'));
+  }
+  const card=searchCards(database,'hY05-015',nameMap,{colors:new Set(['purple'])})[0];
+  assert.equal(card.id,'hY05-015_hPR_P_hY05-015_P');
+  assert.equal(card.nameZh,'紫色應援（拉普拉斯·達克尼斯）');
+  assert.ok(card.imageUrl.endsWith('/hPR/hY05-015_P.png'));
+  assert.ok(card.artwork?.series.includes('Spotlight'));
+  assert.equal(searchCards(database,'hY05-015',nameMap,{colors:new Set(['colorless'])}).length,0);
+});
+check('new official hSS01 product is searchable as three exact unpriced Christmas printings', () => {
+  const hits=searchCards(database,'hSS01',nameMap);
+  assert.equal(hits.length,3);
+  for(const c of hits){assert.ok(c.imageUrl.includes('/hSS01/'));assert.equal(c.sourceRarity,'SR');assert.equal(database.cards[c.id].sellPrice,null);}
+});
 check('exact card number does not match a different row merely referencing the number', () => {
   for (const q of ['ｈＢＰ１０－０６６', 'hBP10066']) assert.deepEqual([...unique(matchedCatalogRows(database, q))], ['hBP10-066']);
 });
