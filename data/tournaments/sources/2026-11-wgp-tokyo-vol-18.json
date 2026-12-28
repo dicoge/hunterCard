@@ -19,7 +19,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/",
       "sourceType": "official-column",
-      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。",
+      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。 官方 vol.18 另附個人賽預選主推使用率圖（hBP09環境），並非此處上位名次或完整牌組採用率；未公開確切分母，不併入統計。 原圖Mio卡號標示有疑點，未採計數值。",
       "decks": [
         {
           "decklogCode": "QTS6U",
@@ -1107,7 +1107,13 @@
           "cardsVerified": true,
           "fetchedAt": "2026-12-26T10:00:15.185Z"
         }
-      ]
+      ],
+      "preliminaryUsageSource": {
+        "articleUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-18/",
+        "chartUrl": "https://hololive-official-cardgame.com/images/news_detail/deck-showcase_vol-18/img_column02.jpg",
+        "metric": "preliminary-round oshi usage; not ranked-deck adoption",
+        "format": "individual"
+      }
     },
     {
       "eventId": "wgp2026-tokyo-trio",
@@ -1119,7 +1125,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news_detail/report_wgp26-27_tokyo/",
       "sourceType": "official-column",
-      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。",
+      "coverageNote": "主辦方公布個人賽及三人賽冠軍，補充官方 vol.18 精選入賞者；各賽制參賽人數未知，冠軍記錄為各組別或隊員牌組。 官方 vol.18 另附三人賽預選主推使用率圖（hBP09環境），並非此處上位名次或完整牌組採用率；未公開確切分母，不併入統計。",
       "decks": [
         {
           "decklogCode": "1D6JF2",
@@ -2633,7 +2639,13 @@
           "cardsVerified": true,
           "fetchedAt": "2026-12-26T10:00:30.273Z"
         }
-      ]
+      ],
+      "preliminaryUsageSource": {
+        "articleUrl": "https://hololive-official-cardgame.com/news_detail/deck-showcase_vol-18/",
+        "chartUrl": "https://hololive-official-cardgame.com/images/news_detail/deck-showcase_vol-18/img_column03.jpg",
+        "metric": "preliminary-round oshi usage; not ranked-deck adoption",
+        "format": "trio"
+      }
     }
   ],
   "references": [

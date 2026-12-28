@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "month": "2026-12",
-  "generatedAt": "2026-12-27T01:14:43.516Z",
+  "generatedAt": "2026-12-28T01:13:22.343Z",
   "source": {
     "name": "ブシナビ — 大会結果発表",
     "url": "https://www.bushi-navi.com/event/result/list",
     "disclaimer": "官方公開賽果擷取樣本，不是全部賽事或完整牌組。"
   },
   "coverage": {
-    "knownEvents": 14,
+    "knownEvents": 15,
     "totalEvents": null,
-    "observedDecks": 112,
-    "rankedDecks": 112,
-    "note": "本月僅收錄 14 場的公開精選牌組（共 112 副，其中 112 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
+    "observedDecks": 120,
+    "rankedDecks": 120,
+    "note": "本月僅收錄 15 場的公開精選牌組（共 120 副，其中 120 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
   },
   "events": [
     {
@@ -168,7 +168,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "decklog:231SNC",
@@ -305,7 +305,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "decklog:1H1NDA",
@@ -430,7 +430,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1862663#4",
@@ -446,7 +446,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1862663#5",
@@ -462,7 +462,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1862663#6",
@@ -478,7 +478,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1862663#7",
@@ -494,7 +494,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1862663#8",
@@ -510,10 +510,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1845470",
@@ -541,7 +541,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#2",
@@ -557,7 +557,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#3",
@@ -573,7 +573,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#4",
@@ -589,7 +589,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#5",
@@ -605,7 +605,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#6",
@@ -621,7 +621,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#7",
@@ -637,7 +637,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845470#8",
@@ -653,10 +653,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1852659",
@@ -684,7 +684,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#2",
@@ -700,7 +700,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#3",
@@ -716,7 +716,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#4",
@@ -732,7 +732,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#5",
@@ -748,7 +748,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#6",
@@ -764,7 +764,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#7",
@@ -780,7 +780,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852659#8",
@@ -796,10 +796,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1847144",
@@ -827,7 +827,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#2",
@@ -843,7 +843,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#3",
@@ -859,7 +859,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#4",
@@ -875,7 +875,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#5",
@@ -891,7 +891,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#6",
@@ -907,7 +907,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#7",
@@ -923,7 +923,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1847144#8",
@@ -939,10 +939,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1848697",
@@ -1067,7 +1067,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#2",
@@ -1083,7 +1083,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#3",
@@ -1099,7 +1099,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#4",
@@ -1115,7 +1115,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#5",
@@ -1131,7 +1131,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#6",
@@ -1147,7 +1147,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#7",
@@ -1163,7 +1163,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1848697#8",
@@ -1179,10 +1179,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1850366",
@@ -1210,7 +1210,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#2",
@@ -1226,7 +1226,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#3",
@@ -1242,7 +1242,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#4",
@@ -1258,7 +1258,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#5",
@@ -1274,7 +1274,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#6",
@@ -1290,7 +1290,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#7",
@@ -1306,7 +1306,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1850366#8",
@@ -1322,10 +1322,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1854877",
@@ -1353,7 +1353,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#2",
@@ -1369,7 +1369,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#3",
@@ -1385,7 +1385,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#4",
@@ -1401,7 +1401,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#5",
@@ -1417,7 +1417,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#6",
@@ -1433,7 +1433,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#7",
@@ -1449,7 +1449,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854877#8",
@@ -1465,10 +1465,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1844278",
@@ -1605,7 +1605,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#2",
@@ -1621,7 +1621,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#3",
@@ -1637,7 +1637,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#4",
@@ -1653,7 +1653,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#5",
@@ -1669,7 +1669,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#6",
@@ -1685,7 +1685,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#7",
@@ -1701,7 +1701,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1844278#8",
@@ -1717,10 +1717,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1845409",
@@ -1857,7 +1857,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#2",
@@ -1873,7 +1873,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#3",
@@ -1889,7 +1889,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#4",
@@ -1905,7 +1905,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#5",
@@ -1921,7 +1921,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#6",
@@ -1937,7 +1937,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#7",
@@ -1953,7 +1953,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1845409#8",
@@ -1969,10 +1969,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1852286",
@@ -2000,7 +2000,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#2",
@@ -2016,7 +2016,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#3",
@@ -2032,7 +2032,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#4",
@@ -2048,7 +2048,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#5",
@@ -2064,7 +2064,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#6",
@@ -2080,7 +2080,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#7",
@@ -2096,7 +2096,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1852286#8",
@@ -2112,10 +2112,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1854947",
@@ -2270,7 +2270,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#2",
@@ -2286,7 +2286,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#3",
@@ -2302,7 +2302,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#4",
@@ -2318,7 +2318,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#5",
@@ -2334,7 +2334,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#6",
@@ -2350,7 +2350,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#7",
@@ -2366,7 +2366,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1854947#8",
@@ -2382,10 +2382,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1858004",
@@ -2534,7 +2534,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#2",
@@ -2550,7 +2550,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#3",
@@ -2566,7 +2566,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#4",
@@ -2582,7 +2582,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#5",
@@ -2598,7 +2598,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#6",
@@ -2614,7 +2614,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#7",
@@ -2630,7 +2630,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1858004#8",
@@ -2646,10 +2646,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1870829",
@@ -2786,7 +2786,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#2",
@@ -2802,7 +2802,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#3",
@@ -2818,7 +2818,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#4",
@@ -2834,7 +2834,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#5",
@@ -2850,7 +2850,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#6",
@@ -2866,7 +2866,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#7",
@@ -2882,7 +2882,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1870829#8",
@@ -2898,10 +2898,10 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     },
     {
       "eventId": "bushi-navi-1846168",
@@ -2929,7 +2929,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "decklog:1RU928",
@@ -3078,7 +3078,7 @@
           ],
           "cardsVerified": true,
           "coverage": "ranked",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#3",
@@ -3094,7 +3094,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#4",
@@ -3110,7 +3110,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#5",
@@ -3126,7 +3126,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#6",
@@ -3142,7 +3142,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#7",
@@ -3158,7 +3158,7 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         },
         {
           "deckId": "bushi-navi-1846168#8",
@@ -3174,19 +3174,283 @@
           "cards": [],
           "cardsVerified": false,
           "coverage": "partial",
-          "fetchedAt": "2026-12-27T01:14:43.516Z"
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
         }
       ],
-      "fetchedAt": "2026-12-27T01:14:43.516Z"
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
+    },
+    {
+      "eventId": "bushi-navi-1844594",
+      "name": "【ホロカ】ブルームカップ「白銀ノエル」（2026年12月開催） / オレタン福岡天神店",
+      "nameZh": "Bloom Cup 白銀諾艾爾（福岡 OreTan 天神店）",
+      "date": "2026-12-27",
+      "region": "福岡",
+      "format": "Standard",
+      "entrants": 39,
+      "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+      "sourceType": "bushi-navi",
+      "coverageNote": "原始賽果實到39人、公開前8名主推；冠軍登錄牌組 1CHD2Y 已核對主推與完整1/50/20張。第2至8名具公開排名，未確認可用完整牌表。登錄版本不代表實際出賽實物稀有度。",
+      "decks": [
+        {
+          "deckId": "decklog:1CHD2Y",
+          "decklogCode": "1CHD2Y",
+          "sourceUrl": "https://decklog.bushiroad.com/view/1CHD2Y",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [
+            {
+              "zone": "oshi",
+              "cardNumber": "hBP10-004",
+              "version": "OSR",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-020",
+              "version": "HR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-033",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-046",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-047",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-048",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-050",
+              "version": "SR",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-051",
+              "version": "S",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-052",
+              "version": "UR",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-108",
+              "version": "P",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-090",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP08-101",
+              "version": "SR",
+              "count": 2
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-093",
+              "version": "U",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP01-104",
+              "version": "P",
+              "count": 3
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP04-094",
+              "version": "S",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP05-074",
+              "version": "P",
+              "count": 1
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP06-087",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "main",
+              "cardNumber": "hBP10-094",
+              "version": "S",
+              "count": 4
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY02-014",
+              "version": "SY",
+              "count": 2
+            },
+            {
+              "zone": "yell",
+              "cardNumber": "hY04-018",
+              "version": "P",
+              "count": 18
+            }
+          ],
+          "cardsVerified": true,
+          "coverage": "ranked",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#2",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#3",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 3,
+          "rankLabel": "3位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "熱千めら",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#4",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 4,
+          "rankLabel": "4位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#5",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 5,
+          "rankLabel": "5位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#6",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 6,
+          "rankLabel": "6位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#7",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 7,
+          "rankLabel": "7位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "鷹嶺ルイ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        },
+        {
+          "deckId": "bushi-navi-1844594#8",
+          "decklogCode": null,
+          "sourceUrl": "https://www.bushi-navi.com/event/result/1844594",
+          "playerName": null,
+          "rank": 8,
+          "rankLabel": "8位",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "儒烏風亭らでん",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-28T01:13:22.343Z"
+        }
+      ],
+      "fetchedAt": "2026-12-28T01:13:22.343Z"
     }
   ],
   "archetypeShare": [
     {
       "archetypeId": null,
       "label": "未知 / Unknown",
-      "count": 112,
+      "count": 120,
       "share": 1
     }
   ],
-  "observedSampleSize": 112
+  "observedSampleSize": 120
 }
