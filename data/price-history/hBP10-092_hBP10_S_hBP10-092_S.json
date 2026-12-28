@@ -10,8 +10,16 @@
       "currency": "JPY",
       "cardId": "hBP10-092_hBP10_S_hBP10-092_S",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 780,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-092_hBP10_S_hBP10-092_S",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.148Z",
-  "nameZh": "hBP10-092（繁中卡名待審校）"
+  "lastUpdated": "2026-12-28T12:07:07.583Z",
+  "nameZh": "獅白盃"
 }

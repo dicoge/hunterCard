@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP09-062_hBP09_SR_hBP09-062_SR",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 580,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-062_hBP09_SR_hBP09-062_SR",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.104Z",
+  "lastUpdated": "2026-12-28T12:07:07.342Z",
   "nameZh": "姆娜·霍希諾瓦"
 }

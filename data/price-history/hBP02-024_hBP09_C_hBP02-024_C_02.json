@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP02-024_hBP09_C_hBP02-024_C_02",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-024_hBP09_C_hBP02-024_C_02",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:13.734Z",
+  "lastUpdated": "2026-12-28T12:07:04.458Z",
   "nameZh": "大神澪"
 }

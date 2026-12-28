@@ -146,8 +146,16 @@
       "currency": "JPY",
       "cardId": "hSD21-008_hSD21_U_hSD21-008_U",
       "sourceProduct": "hSD21"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD21-008_hSD21_U_hSD21-008_U",
+      "sourceProduct": "hSD21"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.180Z",
+  "lastUpdated": "2026-12-28T12:07:07.920Z",
   "nameZh": "熱千梅拉的拍子木"
 }

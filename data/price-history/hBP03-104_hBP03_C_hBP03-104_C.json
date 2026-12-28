@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP03-104_hBP03_C_hBP03-104_C",
       "sourceProduct": "hBP03"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP03-104_hBP03_C_hBP03-104_C",
+      "sourceProduct": "hBP03"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:13.972Z",
+  "lastUpdated": "2026-12-28T12:07:06.046Z",
   "nameZh": "Riscot"
 }

@@ -218,8 +218,16 @@
       "currency": "JPY",
       "cardId": "hBP08-101_hBP08_U_hBP08-101_U",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-101_hBP08_U_hBP08-101_U",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.086Z",
+  "lastUpdated": "2026-12-28T12:07:07.143Z",
   "nameZh": "We are ReGLOSS"
 }

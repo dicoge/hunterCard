@@ -10,8 +10,16 @@
       "currency": "JPY",
       "cardId": "hBP10-101_hBP10_S_hBP10-101_S",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 280,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-101_hBP10_S_hBP10-101_S",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-27T14:05:14.151Z",
-  "nameZh": "hBP10-101（繁中卡名待審校）"
+  "lastUpdated": "2026-12-28T12:07:07.593Z",
+  "nameZh": "無齒翼龍"
 }
