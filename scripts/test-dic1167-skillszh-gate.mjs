@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCompletenessGate } from './verify-official-catalog-completeness.mjs';
 import { withOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
+import { syncOfficialCatalogToDatabase } from './sync-official-catalog-to-database.mjs';
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMG = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/hZZ99/hZZ99-001_OUR.png';
@@ -136,14 +137,28 @@ function makeFixture(mutate = () => {}) {
   assert.throws(() => runCompletenessGate(noSkillsJp), /missing skillsJp/);
 }
 
-// New printings can publish only with visible, source-backed pending text.
+// A pending candidate supplies a translation worklist; publication MUST reject it.
 {
   function pending(row) {
     const { nameZh, skillsZh, ...withoutTranslation } = row;
     return withOfficialLocalizationStatus(withoutTranslation);
   }
   const ready = makeFixture((f) => { f.db.cards.b = pending(f.db.cards.b); });
-  assert.match(runCompletenessGate(ready), /1 explicitly pending translations/);
+  assert.throws(() => runCompletenessGate(ready), /publication blocked.*hZZ99-001/);
+  let work;
+  assert.match(runCompletenessGate(ready, { allowPendingCandidate: true, onPending: (rows) => { work = rows; } }), /1 explicitly pending translations/);
+  assert.equal(work.length, 1);
+  assert.equal(work[0].cardNumber, 'hZZ99-001');
+  assert.equal(work[0].missingName, true);
+  assert.equal(work[0].missingEffects, true);
+  assert.equal(work[0].skillsJp.abilityText, 'テキスト');
+  assert.equal(work[0].printings[0].rarity, 'SEC');
+  // Both printings of the same number must yield one translation task.
+  const twoPending = makeFixture((f) => { f.db.cards.a = pending(f.db.cards.a); f.db.cards.b = pending(f.db.cards.b); });
+  assert.throws(() => runCompletenessGate(twoPending), /publication blocked: 2 official printings \(1 card numbers\)/);
+  runCompletenessGate(twoPending, { allowPendingCandidate: true, onPending: (rows) => { work = rows; } });
+  assert.equal(work.length, 1);
+  assert.equal(work[0].printings.length, 2);
   for (const corrupt of [
     (row) => { delete row.skillsJp; },
     (row) => { delete row.localizationPending; },
@@ -154,7 +169,7 @@ function makeFixture(mutate = () => {}) {
       f.db.cards.b = pending(f.db.cards.b);
       corrupt(f.db.cards.b);
     });
-    assert.throws(() => runCompletenessGate(invalid), /official-row completeness/);
+    assert.throws(() => runCompletenessGate(invalid, { allowPendingCandidate: true }), /official-row completeness/);
   }
   const resolved = withOfficialLocalizationStatus({
     ...pending({ cardNumber: 'hZZ99-001', skillsJp: { abilityText: 'テキスト' } }),
@@ -164,6 +179,72 @@ function makeFixture(mutate = () => {}) {
   assert.equal(resolved.localizationPending, undefined);
   assert.equal(resolved.nameZh, '測試');
   assert.equal(resolved.skillsZh.abilityText, '審校後的規則');
+  const translated = makeFixture((f) => { f.db.cards.b = { ...f.db.cards.b, ...resolved }; });
+  assert.match(runCompletenessGate(translated), /0 explicitly pending translations/);
+  const partial = makeFixture((f) => { f.db.cards.b.skillsJp.arts = [{ name: '招式', effect: 'テキスト' }]; });
+  assert.throws(() => runCompletenessGate(partial), /missing translated rule arts/);
+  const kana = makeFixture((f) => { f.db.cards.b.skillsZh.abilityText = 'テキスト'; });
+  assert.throws(() => runCompletenessGate(kana), /skillsZh contains Japanese kana/);
+}
+
+// Full synthetic new-product handoff: ingest source-backed JP data with no
+// Chinese mapping, prove the candidate can be queued but not published,
+// then supply one reviewed translation per card number and rebuild BOTH rows.
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'future-series-zh-'));
+  try {
+    const data = path.join(dir, 'data');
+    const officialDirectory = path.join(data, 'official');
+    const publicDir = path.join(dir, 'public/data');
+    fs.mkdirSync(officialDirectory, { recursive: true });
+    fs.mkdirSync(publicDir, { recursive: true });
+    const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value));
+    const databasePath = path.join(data, 'database.json');
+    const translationPath = path.join(data, 'character-names-zh.json');
+    const effectsJpPath = path.join(data, 'effects-jp.json');
+    const effectsZhPath = path.join(data, 'effects-zh.json');
+    const product = 'hBC001', cardNumber = 'hBC001-001', name = 'テストカード';
+    write(path.join(officialDirectory, '_meta.json'), { discoveredSeries: [product], totalCards: 2, seriesStats: [{ code: product, expectedCount: 2 }] });
+    write(path.join(officialDirectory, `${product}.json`), ['C', 'SR'].map((rarity, i) => ({
+      id: String(987650 + i), cardNumber, name, sourceProduct: product, sourceProductName: 'Test Future Product',
+      expansion: product, cardType: 'Holomen', color: 'red', rarity,
+      imageUrl: `https://hololive-official-cardgame.com/wp-content/images/cardlist/${product}/${cardNumber}_${rarity}.png`,
+    })));
+    const jp = { cardNumber, name, cardType: 'ホロメン', color: '赤', arts: [{ name: 'テスト', effect: 'カードを2枚引く。', damage: '30' }] };
+    write(databasePath, { cards: {}, totalCards: 0 });
+    write(translationPath, {});
+    write(effectsJpPath, { [cardNumber]: jp });
+    write(effectsZhPath, {});
+    const build = () => {
+      syncOfficialCatalogToDatabase({ databasePath, officialDirectory, translationPath, effectsJpPath, effectsZhPath, allowExplicitPendingLocalization: true });
+      // This fixture checks both row sets; the real native generator and its
+      // exact artifact parity are independently exercised in CI.
+      fs.copyFileSync(databasePath, path.join(publicDir, 'database.json'));
+    };
+    build();
+    let work;
+    runCompletenessGate(dir, { allowPendingCandidate: true, onPending: (rows) => { work = rows; } });
+    assert.equal(work.length, 1);
+    assert.equal(work[0].cardNumber, cardNumber);
+    assert.deepEqual(work[0].skillsJp, jp);
+    assert.deepEqual(work[0].printings.map((p) => p.officialId).sort(), ['987650', '987651']);
+    assert.throws(() => runCompletenessGate(dir), /publication blocked.*hBC001-001/);
+    const zh = { ...jp, name: '測試卡片', cardType: '成員', arts: [{ name: '測試', effect: '抽2張牌。', damage: '30' }] };
+    write(translationPath, { [name]: zh.name });
+    write(effectsZhPath, { [cardNumber]: zh });
+    build();
+    assert.match(runCompletenessGate(dir), /0 explicitly pending translations/);
+    const completed = Object.values(JSON.parse(fs.readFileSync(databasePath, 'utf8')).cards);
+    assert.equal(completed.length, 2);
+    for (const row of completed) {
+      assert.equal(row.nameZh, zh.name);
+      assert.deepEqual(row.skillsZh, zh);
+      assert.equal(row.localizationPending, undefined);
+      assert.equal(row.sellPrice, null);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // ── 5. The shipped repo really left the incident state ───────────────

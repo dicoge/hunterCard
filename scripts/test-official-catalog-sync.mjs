@@ -17,6 +17,8 @@ const selectFixture = `
   <option value="hEB01">エクストラブースター サマー・ホログラム</option>
   <option value="hSS01">クリスマススペシャルセット2026</option>
   <option value="hFuture27">Future official product</option>
+  <option value="hBP011">Hypothetical future booster</option>
+  <option value="hBC001">Hypothetical future product</option>
   <option value="sele10">【使用可能カード】セレクションカップ</option>
   <option value="format2027">【使用可能カード】special format</option>
 </select>`;
@@ -36,7 +38,7 @@ const selectFixture = `
 }
 
 const discovered = discoverExpansionsFromHtml(selectFixture);
-assert.deepStrictEqual(discovered.map((e) => e.code), ['hEB01','hSS01','hFuture27'], 'all official safe product options, including new prefixes, must be discovered while legality filters are not products');
+assert.deepStrictEqual(discovered.map((e) => e.code), ['hEB01','hSS01','hFuture27','hBP011','hBC001'], 'all official safe product options, including new prefixes, must be discovered while legality filters are not products');
 
 assert.throws(()=>discoverExpansionsFromHtml('<select name="expansion_name"><option value="../unknown">Unexpected selector</option></select>'), /unrecognized official expansion/);
 const yellFixture = '<li><a href="/cardlist/?id=3201&expansion=hPR&view=text"><img src="/wp-content/images/cardlist/hPR/hY05-015_P.png"><p class="number">hY05-015</p><p class="name">紫エール</p><dl><dt>カードタイプ</dt><dd>エール</dd><dt>レアリティ</dt><dd>P</dd><dt>収録商品</dt><dd>PRカード</dd></dl></a></li>';
