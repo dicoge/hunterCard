@@ -1346,5 +1346,400 @@
     ],
     "sha256": "f0298910adbcec387b1e8a75c4134858376978804a93e3392b017913782060bd",
     "grid": "lpiamp2ff31+YkprfGNuflpgk2dugWCFSDhUUjtGaElGQywns3dmnnxrd2FkuoRmmGtubE5OgmF/nXmTpoecZkRxWUNNWzguw2tPdjstSCoojFVGpmtsUjY/Z1GCy53Dypq+pmGOiUBWXzAtnmZOYzQpyIhwxHhvgkpVXklSklqTxIqp6Kiov4ykd05Rizwys2hseyQmxYqN27XAwp2FXENQnWR4vIqc1J6txp2lckVFbysqvHhvtkhKi1hcynKAvYhhh2RNkHJpq4ae1ZuiqYpsmTw9ey0t56l6r3Bmh1FUvW9fuV87rGY4pWNKq3tvkGFSpl1Kx21QhldD45iI9bORw3psvohU6Jc897tS6bU/oXk9votgsm9R4plk9dios19x2pSLs1tYumMzr1wuolcqsWMonlAho101yW0105p50ZKBelFakFZWlEBDp1ZXsFpXtFZSsFhUpVZTm1RQmURAiVBIhFxTYGFicGtsfnR3l46QkoWHm4uNrJ2fo5aYnpOVf3Z5cGxuYGFin5+erKystbW2rK2utLW2vb6+rq6vtLW1ubq7t7i5rq6vnJub0tDP3Nra5OPj+vr6+fn59vb29vb2+fn5////////////29rZvru6sa6tycfGwb6+w8HAv7y8trOzw8HByMbFy8nJzcvKxMHBwb++y8nI3Nra29nZ19bV1tXVx8XE0tDQ5eTk7+7u7ezsz83MysjI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP01/hBP01-104_C.png",
+    "ids": [
+      "hBP01-104_hBP01_C_hBP01-104_C",
+      "hBP01-104_hEB01_C_hBP01-104_C",
+      "hBP01-104_hSD02_C_hBP01-104_C",
+      "hBP01-104_hSD04_C_hBP01-104_C",
+      "hBP01-104_hSD05_C_hBP01-104_C",
+      "hBP01-104_hSD06_C_hBP01-104_C",
+      "hBP01-104_hSD07_C_hBP01-104_C",
+      "hBP01-104_hSD10_C_hBP01-104_C",
+      "hBP01-104_hSD11_C_hBP01-104_C",
+      "hBP01-104_hSD12_C_hBP01-104_C",
+      "hBP01-104_hSD13_C_hBP01-104_C",
+      "hBP01-104_hSD20_C_hBP01-104_C",
+      "hBP01-104_hSD21_C_hBP01-104_C"
+    ],
+    "sha256": "ee3780ba5ec3517f06034b2f15e77213e11eeaa72cbcc0bb7dc79372538b4e07",
+    "grid": "lpmam56fsLCTgIpbLUFDM0RKOkpRR1ZdR1RabnZ8kJefmJ+MwMSZyszB2tzU19zR19zc5efn8vHx3N/gOEpRXmhwd4KLf4t4xsuP9/f47Ovv9PT2+/v7zsG92tHQ8PDwOUxTUV5kcHuDeIR0q7pd/f393uDq5+bs+vr64t3f5eLj+fj4TF9iPk5SRFZcWGtdjadD9vb2tb/S3ODq+vn5+Pf38fDv+Pj5Z3p5NkhKPE9TTWNVbKtS3N7f5ejt2+Do+fn58fHxxMzKlZ6dQlZVMkNFOEhMRFlIgb+Gqbi2vc3LkLKhbIZ2OXBNI3I9FV41FUczL0c7R2s8XZMzqNCkm8qlh7iTR3JfSmBUSm9QOHdDL3M9O483SJU6UIlIN601sNGDsdJ/rdCBhK14SnpJOFVBQUhHQGJPN4ZUJKlWGJlLCaE/d5BReI9UiLJ1SndZRVpKTIFbUKhuRLF1L694H5tgHnpHHXhBYWJjeXt9i4+RoaOkoaOlqKqrnJ6fnqGimpydjZGTeXx9YGFhmpqao6Sltba3uLq7sbO0s7S1vb/AqaqrsbO0ury8r7CxmJeX0tHQ6urq5ubm4eHh6Ojo3Nzc6enp+fn5////////////2djX29nZ////////////8/T09fX19fX18/T0////////////19XU2dfX////////////+fr69vf39vf3+vr6////////////1NLSzMrK8fDw8fDw8fDw8fDw7u7u7u7u8fDw8fDw8fDw8fDwyMbF"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P"
+    ],
+    "sha256": "ee280ff2e2ed51814dbb5038b2bb7937ac62351c4df4ef8ab540c0d799690772",
+    "grid": "lZiZmp2esbCUg4xdLUFDNERKO0lQRlRbSFNab3Z9kJaemaCNwMOXy8zA2drT19vP1NnZ4uXl8O/w3d/gOkpRXmlweIKLgIx6xsuO9vf37Ozu9PT1+/v7zcO/2tHR7/DwO01SUl1jcHuDeIRzqrlc/f393uLp5ufq+vr64d7f4+Hj+fj5Tl9iP05TRVZcV2lcjahB9fX1tsDS2t/o+fn59/f38PDw+Pj4aXp6N0dKPU5UTGBVbaxR29ze5uju2t/n+fn58vLyxs7LmJ+fRVdWMkJEOUdNRVdKgb6Gqre2wM/Mk7Ojb4Z4PHBOJXE9Fl41F0YyLkU7R2g9XZI0qNGkm8qkhbqSSHJfS19US25ROXhEL3Q9Po84SpY6U4lIN643sdODsNKArNGChq54THpJOlZAQ0hHQ2BOPYRTJqlXDZdLBKI/eZJSepJXi7R1TndaR1lMT4BcV6huTrN1PbF4HJ1gHH5IHntCYGFjd3p7i46QnqCinqCip6mrmZucmZudmZudjJCSeHx9X2FimZmZp6iotri4tba3tre4tLW2t7i5ra6vury8uru8p6mpoKCg0tDQ6Ojo5+fm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfX////////////9fX29vb39vf39PX2////////////2dfX1tXU////////////+vr79/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_02.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_02"
+    ],
+    "sha256": "690178bedb8176ceb2e1b6c5ee141bfc9d5860a8c3229004ecd1f3c9c381aed7",
+    "grid": "lZeZmpyekaeyjcjohq/Tm6LIsbjWxMrgydTnwdfqvNTpr8/nscvckb3Wj7bQl8Thia3RipvEj6LIk6fKhpC7ytHn5ev2wtXplsTjosXeotHpotTqrtLlttTlrL7Jo9PnjaDGyM/n3OLyu9Hnj77gocnivuLxrNzuxtLb1dXbz+DopNDjjaLIv8fhxMrjrcPflbzfoMXfqdnstNfpoamxxMDHn8nbr93ujKLJ1dzu4ej0ucvjnbjcoMHbt9Pkr83dosLStMbZpsjgn8TeiZvE3+Xz6e75ucniorPXprbTpbjVp7HSusPcrLXTmqbMl6PJjJfBw8nivMPfsrzbu73ctLXXs7PWq63NtLjTrK/OpKfJpKjMpKbKurzWsrHVubfYvbbXrq3OqKvOrbLSr7LStLXUvbrXv7rXzcbe3tnr5eLvwrfXlYyekYmata/EzsTa2M3f2c7g2M3g18vf2cvexLvMmZGflYmcX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_03.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_03"
+    ],
+    "sha256": "8cebc930bcc5b7f3053c501c23185192561aa491696211cf23a25dfdc8eecc58",
+    "grid": "lZeZmpyekKSvisHedaKvZoRocJFueZxzf6WBgayTirKlkrvBq8fXjrbOiq/FirnMc52faodxc459eZOIYn1sfaNwia96gKmQj7zYmbS1sMfZvc/kt8PZf4SZvszlxNLsdo+CfKNuhq12gKmSi7bXqcDG0N7v1eHztrS8ppqdxtDg0d3weJKCdppreJxseqGRkbXXq8PGydbkvMTOfHV3QDxGwsbI2Oj2epaBg6l0iLB5haiYl7PUqsXG4+/zV1ZaOztAPkVBTlZXucq+cIxyh614i7F8hqacnK3Rn7G2qLe/eIePe5p5gpqRgpOfg5OhdYiKiqOUj6Win6/BtrrXrrHRrrDQiZmWeZN3dIxycol1fI+EipacjqGVrazPtLLSuLPSjZqWdY5yb41odo9yh5iImKKep6qyw77P3Nfn4+DsvrTTkoucjIeToaGmyMDQ1svc18zd1svc1cnb18jawrnJmI+dkoiZX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_04.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_04"
+    ],
+    "sha256": "786fa6400ca057c6d922a1764c22da07f1f153974ccd167739f451ceefa7ee55",
+    "grid": "lZeZmpyekKSvisHelJ+8w3uVzIaf0o+my5mwvKC4tajAqLXOq8fXjrbOjq7GlbfSnJi0wYCXxYabx4qduXSN04yl352zu5y0kLvZ2KW06bvC78nI78G/35+g78rE9NPOxYea04uk3ZivuJu1i7bX47O899nV+uLW26eix3t+36+q+uDTx4udx4KbyYSdrZKukLXX4LO9+t7X16il06qo0aOo48LJ+d7ayIyg2ZOr4Zyytpy2l7PU3LG/9uLkzaiz0qSrzJSj0Ky/3r/OwYKZ3Jmv4qG2tJy4nK3Ru6bAvKzFqpm0yZOqrZCtlIqslYyuooKhvZiztpy6ravJtrrXrrHRrq/Qr5KutYWdrn2VqnqVqYKfqZGuvZizrazPtLLSuLPSspGsr36VuHySt4CXu42kv5qywaW+y7zT3Nfn4+DsvrTTkouckYaWtZ6wzb/S1svc18zd1svc1cnb18jawrnJmI+dkoiZX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_05.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_05"
+    ],
+    "sha256": "118146c728b12b3b4925bf2dd50c72ec2695c2639f715d1c3cf0e1c159e78cc1",
+    "grid": "lZeZmpyekKSvisHeeafJc5a/gqfLkLXUlr7ZlcDZmMHZmcLaq8fXjrbOi7DIjbvXeKXFZIqyb4+vf6TBa4uynL7aqc/nlL3WkLzZn8fTt9zkvuHjlLDBc5K8hKbCweLjfJ+9nb/bqMzmk7zYi7bXrNDXt9fcxtvZr8bPvri7mqe10+vnfaG+kbLNk7XOirDOkbXXrs7TyNzanZ+hhY6XnJ2nr7nA5fPzgKPCo8fhqtDplrnVl7PUs87U6PTzj5SaV1tqd3+Ms8PNutLfc5m8psvkq9LqlbbTnK3RpbjOqbnOhZewkLDKj6fBiJmyh5izeI+zm7XSnLLRo7PRtrrXrrHRrrDQk6TAi6W5hJ2vf5esh5uwkZ66nbHLrazPtLLSuLPSl6W8hJ6sgZ+whZ+xk6W5oavCrK/IxL/W3Nfn4+DsvrTTkoucjYiYpaW4ycDU1svc18zd1svc1cnb18jawrnJmI+dkoiZX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_06.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_06"
+    ],
+    "sha256": "543a52aa9b6da33cb54bbeb189be67b13ae76ef4ee56d8ef65b9424ea27d3ad7",
+    "grid": "lZeZmpyekKSvisHeg6TMk4rBopXHsJ/LsqfNrKvPqrHSorrYq8fXjrbOjK/IkbjWiJzFkoa8nI6/o5TCioK6uKLMybDTq6jNkLvZyLHR38jf5Mng6Mzh173K5crd6szinpDAuKHLxa3SqKjOi7bX07rX7Nbn7dTl07W/w6Go37zN7dLlno/ArpfDsJnEnp/IkLXXzrnV6tXjs5ichG1pkHx5k3qF5M3bnpHBwanPybHUqajMl7PUyrrW49Xcbl5kPDI3VkpPcmd3wLXJk4m9xa3Sy7PVp6bMnK3Rs6/NtrTPjImrrJnAn5a9jo22jo63iIa3r6PJrKXKqa7QtrrXrrHRrq/Qo5e9o462nIawloOvmom0nZO6r6DErazPtLLSuLPSppa8nYWwn4WyoIi0qJO7sJ/EtqjJx73X3Nfn4+DsvrTTkoucj4eYraC5yr/V1svc18zd1svc1cnb18jawrnJmI+dkoiZX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_P_07.png",
+    "ids": [
+      "hBP01-104_hPR_P_hBP01-104_P_07"
+    ],
+    "sha256": "d9c3759b2d5062c482abd5ee90529becea1ec341bcf358c646410a9d50129fad",
+    "grid": "lZeZmpyekKSvisHeirK0q7d4u8R8yM9/x9KKvM6ZtsyqqcjDq8fXjrbOjbHFlL/Nk7Klp7N7rLmCrryInKt4yc193+GEvMyWkLzYxNOiy9i11OfDvLmgqaea0eLD1enGq7iFx8t92NqCt8iZi7bXzduu1OPH1NnKgn9/g3Z2xs215PDWr7qFvcF3wMR4qbyYkLXXy9iu5PDSrbyOxbWPzLOv8fDh6fLXsruH0tV/3d+DtMOel7PUx9Wu8fbl7fHbxMOU0MaWz9Oq2NzBq7R+2tyB4uWFs8GinK3Rtr6yu8K+q7Kxw8iIq7KWlJyflJyjlZ+SvMGZtrymrbbDtrrXrrHRrrDQq66cs7R9rKx3paZ7pKaHpqadu7uarazPtLLSuLPSsK2Yrq1ztbRss7J2uLWLvLeivre1ysPQ3Nfn4+DsvrTTkouckImUs6ypzMLR1svc18zd1svc1cnb18jawrnJmI+dkoiZX2Fid3p8io+QnaChn6Gip6mrmJqcmZudmZudi5CSeHx9YGFimZmZpqentLW2tLW2t7e4s7O0t7e5rKytubq7ubq7p6iooKCg0dDP5+bm5uXk6+vq4eHh5eXk9fb2+fn5////////////29rZ2NfX////////////8/T09fX19fX18/T0////////////2dfX1tXU////////////+fr69vf39vf3+fr6////////////1tXUy8jI8fHx8fHx8fHx8fHx7+/u7+/u8fHx8fHx8fHx8fHxy8jI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBP01-104_SR.png",
+    "ids": [
+      "hBP01-104_hPC01_SR_hBP01-104_SR"
+    ],
+    "sha256": "e4b6b5b1d769d27feb336f174ac8daa023fd8c4d6f4ac7e28c7eb8b94824b6e4",
+    "grid": "qKarrauuyMXPr62zjISJsrG2q6mtqJKQrIh+3a+rybjB4sbNjJiwlZitta6/uLHCno+ew73I1cnQ25qL1Ih0yG9puFhmtFdrV4GpY4iyk6fFp7XOyMzdnJepmX+EzHdy1JyVu3Bwr0VStU5iU3WjXHilkJu9bH+neoesiX6Vv5qW0JeS26qp1JSRrUNQr0lfSU54VVeDlIeueGiWcVyLvpidlXl8t2dw0pybw3d4slBfr0xjh3aVfmlyblVsoXWRw5ilzqWf0Kuo1qSu5MHKyJmmy4aOw3mBm46KpYiJdWJrpYSN06Wgv5OQyaet37fA4LnA0Ky116Wl0pqYx5OdoICIfGRsmX6Hm36Hhm12s4GMxI2Xxo1+0ZZ3uW1447iwkH99qYmSn3eCnXB/qXSGtnuQxJiqxaq1vJ6quoN/x4OE2qmggF1gemRol3J/pHuKr4CMlXZ8o5OqsanFppq3nIGarztZq0FZjmlrdV1ewa23pp2keHB4oZu4sqbLvbLTsqnMn423oUBfsFNuiYKBin2Ek3yDm3+NrqO8t7LKsqrEqaO8pp+/rKfEsJCexK63aVtZgGhqu32K3cjF2cO/18HAxLLFsqO8vLLQz8jPxLe+uKasWUdDaEBF0pSb79LK6cO716GX05qQx5WPxLzKtaOpq5ugsJ+kTjo2bFNQ6s3G6MS82aef1JyRuG1ut2ZytpSetaOpoJOYrKGmdl5Z6MnB68jApn95uYyG1Z6UsmJprkNdq0Bcs5yjuKaslnB3"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD14/hBP01-104_02_C.png",
+    "ids": [
+      "hBP01-104_hSD14_C_hBP01-104_02_C"
+    ],
+    "sha256": "710b7cc413fd238ec7772fc16036049dbdaa881f0d016174ec3f7bdbd0883c4c",
+    "grid": "lZiZmZ2ekaeyjcnphq/Um6LIsbnWxcvhydbowtjrvNXqr9Dosczdkb3Wj7fRl8Xiia3RipvEkKLIk6fKhpG7ytHo5uv3wtbqlsTkosXfo9LpotTrrtPmttTlrL7Jo9PnjaDGyM/n3OLyu9HokL/hocnivuPyq9zvxtLb1tbcz+DopNHjjaLIv8fixMvkrcPglrzgoMbgqdrttNfpoaqyxMDHnsnbr93vjKLJ1t3v4ej1ucvjnbndoMLct9Plr83eosLStMbapsnhn8XfipvE3+b06e/5ucniorPYprbUpbjVp7HSusPdrLXUmqbMl6PKjJfBw8rivMTfsrzbu77dtLXYs7TXq63NtLjTrK/OpKjJpKjMpKbKu7zWsrDVubfYvrfYrq3OqKzOrbLTr7LTtLbVvbvYv7vYzcbf39nr5uLwwrfYlY2fkYqbta/EzsTa2M3f2c7h2M3g18vf2cvexLvMmpGglYqcYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD15/hBP01-104_03_C.png",
+    "ids": [
+      "hBP01-104_hSD15_C_hBP01-104_03_C"
+    ],
+    "sha256": "387c3ee73a0a4a0a7140d9e6e197585ceebc5bcd5cecf3f2bd8218a96ee84be4",
+    "grid": "lZiZmZ2ekKSvisHfdqKvZoRpcZFveZt0f6WCgayUirKmkrvBq8jXjrfPi7DFi7nMdJ2fa4dwc458epOIY3xsfKJwiK96gKmQkLzZmbS0sMfYvc/kt8PYf4SYvszlw9Lsdo+CfKNuha12f6mSi7fXqcHG0N7w1eHztrS8ppqdx9Dg0NzxeJKCdppreJtseqKRkbXXq8PGydbkvMTOfHV3QDxGw8bJ2Oj2epaBgql0h7B5haiYl7LVqsXG4/D0V1ZaOztAPkVBTlZXusq/cIxyhq14i7F8hqadnK3RnrG3qLe/eIaPe5p5gpqRgpOfg5OhdYiKiqOUj6Win67CtrrYrrHSrq/RiZmWeZN3dIxzcol1fI+EipecjqGWrazPtLPSubPTjZqXdo5ycI1odo9yh5iImKOep6qyw77P3Nfo5ODtvrTTk4ucjIiUoaGnyMDR1svc18zd1svd1cnc18nbwrnJmJCdkoiZYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD16/hBP01-104_04_C.png",
+    "ids": [
+      "hBP01-104_hSD16_C_hBP01-104_04_C"
+    ],
+    "sha256": "07f1e809f138e7ddb121b0ecff300d7d585f31eb57b21c7293bd374dff0043f6",
+    "grid": "lZiZmZ2ekKSvisHflJ+9w3uVzIaf0pCmy5mwvKC4tanAqLbOq8jXjrfPjq/HlbfTnZi0wYCXxYabx4qduXSN042l4J6zu5y0kbzZ2KW06bvC8MnI78G/35+g78vE9dPOxYea04uk3pmvuJu1i7fX5LO899nV+uLW26eixnx+36+q+uDTx4udx4KbyoWdrZOukbXX4LO9+t7W2Kil06qo0aOo48LJ+d7ZyIyg2ZSs4Z2zt5y3l7LV3LK/9+Llzaiz0qSrzJSj0KzA3r/OwoKZ3Jqw4qG2tJy4nK3Ru6bAvKzFqpm0yZOqrZGtlIqtlYyuooKhvZi0tpy6ravJtrrYrrHSrq/Rr5KutYWdrn2VqnqVqYKeqZGuvZizrazPtLPSubPTspGtsH6VuHySt4CXu42kv5qywaW+y73T3Nfo5ODtvrTTk4uckYaWtZ6wzb/S1svc18zd1svd1cnc18nbwrnJmJCdkoiZYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD17/hBP01-104_05_C.png",
+    "ids": [
+      "hBP01-104_hSD17_C_hBP01-104_05_C"
+    ],
+    "sha256": "8f27d6a44332cbe9e4fea408a9ddcf27259fcaf6e5c6e205a74245d9421d8c5a",
+    "grid": "lZiZmZ2ekKSvisHfeafKdJa/g6fLkLXUlr7ZlcHamMHZmcPbq8jXjrfPi7DIjbzYeaXFZYqyb5CvgKTBa4uynL/aqdDnlL3XkL3an8fTt93lvuDjlLDBc5O8hKbCweLjfJ+9nMDbqM3mk7zYi7fXrNDXt9bcxtvZr8bPvri7mqe10uvnfaG+kbPNlLbOi7HOkbXXrs7TyNzbnZ+hhY6XnJ2nsLnA5fT0gaPCo8jhqtHplrnWl7LVs87U6PT0j5SaV1tqd4CMs8POutLgdJm8pszkq9PqlbbUnK3RpbjOqbnPhZewkLHKj6jBiJmyh5i0eI+zm7XSnLPRo7LRtrrYrrHSrq/Rk6XAi6a5hJ2vf5esh5uwkZ66nbHLrazPtLPSubPTl6W8hZ6tgaCwhZ+xk6W5oavCrK/IxMDW3Nfo5ODtvrTTk4ucjYmYpaW5ycDU1svc18zd1svd1cnc18nbwrnJmJCdkoiZYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD18/hBP01-104_06_C.png",
+    "ids": [
+      "hBP01-104_hSD18_C_hBP01-104_06_C"
+    ],
+    "sha256": "926dcc99ddde1ca8a896d5999e102bb0d897f37c51567e0149d42dd28d62a7fb",
+    "grid": "lZiZmZ2ekKSvisHfg6TNk4rBopXGr57LsqfNrKvPqbLTorvYq8jXjrfPja/JkrjXiJzFkoa7m46/o5TCioK6uKLLyLDTq6jNkLzayLLR3sjf5Mng6M3h173K5crd6s3inpDAuKHLxa3SqKnOi7fX07vX69bn7tTl07W/w6Go37zN7tLlnpDArZfDsJnEnqDIkbXXzrnV6tXks5ichG1pkHx5k3qF5M7cnZHBwKnPyLHUqKjMl7LVyrrW49Xcbl5kPDI3VkpPcmd3wLXJk4m9xa3Sy7PVp6bMnK3Rs6/OtrTPjImsrJi/n5a9jo22jo63iIa3r6PJq6XKqa7QtrrYrrHSrq/Rope9o462m4awloOvmom0nZO7r6DErazPtLPSubPTppe9nYWwn4WyoIi0p5O7sJ/EtqjKx73X3Nfo5ODtvrTTk4ucj4eYraC5yr/V1svc18zd1svd1cnc18nbwrnJmJCdkoiZYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hBP01-104",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hSD19/hBP01-104_07_C.png",
+    "ids": [
+      "hBP01-104_hSD19_C_hBP01-104_07_C"
+    ],
+    "sha256": "52d6c6bb06c54a489a866e9087cad8e13576ffbda91c06bc4b962c5d4d8a9e7b",
+    "grid": "lZiZmZ2ekKSvisHfirO1qrd4u8R8x89/x9KKvc+Zts2qqcnDq8jXjrfPjbHGlb/Ok7KlqLN7rLiCrryInKt4yc184OKEvM2Wkb3ZxNOiy9m11OfDvLmgqaea0eLD1enGq7iFx8x92NqBt8mZi7fXzduu1OPH1NrKg39+gnZ2xs215PDWr7mFvcJ3wcV3qryYkbXXy9iu5PDSrb2OxbaPzLOv8vDi6fLXsruH0tV/3d+CtMSel7LVx9Wu8vfl7fHcxMSU0MeWz9Oq2N3Bq7R92t2B4+WFtMGinK3Rtr6yu8K+q7Oxw8mIq7KWlJyflJyjlZ6SvcKZtrymrbbDtrrYrrHSrq/RrK6ctLV9rKx3paZ6pKaHpqadu7yarazPtLPSubPTsK2Yr65ztbRstLJ2uLWLvLeivri1ysPQ3Nfo5ODtvrTTk4uckIqUs6ypzMLR1svc18zd1svd1cnc18nbwrnJmJCdkoiZYGFid3p7io6QnaChnqChp6mqmJucmZucmZudjJCSeHt9YGFimZmZp6iotre4tba2tre4tLW2t7i5ra6uury8uru8qKipoaCg0tDQ6Ojn5+bm7ezs4+Pj5+fn9/f3+fr6////////////29rZ2NfW////////////9fX19vf39vf39fX1////////////2dfX1tXU////////////+vr69/j49/j4+vr7////////////1tXUysjI8fHx8fHx8fHx8fHx7+/v7+/v8fHx8fHx8fHx8fHxysjI"
+  },
+  {
+    "number": "hY01-003",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hY01-003_SY.png",
+    "ids": [
+      "hY01-003_hBP02_SY_hY01-003_SY"
+    ],
+    "sha256": "d52e1360536f591babc5b8a5288583175c8c1051eb91dc34849975a072eb3b9b",
+    "grid": "ra2ttra3y8zM5unq5unq5unq5unq5unq5unq5+nq5unq5ujp4+Xn2tvc3N7e4ePk5Obo3d/g3+Hi5Ofo4ePk3N7e29zd3+Hi4ePl6ejm+PXz6Ofm29vb2dnY4uLh2tvb6ejm+PXz+PXz2dvb4+Xm5OPixcC9+fb0+fb0+PXz+fb0+fb0+fb0zcjG6+Xg2dvc5unq29zdmpKO29fV+fb0+fb0+fb0+fb0+PXzhHx34d/c4+Xm5Ofo4OLk5+Xk+fb0+fb0+fb0+fb0+fb0+fb09PHv3N7e5Ofo4uTm4uTl6Ofm+fb09vPx+fb0+fb09vLw9fLw+PXz293e4uTm5Ofo3N7f9PHv+PXzpbGyy9HO4+Lek6ap8+3p8u/v3t/f5Ofo5ujp3d/g6+nq9PHw0dTP5t/V8eTZzNHI7eTf29nd3N7e5ujp4+bn4+bn29zdt7/C2tjapKuroaenyLqz2tTP2dvb4+bn4+bn5Ofo4+bn09bYxuHq4+ns0+Hm0uHn5uzvzODo0dXW4+bn5Ofo4+bn4+bn0tTa2tnfwsHBm5OPlo6J0c7Oy8rKkYyJ4ePk4+bn5unq5unq3+Hi0dPWurCqwry3gXp3eHBtYFZQZV1YycrK5unq5Ofo5Ofo5unq1tjYYVRJoZ6cdW1mf3lzy8vM3uDh5Ofo5Ofo4uXm3+Lj4+bn3uDh0dPTvr63tLOr1tjZ4+bn5unq5Obo4uXm3N7fp6eotLW1q6us2dvcenZqh4N42dvc297e3d/g297e297e"
+  },
+  {
+    "number": "hY04-002",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP02/hY04-002_SY.png",
+    "ids": [
+      "hY04-002_hBP02_SY_hY04-002_SY"
+    ],
+    "sha256": "71c759ef086db20aa7eb9bde00d366778e9b4ecff75e5d3690f6c78965b8bdd5",
+    "grid": "H2+mKXSpNn20R5XRR5XRRpXRRpTRR5XRR5XRRpTRR5XRSJXSS5fSSZbSRpXRSpbSSpbRVZPHVY+/TpfRSpbSRpTRSZbSS5fSSZbSTJfTR5TRbKfYobnNWVlPamRLmqWkirjfSZXRTJfTSZbSTJfSVYq7YIewmqGk+fn3YGJeRUhI1tfVwcPBV4CjYoCpTpfSTZbRelNjaTIzazg5XFlZbWdklo+OZmVlXT4+bDw/ezI2Woy8XJHCgi8wfi0tjExMwq6stKqnlouGr6WhqHx7eCwsgS8vbGmEUpnSZ2N5djExspCPuaSftqqnxbq4vauoxri2ezo7cUpUW5DBSZbSU4GmWltbyL6804WD4bKw3re2zn9+zMC+end3U26ESZXRR5XSTpXNaHKAs6Gg08G90Lu4y7azwa6psKCehHyFUpDCR5XRS5fSSZbSV4iyjWx4u6qnqqCdnJKNsJyYineEWoq0SZbSS5fSSZbSTJfSXImwZlZRamVisaGdmoaDc21qYVNOXYmwTJfSSZbSTJfSSZbSY5O8gGpxT0RBn3NxnXBuUk1IjWZkapK3SZbSTJfSR5XRR5XRSpbRd3iKWldZcXeEeXl/X3GEbW97UJfRR5XRR5XRSZbSSpbSRpTRUom2aHCIanaRZ05UYIWsa5vETZfRSpbSSZbSTpjTR5HLRpPPS5TPTpfSVYmuYYWkTpfSTJfTR5XRSZbSTpjTQozHZYinUoGpVn+kRI3HUGB0UGR8RI3GQozHQIvHQ43HQozH"
+  },
+  {
+    "number": "hY01-004",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP03/hY01-004_SY.png",
+    "ids": [
+      "hY01-004_hBP03_SY_hY01-004_SY"
+    ],
+    "sha256": "9fb7f026aca58d3fac4cec8edbc2b95f332859e4264ce2b70f36ccb2bf6fdf67",
+    "grid": "rq2ttre3y8zM5unq5ujq38+21s+65Ofo5unq5+nq5unq5ejp4+bn5Ofo5ejp4OLj1s/L062l2bKh0sTD5Ofo5unq5Ofo4+bn5Ofo4+bn19nbw8DU0Lu92YiV3JCU0q+z4uXm5ujq4+bn5Ofo2Nfbx6zFxLTNy73a4KzM6qi16qiz6KnE2sLO5Ofo5Ofo4+bnyqDAw7PHxcHZ27DR6qbI6qjJ6qjJ6qfI6qfI2tHX5unq5unq4azI0qXIzb/b6afI6qfI6qjJ6qjJ6qfI6qfI273N5Ofo5Ofo19jZ3LPI1KfD6qfI6qnF66vI6qfH6aXH6qfI17TI4uTl4uTl3+Lj4LDI5qTG66nJsY263b/T2MXIjp6T66zK1qPB083V5Ofo293ezqfJ15nC35/E6cPG9dvc893X2sjA4KDF1pK91cvT5ujp1tnbvLjMwKPMz6rJ8tze7tDS7s7T8dvd0q/Lt57KuL3S3+HisrrNtb3Sq7bavrva5uHm9dbc9tfc7eXnvrvarrnYs7vPyM3WzdDVy8/WucHUwbrS79LO7tDR7s/Q8NPTyL3Ou8PVyM3V293f5unq5unq4uTl5eLl2NLf2s3b2MjXzcfX6ubp4OLj5unq5unq5Ofo5Ofo5unq2NravMbTu8LWvbnOuLvS1tTP5unq5Ofo5Ofo4uTl3+Lj4+bn3+Hi0dXar62ssa6tzdHY4uTl5unq5Ofo4uTl3N7fp6entLW1q6us2dvcenVqh4J32dvc297e3d/g297e293e"
+  },
+  {
+    "number": "hY05-004",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP04/hY05-004_SY.png",
+    "ids": [
+      "hY05-004_hBP04_SY_hY05-004_SY"
+    ],
+    "sha256": "007ed80091ce78a283d27a54e9fe76d7f7ea6bab4936281e84961dc33cf69177",
+    "grid": "lFGLmViSl06Sp2Gkp2GkpGeijmiSqGWlp2GkpmGjp2Kkp2KkrGupflx/p2KkqGOlqGqlZWFnYWBkpGmiqGOlp2Kkflx/rGupnmadUENYqmemqGOlkmaTVVJiVFJhkGWSqGOlqmenT0JWn2add1d7UENaqWimqWamqYaseHSDdnOBrIuvqminqWimT0JZeFd8W0pgRz9PZk5qqI6q5+Dr5t/q5t/q5+DrqJKrZU5qRz9OXEphclV2Qz1ISUBSsKu06OHszbvY6OHs5t/qpqKqST9RQz1Jc1V3pmikZU5oST5T3NXg59vkspXE5d7q4trl2dLdST5TZU5ppmikqGOlqWWlwo646OHsybOfzrm6zLe3xrKe6OHsxpO6omagnmaep2GkpmGjqXWo0srX6NC49trI9trK6NC85t/qwZO+akeCiliQqWamd1N5SzpYU0Zfs6m7WUxaX1BkwLjIurLEvanBrXKrqmenqGSljnOZSTleS0RWYlZxXE9UVktUVEZhRjhTkIib3szgqmemqWWm07bUzsXVnZWtUEReUEZbVEddQTdHQDRQZFd10LPRqWamp2Gkqmin18PanIepaFCHY1N6i3aKkHiKkXCc2M3duIO2p2GkqGOlqGOlqWemqGmmX0ZocFF1aU1vYUdqp2WkqminqWamqGOlqWampWChpWCip2KkpGaklWWNlGSMpGWjqWSlp2GkqGOlqWWmoVuepXahmWKVmGOVolyeZ1JpaVJqolyeolueoVqdolueolue"
+  },
+  {
+    "number": "hY02-006",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP05/hY02-006_SY.png",
+    "ids": [
+      "hY02-006_hBP05_SY_hY02-006_SY"
+    ],
+    "sha256": "4cf6dc791dc7a06be89a57d5da69b9aa8fe2eeefd2298dea600154b492cf0977",
+    "grid": "H45HIY9HM5hARbJLRrJLRbFKRLFKRbJLRbJLRLFKRbJLRrJLSrNMSbNMRLFKSbNMSLNMRrFLRrFLSLJMSbNMRLFKSbNMSrNMSbNMS7NNRbJLUrJPZJJZanddanRcaIhdV7BRRbJLS7NNSbNMS7NNSbNMT61OaWdea1NkZ1BgZ1Bga1JjbGJiUqpPSbNMS7NNRbJLRrFLaX1ccFdobVRlcVRmbFNkbFNkbVRla3NeSLJMRbJLSLJMU7RPaltgf2p4dFRnhlVsbVRlinWCnHSFaVRhVbVQSLJMTbRNUrRPbFpjiniFooWKkVtyd15sgltum2J2alxgUbRPTbRNSbJMV7JRa1NjmYWNpYGkxZ6prJCbnHiacFdnaV5gVLVQSbJMRrJLUrRPbnhgk3qI3J6l99PJ9tTKs4aRa1RjcY1fTLNNRrJLSrNMTbNNdZBjw5+i3ai76+DdxrOxfFxtdVFjaZZZS7NNSrNMSbNMYZFWfVFl5q6v5eLh0svJ1MnDtqWnwW2JeVBjYZVWSLNMS7NNWqdSl4Rrwb+l8Ofs1tDR3NTP3NfPy8apl4JrW6ZTS7NNRbJLRbJLUbRPqr+esqKvyLq3y7q2pbSrer5vUbNPRbJLRbJLSLJMSbNMRLFKSrJMYY9fS0tYVUxbZpldSLJMRLFKSbNMSLJMTbRNR61LRLBKSrFMVbBQZodSX55NTbNNS7NNRbJLSbNMTbRNQKhHbJpyUZRaVpJcQqhIS2hCS3BDQqhIQalIPqhHQalIQalI"
+  },
+  {
+    "number": "hY04-006",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP05/hY04-006_SY.png",
+    "ids": [
+      "hY04-006_hBP05_SY_hY04-006_SY"
+    ],
+    "sha256": "a612d0a6af060434cd1012097beb3d251f1680ad66d2b499f46e1114d38aa062",
+    "grid": "IG+nKnOpNn21R5XSR5XRRpXRRpXRR5XRR5XSRpTRR5XRSJXSS5fTSZbSRpXRSpbSTJfSfa3aSpXQSZbSSpbSRpXRSZbSS5fTSZbSTJfSTpfSYqHVdqnZz9Dor8Ligq7ac6jYV5vTTpjSSZbSTpfSnb3h3Nrs7t/t7d7s7d7t7d7t7d7s7+Hu7eTwrcXkTZfSR5XRiLPd9vH39/L37d7s7t/t7t/t7t7t9vH28+/2d6vZR5XRSZbSS5bRusnl7d7s7d3s7t/t7t/t7d7s7t7tzNHoTJfRSZbSTpjTSpbRxs3n7t/t69jl7Nzr7d7s6dXj7Nzs3NbpVJrSTpjTSZbSXZ7U2NPo7d3stZnE177W59Dbo4S67dzp69bcpLrVSpbRR5XSR5TQnLbd3Mni3sXQ6tLV6c7N18DI0sTTe319XZvNR5XSS5fTSZbSSZXRfKfVnZeomISUnoyWkIiYooyonp/BTpfRS5fTSZbSTJfTSJXQfIiliHWJeW1sk4aJaH+borTbW5zTTJfTSZbSTJfTSZbSRpXRapW5vbLDuq+20MPRu6/CgqnXSJXRSZbSTJfTR5XRR5XSRpTRSJXRkq7Qu8DU5N7o4NXhXJrSRpTRR5XSR5XSSZbSSpbSRpXRSZbSgJuLlp5uj5yDkpdwTZfRRpXRSpbSSZbSTpjTR5HLRpPPSpXQUJbOXIejWYenUpbLTJfTR5XSSZbSTpjTQo3IZ4ioUoGpVn+kRI3HT2BzTmR7RI3HQo3IQIzHQ43IQo3I"
+  },
+  {
+    "number": "hY01-013",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP08/hY01-013_SY.png",
+    "ids": [
+      "hY01-013_hBP08_SY_hY01-013_SY"
+    ],
+    "sha256": "917f046ffd0e38e73cdcc2dc0b6f1b743e2cab6dc1ec84d26fcd4c6ef4031974",
+    "grid": "srGxubm519bW4e3zv9jsx8TQjp+1tc3i1OHmr762036p2K/K+Pn5+Pj59fPy2NfcmoJ8bT44Wi4rUCYlbEpKwGeN1T12ysng5ebn+Pj40MbOj2xeiVtJiltPkWFTjV9SkWZXmkpSxS9izZG4z87V2eDmpZWccEA5nnNngk5CjFpLl2ZafVBAeVA+hVxitc3lXHmsi7nRjXV3fFVRbWN0soV8qX5ykHZ2h2BYdUZCimdk7eW+sdHri6rFnqSvonx1ko2o5NXN6NvSU1SDd1hbiGVfoo6N9eq0gqzPcG2BWjQvkmlg+N/S37is7tPG7tDIq4qAyLWuvL/NyNHheGx3SSMlgXB5sZyVmnp31b62z765tIx/l4KDwsPMur/SwsXOZm6Xd19huaSskICQrnqLa2CMp4ydwKay5uPr6enr5eDf1dTVnbncoq7FnI6djIKKs7HBe3qgVEFQU0FHpqOx5NfS5tjR4+DgkKzSUlyKLilqQD9rbG+gqp+YmpSUs6+y0M7P4OTl6Ozu4ePkYmyWJypZIydgKCphUklwa22Sray+m5ic3d7hzczN2tfYwcHEh4e2YmWTJytfKC5aQER6XmObnKHHqrK6nJ2hsrS5w8LFk5CS2dbpxcPgiIqsP0RwQEOAlp/BqLHOr8vaeHyFzcrBnolryZxey9fpwbico5d7bXKmYWSRt7e+n7O6n8LWzMW+w5db17Fx3LVxV4e/qqqsg4WZc3WNs66ueHRqhH92io2fxKuDxpNN06BWx4hK"
+  },
+  {
+    "number": "hY02-011",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP08/hY02-011_SY.png",
+    "ids": [
+      "hY02-011_hBP08_SY_hY02-011_SY"
+    ],
+    "sha256": "7f5899592aa2eb08c1e37ac6a7c84f13fa61cdf1525dc20de1775a0f8b95a7c9",
+    "grid": "OZBUP5BUsoqI6KKv5bG+2K6qqNOgvMal3Mut2cm2xsvT0snF4qmm56ir6Ke4rsCyy7Gt3omcscmTt8CMtbiW18vHtcnN8dmO4r3C2MK+3czO36y73ae115emmIFwhKFmj7+7zcC058CW8tOD7dra5dLS26q18Nzd9+fn9+bn1cG6s7ulrs/E6MCc4cGlsLvIytDW0crP8ePk6djY+O3r6NPR5c7E0byoucWwkLOHjrx+l8Ny9/Px4NDS5tXV28G99tDL6tDGim2AtKWhSIZMtdqg3ezNms2P7uLf0sbB58/OuZaP7dPF+Ozc6dDMiayEiMCGmM6LsNeKoNCY7MXJ27Cq5cvL2saw6eDE8+bWxrmvVq1yXqNon86dl82Qkcht5MrO4M/HxrGo2cjMvM7Q27a1gJWMHXNJTp5fM4JFdbR0i8OH3rzC4rWxz6Op0qevuL7EoqqvZHBcI4FYZIp5MnRFaa13ermG18DH9LS85p6n65yl6MzOsLKhbFBmT01pKDlaFzI9H142LXBHrr7ezdnpwc3L3tTN383VcGlzUUVkdYKfVGODQVFtPoZPapmLzNfjv9bjytnjxdHO2c3ZamV9GSlIf4GXd4GfZnuFpaO5uqbN09yH29OKq8yax8S6y7rE26Gcr6mX3dLF3sS8rKG8uqzOwa7Ct9iIqMh9tZp9vqyszqqtpYduqKqHurqZoYCen4abpNDAvdfGm8d5hqSBho+LhZGPppu6TmlHTm9Hsqy7mqiHrbx1prqVtNOc"
+  },
+  {
+    "number": "hY01-016",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY01-016_SY.png",
+    "ids": [
+      "hY01-016_hBP10_SY_hY01-016_SY"
+    ],
+    "sha256": "e28962c2d3ac8ec10a752c078df9804844e1fecf5299bd580f4f7059a30f0802",
+    "grid": "rqeYuLWmxcKV5+Oq7OSW4s190sWJqralfIuFrJqWvLm20NHQ5sl14c+F2trE0szR3tTW4tbU1MvGxbe1fp2T5Ilzzq+2xcXDz7m0zMPI2tDP7uTi7+Ti5t3c5dzbwrWzjIiIra+ttbWzn56auaimu62s59zb3M/O59va4dXU4dXV5NjYlIuGmpGLmpOMkY2HyLa3zsHA4dXT28nF2cvJ6d7dzru52MrIe3lzcG9ofXx1iYWJ2s7PzcDJ3M7Mx7Ktv6ek4tLPpJORm42LRj9DMSovVVFRb3Br2dHPv6+0v66wnJSVzMLA7NPOzr25o5WTIx0jTElOgIWJrLS2yby40KyjsKCd2MO8/evh47mv69nRxbexfnt72trf19ra29ziiH6AZ1VWT0hMt6+tjHx0moqBtaKeqKSkzcrN7+zx+vr86+nup6GnNy41NCsxPzpDRkJLS0dPTkdLv8XJ19XY1dze2+Pn2Njdf4CMLiYtSkNJhHJxk3x1PDQ4QEFHs7q9ysrP0dDU1dbbxcPFuLSyfHJyfnFyS0dQXldbPDc8SkZIqLK2uLq8trO0x8PHwMTL5OLe7url8NbNpK+xZGJsTklZkI6Ph4KMj46NmpqampiYtb6839rb0czKua6xjaKnoKCwS0dXaWVrsKmllpOLt8q8prulboZx0dC/jIiKzMjIwsvTl7rHaGNidnBqj56VgJyGm6uVlp2Eg6iK3ta8m5mLsLGvl6Olk7O1eXVph4J3qrKujKqMg6WKjKuQfqCE"
+  },
+  {
+    "number": "hY02-014",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY02-014_SY.png",
+    "ids": [
+      "hY02-014_hBP10_SY_hY02-014_SY"
+    ],
+    "sha256": "ec2701ce60bc90b19e432cc297159217222a9f02a9970cc8ed2c7d58c830d190",
+    "grid": "OpJUQpRVsZ199cS24tvR3tbO5cnR8LDF8qq/8qW78Zuz8Zqz6May57ed8cq3z7SoxJaO1K2r2bCr4ba047S767DC86i986y807yx2KuY7cW9sYV9wY10z5l9zph6zJqEyaKU16an26+24r+r5MG/7Le837zGt4NjrXtXwY9wy45yx4poypSDon1q1KyEz3069NPf7d3d4by0r3thwpR5xpN1uIFcvYVgn2E/sXph2qyCzI9l3q2v36qyypqNwpuLv6KQ06OJ1rCd37qfrXZZv4dsypuH0qqf66e02ru9076+hX95doR/4cCxo5yVWVFMuYtyrXtlxqOa2efR5aqz2ZifwIuMz7ep8ObO/u7c1tO7nZmLtYp9u5CHlGJQtpuPs72cm6WGk6GLcppXz8Wv48u828CwupmOnXdpjVdEoWlPh083l7xyvNSnyduxqsuZoqh76LS1yZiU0KGetIR5v3h127S0qpCAorx36erT+/j2stCnqL6OwIiD4ZSZ8rm5xZaRsXdp07216dHbtNaw3+3d3OjPpMWJo8qVncWUnJGGso6J1ryvl29bz7qu++LToMqXs9ewtNOmrdChnMWMUYpM69rO5NTJ1sy4vqSWuaCW5Me75JyrpayAf7FZcqpUYJxgPXxD4NLL4M/JoaR9mX5znZ+L2rOIeJ51cphnbZhikKSDR4hNT35PyIuT6piu3LCq07SmycGr37KEzdHNbpmDZZB3XoltfZx7TGhDUG9GypKTxZaIx5WBw5aKzKGg"
+  },
+  {
+    "number": "hY03-019",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY03-019_SY.png",
+    "ids": [
+      "hY03-019_hBP10_SY_hY03-019_SY"
+    ],
+    "sha256": "31be5534ed85daa7acc0d73db5d8c1e2e89151e8d1f080e26dd56969f7b39627",
+    "grid": "wEBFwFJUz4OH4pif1JiO68631q+h6ayu8duK9NCL5cJ+7taLzzk91WNp57yo1JmFy2BjzH9y37+Xz29x4sl83I1b3Khr582T46Gm68ml9Nex+OC+68ee6sGa58Oc3Luf3Lt82sJ8wal1xax258m6+OC++N2u6MKi9dWk99ys8diq7sug3sOfmoBen4VpwqN97Mul8dWj9Nyqz7espYN38NWr8tqs06iMwHJxxJSP366B9r3K6M6o1rCO6saiv6+ol5qb27KY58WcypaG1JZ2zqOa9cnS8Yeh5MKayqKG8NnM+una7tLE3rKW5L6X8Mqc9M6Z4rmPy5mL6X2k47iozKiT7tjQ6+Tf7+zrkYmY48eg9dSh89Cg27CT8NWs3YiE57S01a6wm6W83OPt19Tix6yl8c6t996z7cymd2p/zKOH46iG7MGw2Zegv6yyXoGvrqOk9dqp67GS8MyjqZWXOFybQk91xKWW3KGa7Iyc2WJvroB85qqL78Oa78Sct5uRZ3acf3+ZPi8uZ1dW2oyb43eO6Le+47aS78maz4Vyml5ZkHWKnnF3eW5vPTAvRTQw76Kx3Y+lqjJZt2hm0ZV+pTFBWE1qhFtsUktOUUtNRzw/PzMxzm6G5Yecu1BfrTVbwkFf4WyGnk5inU5lXDdASDE0ST0/cVVa0pamz2J7rzBK4Yyb12p+uVdjhisphxwjv1BqwEBWkjNOyWB03X+PsHd+r1VhrmRt0H6KlUtFmUpGvz5YuD5ZpzJMtVRqzXmK"
+  },
+  {
+    "number": "hY04-016",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY04-016_SY.png",
+    "ids": [
+      "hY04-016_hBP10_SY_hY04-016_SY"
+    ],
+    "sha256": "e60d696d75e66977a54f0c7ea389fdb6739af4b7686582e193accf3e80d02e15",
+    "grid": "ImieMnGkPXWlQ2OPU4Sncr3ZaYanh83lZp7GPVGQRE+IQVecVW2rPmquNGysQneki5y3wbrQ0cPQy7zKjIqfYHiWW3WabpzETHG2U47HRYnCip+7a2uCmZSq4tTe0sXNTU5bKi49U1x/daDDSny+WIG9bIGsiIGVgX2TzMHMwrK2npmoS05iOz1RlI2Gk8DFP5DOcnymnaG+ua28x7nFn4mUyK6wlYOSYVdoNjRCb2lpfLvPV1mmX2ytvbvAw7Gvu6q8nISEtIp80cC9r52dVUZOSUhVgKnOYVShTE5dgXSMoZGfYVtqjH+D6tXN+e/l7NDDn42OQ0FOf5C4WkueZF98RENpb2N8WVlocWJskouLyaCY6N3Vb2drXlttaHu4X0mbhHueNTVTTUdhUE1lSENbfG2DVk1abWF1Uk5ofY65YFylUUSHPDZSLSs9TERSJyc9LSxEOjVPNld5Qk5pNzVNT26rWESXYlR/SDpkQzRgSEJPGVh6UZiufpuswuPulcPTUpCrJZHFZXCtSUVnZml3S0VZFFmBX77esN7r8fb54/P2rN3omNPmesbhaKPLRD6BTkh+P01nF4G6bcTeweXutODqs9/tqt3qnc/jR7TZK2moWVCQRDx+QkiGYJzFQrnaqNford3oweXun9bmdcXeO4W9IV6ge3afcGubQUKGK0iCEI+7TKKycKa0ZsDbV7jWgsDcSJ7MFUmLVVmPjJisUGKNRlqEFVGLTl5wTmR7B5rHC4/CDXy0H1aSC0mP"
+  },
+  {
+    "number": "hY05-013",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY05-013_SY.png",
+    "ids": [
+      "hY05-013_hBP10_SY_hY05-013_SY"
+    ],
+    "sha256": "fb8b813059dbd656dfaaff33110ee1b5560564a902f0e097ca1483e17b0a2ed7",
+    "grid": "lVqPllqTdkmNjm6Z386vxrnQ3NDSiHWK38TC6dLH9efZ5t3ciHCsg2eii26mj2mVpYCIXzeGc1iSOTBMo5ass6a+187c5djbk3qwhWSht5zDspS4sJO9so+6gmeXhGdtn3p0emV6aFyBnpGobUaSglic1b/S0rrSyrDKtqK3clx1cFpxhGRrnHNolnJwW09zmniwo4K3yK/MzrXN0LnLg3eSi3qRZ1d7ZVd9dGOBhXOLXlF1vqHJjmqoqYa3rY+9qYy2Z1dsz7S7lnWIfmF7oY2dg3WIU0dmlnSmp4KZnoyznounYVBvhmlwzLe3/OfkwK2wrp+kY1dqSD1YeGGLm4OshXCgUUFqSkFXtI1899/b8NPPybnDem17jnR5ZVZmgm2bjG+WnnSQgWuecmKI08nOn4iDw66x0Lq90Jp4uYluTEFXb12Oc16Td2KWaVaLdGabsKq3tq69i3yN79fTpH9oWVdxPTpZZ11+bWSQpI+op5uqfG6Iin+KkIKHU0tYUEdXVlp7QEJlQUBdaWV1pazG0cDRx8DM1M7asKCryL3GysLMgn6UQT9iQj9fTktln5OVx7bEt6CsgnqL08zX2dPcqqKuaF9wQT9bQDtTT0lgTENbuKq48uDimIaMamd6VVpxo5monpGqTERWdW59PzhJbmV4d2t6nY+Zh3aHYFlqz7Skm4yOSD5JkYaOXVVloZmkiX+NtKy1uK64p5yppIWjq5CqpoSi073PZ1NpalNq49Pe6t/q5Njm3cbc1r7Y"
+  },
+  {
+    "number": "hY06-013",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hBP10/hY06-013_SY.png",
+    "ids": [
+      "hY06-013_hBP10_SY_hY06-013_SY"
+    ],
+    "sha256": "c3555864f19822154bc55ad50fd6899d1f7798669e3c192ab6ef220c02816146",
+    "grid": "0Lktzb4z0rty6dSj3Mal4t/G1si91NnW27zK8uS1/OO5+s+p4Mmw69nA3t2v0ta82Mq34NW62dLNzM7J/eW6/u7R//nr+9mv2MrG4tnW3NS39N+3/OK6+eS6+eW98N6z59vQ5sW0/OjE/ei219rc68G95cmb8deo+Nuy9dWm9Nmo+eO26cqZymVg36+W/eq19tnL9dK9wKWC576g98ah+Myn5L6h8M2b9tmlr3ttwYOP5sm1+trH8tOw4sWnzLiw7tXN9+DZqomGvqKO7sedtHdtxby02MBQ5uDPy7y/06SPtIeH48jC/vPq2aWh1rCg1KaUunN27uPEysR27tao5cio2quP6ca+897U5bOq9uPZwaKOwrKhvX1Z5b6K4cx7xaiY7b+b1bqnz7GlrYmDs4+Jzbelx6ed1q6i2qmS2b6X9elr76qL66mR1MPCvKahromGroF8zKGWz6id6tue6+Ck7t+b+/Su2Zh34JyD5cu2ybCq6dHEzLWtyqad4aOJ+/Cw/fDS/fDN9+yn1LWr3srB0ruw2Ly05sm9zbetvrKtvKeh69yc/fHU/fLN+u2E+djR4cvMrpmmoomEw62qyaqjzLOpu6WQ7+GJ/O2i+uRl9ONj+dLJ+tfH07afmGxQ2L2clHBZwJJR58Ff8cgO79hq+M0m88E++9rF8syoxKaLqYBj9eTFm4hrgWZL99in6c6c58Bh8M6F8Na47sOUwK6GtKF8opNw69ChgYBDg4ND7dmm6cKj3sKs49Suy8zH"
+  },
+  {
+    "number": "hBD24-002",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-002_P.png",
+    "ids": [
+      "hBD24-002_hPR_P_hBD24-002_P"
+    ],
+    "sha256": "40fa23a15ecd7bafd54a52d4f5ced693ca432ae72da8cb421eaf707e1ca8650f",
+    "grid": "8u/v6+bn5N/f8e7v4dzc0MjH5Nza6eLgubG38u/w1tPU6ePj+fX27ejp1tDQ29PSx7y9zcHBvrO1zsPC0MLAqqOnsais3tbZ6/Dz2eLpxsHIwrq+rKGjwrq7saSm18/Ovq+vtaKltKyxva231eju9/T16ubn0MTEjIWJ19DRybu7183Ny8HBxr29+/n5w7/C6O/y9PDx49vZ1MrInZec0MrN6uHe/fnz6ODdzMLC4d3c6ufov8rPvrO2xLa3ycDCyMPHe3iGwbK039PQ083Nz8nJ3tXU1Lu9maWzuKuu2tHR4czL59PQQDpRaV1xW1Nkp6Ss7enm9+/p1MPDqqOr2tHN6OPixKyuv6uvkYGGOjNIdmh4iYKOxcLHur7F2drh4MTH06uy6b/GqZaev6yysZ6jX1Znppeeo5eewLq9wbvC5eHkwLW4tJ+hsZqe08HFqJiepZude4GOp5idzcTD2c/Nq6OntK+0vri5qaOjXU1U5M3LzLu42sbEk4mMNiw2mZCUppqerKOnkY+dwrrPs7jTyK3CkXN7vKeowK6uaGNrZ2NnlIiOmI2Q5d3a6+bo2tLOraSlrKCin5SWlIaIjYSHbWpwXGF0X1lpcGly6+no6Oblg4yHgICAgHd7wLa5i3N6QTxOTENSQ0JeODE+hn+IuMO5wcvBG41BJJBKH4hHHIFEIH5HF3FAOn5eZJx+eraVbKqIZodrgpuBQIBegaKOdJiCXYNrPodcJoxTJY5TJJJVJpdZEotINnVAP3JA"
+  },
+  {
+    "number": "hBD24-003",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-003_P.png",
+    "ids": [
+      "hBD24-003_hPR_P_hBD24-003_P"
+    ],
+    "sha256": "8200e2635557bf368d8f61d150e754b25abbfc3eb9c77c048ab5fbc72d5d70cf",
+    "grid": "FQ4SMyozLx8jOy0zKyIpFA4TFQ0RFg4RHiIzDwsQCwYICwYIHhYbQzQ8OyMmKyQtEw8UFA0QGhMXGhATHRUbIBwlCwYIDQoOIBccQDM6JyAoOzE7HxYbFw0PLCQpHhQYHxgfOjZDGBMYFBAVLyEmQzdBVkJHQTE1JBkeIxUXOSstLB4gHhQZPztGRkJLFBEXS0FOYFFeTzIvRTc+KB0iJhgbRS0uNCQnHBEVRkBHe3iAJSIoZVlkZVNdZTwzSzxCNScsQDM3XE1PNigrHBEVXVhgeXN1VE5SaU9FdllbZj43RTc/MScuPS4yRz1BGxIWHhYaSEZNmJKUjoqNblhWdGBqYkE/Pi83LB8kPi8zWUhLKiEmKBwYIB0hraqulZCQoXyGwZeiuYaNTTtFSUFFaFxeeGxue3F1Rzk8HhgdbWBNcmhbk3qCnIGKm4OKXlJYYFhYb2Vnem9wg3p7f3l+V0tIZFtWdm9jUz9Da1VbaUxMNykvMCAaVz0rW0c8SDc4Uk5aeWluMh4dNyIli4GWpafBvqS1UD1EbWJeinZmmIVsoIttqZyViYOHRCstViQqhH6DjXp4joSEf3h5dWxolId9hHFhkHhdrZRtV1BTTENEUzs9eG1XYTwlRS8pFQ4RQi4gfmI6hl8/qolSmnxJQzc0T0kyZWBQ0L4P0b0bx7MZu6cXtJ8WspoXvZszy7la39N7zsNujYNNiXtGqJs+u653s6VlnIxMp5Uywaoaz7cfzLki0b0hz7kXnpAqlIgy"
+  },
+  {
+    "number": "hBD24-005",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-005_P.png",
+    "ids": [
+      "hBD24-005_hPR_P_hBD24-005_P"
+    ],
+    "sha256": "8e62b03e17eda2bb4ff9e0f3b009eaaadbd30fa4a2c018def1957ddeb1fe43aa",
+    "grid": "1ajGyavJvpy8wr7ZxbDM57vO57TK46TE1pi21Kuz9vP3/Pr767bO57fOyqTEu6nI3qDE353B357B6KzL57DN3brU4tPh+fX46dfjv4uy0rzS1K/K5KLF4aK/4qW+4J7D5qPH353B26jF+vf5152+5tjl8O3z3aXC6bLG68TL7sDO4afB66rJ6abI3KjE9PD068/e9fL217XL2Jm638bHu6m49uTc48TI5bjF6avI27HI9vX4677T49Le16LC0pe189nS++nf/fDk3tnT187K3a6+1rnC7ufu5KvH6L7P58S98dfL797V/PDj/PHk/erf6s/L6c3D4rWo8+Xb4b3K7tzL+Oba6c7EyKq469PJ69jPz7LCwpOuv5a05czR7dnS+tzY7cHI5a630Km8x7a/3tXP3tTPz77I28LI27zI1bzQ58zc5dnb38vTxqe11MXJ29PN18zD187H3dXO5uDdy7vI0cTQ3N7m8vH25uLr29bh5djO8u7m9ung9+3l6uXe59nQ0MXU6+fv9vb50crhtrza2L7V79Lf0r3B083P2NDS3cDH2MnP18vM3t/n8PL3yMnRxL/GyLzBx7y/y7a/vKWwxaW04crW3MvS3cvUv7zJ0NLcsLfKqqvG5MXa89jo8c/g6LrR6bTN9Njm9dro6c3fqKu/rbC9wcLExsbHvb2+vby+vLa6wbi/xbS/0snQ2tjaxcbHkI+OjJGYqKirxcTFuLe3tbS1wsHDysrNzc3P0tLU0NDSvb6/mZSLlY+E"
+  },
+  {
+    "number": "hBD24-007",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-007_P.png",
+    "ids": [
+      "hBD24-007_ent07",
+      "hBD24-007_hPR_P_hBD24-007_P"
+    ],
+    "sha256": "523427c717a8f7dc553f25b32b67c3dbcd3dd8809b59965ef42f18dfca703c54",
+    "grid": "wry4183B5s622sKrkoF1mIh9wsSh0t2p3drI1c/GnZ+tkZarsa+R7NS68de71r+nh3dpZ1tSY1hPc3JeY1lToYF5mUVYp4yHv7eU6c6y5cux79O2wKqWh3pyY1hQbF5Uempem3lzpYJ95NqGoJyAzbKa6NPA5Met2r+msYeOkoR9pFRbuFJewbCW08t0saRfqKWHrZh/2sKuxaOf6tXL9+PctJqSuEpX2KCDjYhpSUlSaGJflIx+r6OFvqaNxq2q+eff+ezlzIF97dZ139Z6aVhPrJuBp5V4kZ52pK6AenJbhm9hwLiUkH9rvYRx6t12zpxm0WJW8rZD97xFYGRkZmdngoFiiHpokZx1gIV3rI9V3KZjs4tjsm5Ny35K9LE/5qlu3qyezqygdXNpd3V8kpiTp52NyGhnwItI0qNSx5xRzZY+2ce65Mu/2snOsaCOioeLoq+Ln6qOuIKEs3lhzqhuxruLqaaqzMvU4+Po7Ne3i3pldX5sp8l6jbdrs2NVyGBBvYRGn5aKvbi8ybW0s7XHyLG/eW96l6GLn7WKlKqGonB5vpB8vIJlx5BGqHpHoI98nJaUmZaXlJKSmKCOlJaRfHyFeW59raaBxbeO0qxwoYVbbGhSa2ZdamdpZmZvXV5pVlljcHxtkqeExcB28+mHxb18lItvzr4O0b0cx7MTv6wVsZ8is6gjxr5R08h13tN+zsNum5JTrqNGpZ04sqJjuKhFq5tXo5RIwLApx7Yp0L4s3Mgu0LoWnpArlIky"
+  },
+  {
+    "number": "hBD24-011",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-011_P.png",
+    "ids": [
+      "hBD24-011_ent07",
+      "hBD24-011_hPR_P_hBD24-011_P"
+    ],
+    "sha256": "d05c1853113c9ed566092c74a5eb515d0f9cce8067d23fbf857502e4648386cd",
+    "grid": "y9bnusbbvsrfusXYoq3HucTXbHOBZ3GFT1dqLDZHLjdJMTtN2+Xzr7vRoKi4X2Z3Oj5KPkJNRlRmkp60SlJkLTZEMDdHMTdHtcDVpbHGVV5zListKiUmHRweQkNJssLcTVRmMjhGNjtHNzxHorDJ0N3vdXmDmIN9vqulYVhWQj5CiI+fVVxwPD9KQkNMRUVNq7jRzNrtn6i5ko2U2MK7b2ZoIDRvHiVAOj9RSk9fV1loWlxporDKr77WqrjRbXuZXFtqY1paV1NeqZ+qOUp+HzJhKjtkR1Z7majEv9DnwdLp0dLZTkxQTElNdGxs4tTPoqq7U4O7RHWwNl6an67KfIeebnOKTlJjKysyiIeOb254p6SoYWVyKDdJNGmiPX24wbXLupilonyEzcnMcnJ95OPkk5WkWl5pR09lGBshOld1PXSopaa7joGNf25zra2yh4eOkJCVYF5fWFZYVVpmQUJGW1xiNTlCoK3IS09dISMmVmN3XmuEHyEoHh8jGhodEhQaIis4MzlFNz5OsbHRn6fDv63Dlpu3maCxjZKfdXV6XGFta3B9cHSDO0NTND1Lk5yukpilkZObkpSci4+agoOJaGhuampxc3R6V1dcUFFTSUpNRzxgREVmcX+fkqfEaneOPUNWMTI5WFhiSktVWltjWFNcWlVbl1CPlFCNjkWGh0GBh0WCeT52bkNskGuNuJW1qoaneWFzSjdDhkqFj2qQkWeQgleFekp8dUd1dEt1c0l0g1mEfkp9cUlpcU9o"
+  },
+  {
+    "number": "hBD24-013",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-013_P.png",
+    "ids": [
+      "hBD24-013_hPR_P_hBD24-013_P"
+    ],
+    "sha256": "a6685053e7a2e18775646cf574ed6613b47429a24157191e860009d5a8626509",
+    "grid": "7tjk8ODk79/m9O7z9ebi9crS9czL48CL8NCI5byc8drK8ti28ebe6NTb08fW4MzW7MvN9ujl8uvK6c6k5sil1rrJ9Orz3MfctJq6r32XtIKq4srU48jS6s7W9uHi4cKhyKKMxqzL3L/M2sPPi4KpgmuVq4ua28XL59DM38XL68XL2a6ozaR1rpnCvqStw7PHpI6urZi1p42q1LCl9Ore28LH3Lm75cTU6MGx1LGNy6uetJ2w8NjYzLXH1ra/xpqw4qSx4K++lm+nv4Ww47aw1Kyh7dXezqTG1rfMwYmsu6S5kFKP0nKZ5qO2oXuZuJKq4by85sPK27rH3au/x6jI3avDpoaqm3ulu5Cu7tnX3cXEvaW+nn+hv5e/zJqz2qKrtZK6z6G9yJm0hGefq5q3zLC0uJGrw6a6snOdwYu006XE58DWu6vDoYSsmX2ipIeul3qaq42fx6+0lX6ZlHKlsIu0rpWq3MvUoYyyhlKWjk2UuFyO1IiX0J+yzqe4vJG01LPQzq68iW+FdV93s6bKra3RyrDMzpuzxaCzz5yt06+yv6C2o4SisZahkmeHmYmcxLKutae7uq64pJGqspmxzr+/2L+9o4mcloSWh3KKfXCE393as4Cvw5Kz0K7MmXy1q3Kp/PXo8K671JKqsWORcGF8n5OZx7vCmlKRl1aRkEqIikODl1CNpV2UsmiavYKswpO5r4SojHKCmXSGk1OKqImolHGVjmeOkFWMm1GOpFWTpFiXpFaUkEKGdkprc01o"
+  },
+  {
+    "number": "hBD24-015",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-015_P.png",
+    "ids": [
+      "hBD24-015_hPR_P_hBD24-015_P"
+    ],
+    "sha256": "96263b64c8c258e618143f182dbd6a950af82115fcb5c883197b1c35eafedbf8",
+    "grid": "9L7V5+7t0qms1r283s3T39nh2cPP2uvw27m+4qq46LLD66q/5bLO6O703sTI6tvizp6q5b/I1rfF3N7l3s7X4MvU6pqu6qm66urv5tzj2Z+t27TA68fNz5yk4sTM59DY27zI4Yae442n7bO65t7lzqi+0qy+16627NHQ+efi062416O314Of1zhk4nyW5Zuv6trf1cLS1bfG3L/K5cvL89bXonic5LrJ3omcvh5K2FJ46JGr5c3Vt564r3uhvp64wqC3oGSAt3SC7LzG3nmew3CP04CY5oWb16i3u5SuoYCnupWz5NHU7LvD7rzJ5Zuz6pCy57PD4ai54bfF45utyWGCwjZi3HeS4JKk2nyS44Wn6ouw45Cp442lt0xu0XKJ4pyt5Y+o45Gn14KcxH6UzHmTx36U2YujxHKMn3qC6cvK1oeT4rbE1JGk38fH06ezv36TyI2jzb3GxJOip36H59TRyoyZzlNz7Nre7OPq36O0x1J5y4Kb5GyL6Iqr5tni1MDJymuBzk1qvT9fyLLNtrrY1brQ1q291cLKzpen0cPJ5sTQx6m3vld0vStUn1Rh1bzB08HGxrm8xrS70q+8xqGuypyz05S0x4SlxHiYuGmBsImN1Li71q+45LPL+O3y/PL2+tvn+t/r8rzS7a3M5ZS3womcpYKLvTc5wEFCtTg4sDQzuEZFwlJSynBw1IGE2JGQxX5+mmZmm2JpoUdItX19tn5+s21sul5bxEpDyE5Iz1NPz1BOvDY1ojwznUE5"
+  },
+  {
+    "number": "hBD24-017",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-017_P.png",
+    "ids": [
+      "hBD24-017_hPR_P_hBD24-017_P"
+    ],
+    "sha256": "c3d43b9023aea25ebb869457f7d8aa9f01832d66531fccbc040dc40d194574a3",
+    "grid": "MV6lNGutMl6ls5yywKe8N2OnN2KmjZG2yqe2PGWpOne1NoC6MV2kNnCxMVykM16ln6zI2drl4+Pqzc7cPW2sL2eqMm+wMV+mMV2kMVykQGiqY320lp/HnqfNoarNlJ/LfpbAhqTKXqPNOpTGNmapdpPBmqbNk5vEmabPurzRqLDOoa3SkZvEv8PZqrnUrrnEnaLNvsXcmavQianLr6/FxKmk2svMuaSkiJrCeZfFv7K0uaWoj6LLWH21MGCmao3Af5K28uPb+urhtLW/gaHHUHmra4GekqrPWY+/L3i1N324e6TLx8/h1NHc4Njc2tzojqjLQ3m1NGOpQGqsWbTZV6rUXrHYi7fT2tDT7Obn+Pb17OLhrLfIQ3y6P4G8MWerqL7Vuq3Fu63ExMrapqeyy7y55NbOtq2ttr/VmbXWUIC9RHe3fa/OpLHLuLXEv77Eko2Qvbm8uLK0ubm+1NXcy9Hbb5/BXqTOXabVYJrNUY7Ex8/V+OHW7NrS59fR5dvY7dnQhLrXWrjda8DgqbjbpLXXwbfShqLDrbbDxcTLtbjFy8rStb/FbbHNaKjUe7XcnL3Om7XKnaq5sbO80dDTyMbJxsfN29zjy83Uipu1qaCPeZCihrG7gaW6lrPQ7fD29/j7y9HbhomT9Pb59PX54OTsnKKTgpqiHY9DJZBLG4ZEH4VHNZNbKIRRK3FLfruag8CebauIZ4dtdJF8PYJggaOOYZN3WIltPYZaH4dMI49UI5BQLJ5fEopINXRAP3FA"
+  },
+  {
+    "number": "hBD24-019",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-019_P.png",
+    "ids": [
+      "hBD24-019_ent07",
+      "hBD24-019_hPR_P_hBD24-019_P"
+    ],
+    "sha256": "0ed5866095f470581b2e93718282ef3c33d9aa86887a39306945247705da7086",
+    "grid": "WTkcels+UjQXgVYiQSERiEkobT0w059s1JlvYzkYKhQLRioVeGZNgnFZ3MKmpotmTTMamGQyuoBd6bmFuYZhUjEWRiQTcE88y7ygcWZVxqaU1b2ggVcz1Jdy3rR23rFwmWU2XDMYaz8kb1FCjHxSSEQ0VFA7vZRo2q516KeK672I57hz0JlMeUciXDEYPyIXZGhCPEQvSlE7rpBY4bN76riA266H5LZ4159lyI8yvHobQCUSuLWRWV1FfHlgsI5fyaCB4baYz6yazqJ6y4xgp2kzi1Yrp45w3tnIzMe4m416loBivo5i9da/+N3J05ttr2wty4c/w4U8q4dj2LmGybZ/uZ9vyrCMay8heTgpy45rzIhXomBA2qxjnG1DYjEc3rqe5rel0Z2OvHdfk0U9o3hEsIdizJdXw5NY0olZo0IpvoZTpZJ0fmNdpYRtt1pPxXZaq5Vuv6p22L5bxaJrzYtlrGdVy5ZWWmBFYFQ4jTghuzIcqj8aoV8o1Y1k3LBk0p9RtGkrkkww1q98samxsLTJwaW3hEJEiXFpq4RjxZFzyIZkrIxio08xlmhT++zGt7Ch1MWqmZiUkI+NhYiHkYR/iWdcil5PnHlcZEhDcExGkHVVcGJcw5p2bG9nUWRhSFpaZVM/SjAcPB8RWi8aWjI3bD4/iW1gvTU3vz4/szQzqDEuoTIvoDUthzErpFxXzYeExH99ildUoWQ6oU1HuIKAr3Jxp2ZgsVVKuz8ysTYssDQttTUwvDY0oz0ynUM4"
+  },
+  {
+    "number": "hBD24-032",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-032_P.png",
+    "ids": [
+      "hBD24-032_hPR_P_hBD24-032_P"
+    ],
+    "sha256": "27e384f109c91e3bee3b0392ba09f910a24a9085a67c2db6c943d60925103a4a",
+    "grid": "u5m3y6S82bPD1KK2uoicv4aavJSZw6G/zLfFzae74brF1LbJ8NLSzaCx16q82qu81qW4tnmPsXaPyp+43cTSyqrGsoemyZWv9+Ti4bfD3a++3rO+tZGfyJGlxI6k2q/B3rrM6crX1bDE06i86L/B68nQ16q147zE9trb2a68wqSx0Juw1qix1KSy1KK0ypWp0qit8tXW1bG3+d7d89rb2ba+7dXX7MnM1bnDzqa316q/3rbAyJmq58bK5cPO5cTM48DJ1K+6683P4Lm77t3g5bzD58fN5NDWt4qi3L/T7NLZ7tLU5L/F7NPW1LS/xqCsyam006+/5MXQ3czSyrvPzcfe6N/l8NXY58zQ79DY7uLn1czRx7vCuLW5tbu/18TN3rnF68HP473M3cHI0bO8xaSxzai30LrDzsTKrrS0mMK1nqSkt5y3w6CvxKWxzbCzzsDDwauzv6mvxru+29PW2LvBy7W+4L7MwKrE1L/K3srb48vW9trZ1LbB37i+79ja5tre4crS3bfG5MDQz76/t7vY1r3R2LbF0sDEyrS8yLG60sTIwKmvya+83r3Q16G318SgzcC8wLK3w7O2wri8w7q+wq+61sTMyKezyKKy2sTM28HN1MSs0bbA7cvQ587S4svWz6y938jW27LF1Jex1KezzbjBwLa7xMHExMTFvby+u7q7vbm8v7W7yL/B087R19PWxcXGnZiWr6Sgq6GkwcDAsa+wtK6wurO2xcLHysbK0M3R0M/Svr6/m5SNlo6F"
+  },
+  {
+    "number": "hBD24-048",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-048_P.png",
+    "ids": [
+      "hBD24-048_ent07",
+      "hBD24-048_hPR_P_hBD24-048_P"
+    ],
+    "sha256": "f417ca5ddf5f1f48ed49083c5f4bf1828a327227d0c1f1c44bccad69cdc1be5b",
+    "grid": "x8K/0sPXzL7Rkn6m08TZz7/Vy7zRz7/Ux7nM3NDgvLDGNCdG5uHo2MrdzcLRdFSP2s3f2Mrdz8LT08fXwbbF5d3n4dbmbmCA8Ony3tTiyMDKeVKXsKC/+PX57eXwwrjE2M3cyb7N4tXntKe75tvr18zb183OhG6fblOU3NDh7d/p6drez8PDxrzH5drq5Njp5tvrwLe+3dDI1svXnI2zkIGl0sXFlouNhHp6oJOR2M3c5trr5tvr1MfC/ezh2MvF4tTV59nYx7u36NHI9M7HuZqWyr/M5drq5tvrrqKdiHp6xrew6dzT+One5dfP+9vT9cbB9snE2c3a5tvr29HfeWho+NHK+9/W9OPZ2szHyKCexqCc+tnR+trS2M3b6+Pv7M3b47W687zA9trSx7SwtmZmy31706um/u3h79/V3dLh6N3t4tHb07vB3MG/5NbP29DJxraxzri00cjCvLKuo5ud0cnT49jn6d/u3NLgqZ+itqqpp5qbem51RTlJHhInHxQqUUdZ5tvri4KPrKK8sbTU0rrRWklcZl5sVk5bVU5aPzZGUUlWgHeJU0ZlHxIutrC1qqOrkYmTgHqAcmtzfnh/qJBzxJJjiHiHe2eZdWONXU9ru568m4SfV0hdIhYvGxMaIRknxZRT6aVOmnFndFybeF+RcWJ5mlKRllSPkk6LiEKBfjx3cTVsomZ1uoiQwpWyr4Sof2Z7ZEllklKMi2WMjWaNeUp4fEx7gU5+eFB3hlh7lUiHkUKId01tdFFq"
+  },
+  {
+    "number": "hBD24-049",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-049_P.png",
+    "ids": [
+      "hBD24-049_hPR_P_hBD24-049_P"
+    ],
+    "sha256": "8880edfd7f01c0c041a1abe35774ad9d40ed3c972115941a6b10233dd2879448",
+    "grid": "h0hiY0VPaUVSfExfXFlfiYeLn5mZWlRTRD49ckFUQz08Qz08dURXgERcWEJJxL6+u7a23tnZ4tzbv7W4dklaSDs9QDk4XTpHdUFVRDw8VENIu7S4ycLCv7a4zcHBq5qhi3mCUzpBPDY0cTlPcjxRZz5NdFZisq2ysamuoYeNrpmeoYaNoo6cRj9CTDI6bzNLbzhOf0hfn5ucmI6Vl5GZr5Wa6s3Iq5qgsKmvelxqRy82iTBXglltpp6qa2JnXFhakoaHsKKmgHJ1l4+Vvre6joiNcDJLUyo4fH6UaFxrXEpYQT9HknV4zampkY6Vb2pv1cnKnZqgkISLVTZAcUZhYj5SR0VOMi83Uz9Kt6ewrq23ure6r6qteWRxYV5kpI+bmldrvIKQqYGKUUtQbUxbqqCytrfEp6exlpahcG98amhtp6OpfldkgW52hXJ4aGNkhWJxn4OPs6mqqJ+hkY+UY2BkdnR4s7O/PTk/TEpTOjc+bTJRp1R8zMDB6uDa+uTcnHx+UExQXFpkm5qyhH2TnaPAv6m9fFlrr6eo08rG3M/K4sjEp5WXVVNZPzpBb1t8YVtceHV2jYuPi4qMhIKEl5WXkIuLkYqMf3N6Y15lZFxkYkRTNisqKR0cKSAhSklRY2Jp19PVf3t+jImMPjtCSERJY2JnYltbv8DBxcbIvLy9tLS1ra2wwL/AqqmrxsXHzc7PxcXGiYaDeXVymZaXw8LCsrGxoqGirK6xw8THxMbJzdDSv8HEvb7AnJeOl5KI"
+  },
+  {
+    "number": "hBD24-050",
+    "source": "https://hololive-official-cardgame.com/wp-content/images/cardlist/hPR/hBD24-050_P.png",
+    "ids": [
+      "hBD24-050_ent07",
+      "hBD24-050_hPR_P_hBD24-050_P"
+    ],
+    "sha256": "c2b6a97abaf8ec5b3a53ef5d19462fee6dfaa8da591fba7b524e61a47fd4ccc7",
+    "grid": "/vLh/vDb//TL//TF08u07+jA+PDI+vXczca9/vLY//XI//W3/e3w/Obk/OrS+efWdnBm9OW6/fbG9unGjIZ57+PD//W0//Wq/fDy/Ofn+efb+ezj3tGz1Miy7uC/zsKx4de2++O9/vCx//Sq/e3v++Tl9snR9d3d9+zD59S+++zi6tjR+O2/+M+1+c6z/ea3/ezr+NLc+tbg+ujm9erG7t+u9eHU7eC3+OzK+dbJ+dHO+9vP++Pl98fV+dfh9enj9eXo6tPF59TR48jE9OXa+tnb+tfc+93d+NLY98TT98/b+dXe9tPU9N/R7dXa687X8+ro+Nnc+dfe++Hl+uDX87fI98rU89TF9M7G+Nbc69vh6eHl8ufr9+bi+tnl/OTs+NPQ9cjQ88fG786+6b/K5cfP0M7S0s3S7c3W9+jg+uvr++/17NPT58/B2ru63r3Hybe9q52iqJ2iwKyy4cTL5s/U49vX9u/v+efX+OXV8cbTzqy5r5qlsqCqxrG7z7G77c/T9NLX+OPm/fX5z77VtrbV1LPJpI+ZvLC1zr3C0L7EzrjBzLu93b3B9MbT9+Xs28jN1MTHs6OosKeowbS2t66wvrC20b/Gzrm/2M/Q2rnC48fL3cOw5czHpZidyq2p+djL6Me8wK2yxri9taGn29Piz8SyzsKu08EL0b4VxrMTw68YyrQqzrk51cFe4tWA39SAzsNunpVbsqJtrZ1DwLR9t6hvrp9mx7VQ1sI22cU248434ssy0bsXn48rlYgz"
   }
 ]

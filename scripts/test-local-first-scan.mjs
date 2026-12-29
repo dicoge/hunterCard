@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { matchNativeArtwork, nativeSampleVector, nativeReferenceVector } from '../src/services/localArtwork.ts';
 import imageHandler from '../api/image.ts';
 import { artworkVector, chooseArtwork } from '../src/services/localArtworkMath.ts';
-import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, collectLocalPrintingCandidates, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
 import { LOCAL_OCR_EVIDENCE } from '../src/services/scanPresentation.ts';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json', import.meta.url),'utf8'));
@@ -116,6 +116,24 @@ for(const im of images){
  assert.ok(rankLocalPrintingSuggestions(sameArt,match).every(c=>!c.evidence),'same artwork never highlights a specific printing');
 }
 console.log('Bundled R and SR recommendation order and neutral missing/same-art picker: PASS');
+// Actual popular reprint number has more than eight rows; the old ScanScreen
+// silently skipped all candidates on this art-only path and truncated OCR's
+// full printing picker. Keep every resolved exact printing and own price.
+const many=Object.values(db).filter(c=>c.cardNumber==='hBP01-104').map(c=>({...c,imageUrl:c.officialImage}));
+assert.ok(many.length>8,'regression fixture must exceed the old UI cap');
+const shippedRefs=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url),'utf8')).entries;
+const indexedSources=new Set(shippedRefs.filter(([n,id])=>n==='hBP01-104'&&id.startsWith('official:')).map(([,id])=>id.slice(9)));
+assert.ok(many.every(c=>indexedSources.has(c.officialImage)),'all exact official art for this previously missed popular reprint must be indexed');
+
+const full=collectLocalPrintingCandidates([{number:'hBP01-104',officialArtUrls:[]}],()=>({status:'ambiguous',cardNumber:'hBP01-104',printings:many}));
+assert.deepEqual(full.map(c=>[c.card.id,c.card.sellPrice]),many.map(c=>[c.id,c.sellPrice]));
+assert.ok(full.every(c=>c.confidence===0&&!c.evidence),'no false exact-art recommendation');
+const scanSource=fs.readFileSync(new URL('../src/screens/ScanScreen.tsx',import.meta.url),'utf8');
+assert.match(scanSource,/candidates: preservePrintings \? candidates : candidates\.slice\(0, 8\)/);
+assert.match(scanSource,/matchSheet\.kind === 'identity' \|\| matchSheet\.source === 'local_ocr'/);
+assert.doesNotMatch(scanSource,/options\.length \+ suggestions\.length <= 8/);
+console.log('All exact printings preserved for a popular reprint: PASS',many.length);
+
 
 let cancelled=false;
 const fast=await raceLocalEvidence(signal=>new Promise(resolve=>signal.addEventListener('abort',()=>{cancelled=true;resolve(null)},{once:true})),async()=>[{number:'hBP10-066',officialArtUrls:[],quick:true}],new AbortController().signal);

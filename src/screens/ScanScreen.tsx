@@ -48,7 +48,7 @@ import {
 } from '../services/scanRecognitionFlow';
 import { recognizeCardNumber, recognizeTextWeb } from '../services/webOcr';
 import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecognition';
-import { recognizeLocalScan, rankLocalPrintingSuggestions, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
+import { recognizeLocalScan, collectLocalPrintingCandidates, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
 import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import { subscribeCatalogRevision } from '../utils/staticData';
@@ -545,11 +545,11 @@ export default function ScanScreen({ navigation }: any) {
     if (presentation.kind === 'none') diagOutcome('no_match');
   };
 
-  const openCorrection = (candidates: RecognizedCandidate[], highlightFirst = true) => {
+  const openCorrection = (candidates: RecognizedCandidate[], highlightFirst = true, preservePrintings = false) => {
     clearRetry();
     setMatchSheet(null);
     if (candidates.length === 0) { setShowSearch(true); return; }
-    setCandidateSelector({ visible: true, tier: 'mid', candidates: candidates.slice(0, 8), highlightFirst });
+    setCandidateSelector({ visible: true, tier: 'mid', candidates: preservePrintings ? candidates : candidates.slice(0, 8), highlightFirst });
   };
 
   const handleSheetAdd = (card: CardInfo) => {
@@ -564,7 +564,7 @@ export default function ScanScreen({ navigation }: any) {
     const choices = matchSheet.kind === 'best' ? matchSheet.alternatives
       : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions;
     openCorrection(choices, !(LOCAL_FIRST_SCAN && matchSheet.source === 'local_ocr') ||
-      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE));
+      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE), matchSheet.kind === 'identity' || matchSheet.source === 'local_ocr');
   };
 
   // Map a raw API card payload to CardInfo via the single shared mapper so the
@@ -1247,25 +1247,9 @@ export default function ScanScreen({ navigation }: any) {
     }
     // Number OCR miss: historical, locally bundled thumbnail signatures can
     // propose choices, but never certify printing identity or auto-add a card.
-    const suggestions: RecognizedCandidate[] = [];
-    if (matches.length) {
-      const all = await loadAllCards();
-      if (!job.isCurrent()) return true;
-      for (const match of matches) {
-        const resolved = resolvePrintingByCardNumber(all, match.number);
-        const options = resolved.status === 'unique' ? [resolved.card]
-          : resolved.status === 'ambiguous' ? resolved.printings : [];
-        // Don't truncate a card's alternative printings into a misleading subset.
-        if (options.length + suggestions.length <= 8) suggestions.push(...rankLocalPrintingSuggestions(options, match));
-      }
-    }
-    // Keep contradictory OCR as an explicitly unverified alternative, never a
-    // committed card/price. Display visual candidates before contradictory OCR.
-    if(conflictingOcr && conflictingOcr.kind!=='none'){
-      const possible=conflictingOcr.kind==='identity'?conflictingOcr.printings:[{card:conflictingOcr.card,confidence:0}];
-      const distinct=possible.filter(c=>!suggestions.some(v=>v.card.id===c.card.id));
-      if(suggestions.length+distinct.length<=8)suggestions.push(...distinct.map(c=>({card:c.card,confidence:0})));
-    }
+    const all = matches.length ? await loadAllCards() : [];
+    if (!job.isCurrent()) return true;
+    const suggestions=collectLocalPrintingCandidates(matches,number=>resolvePrintingByCardNumber(all,number),conflictingOcr);
     setIsProcessingOCR(false);
     setIsScanning(false);
     setScanningStatus('');

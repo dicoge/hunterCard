@@ -75,6 +75,18 @@ assert.deepEqual(localArtworkSuggestions(offcenter,{...verified,hasCard:false}),
 assert.deepEqual(localArtworkSuggestions(offcenter,verified),[{number:'hBP07-072',officialArtUrls:[]}],'candidate only: no recommended art, quick bypass, price, or automatic add');
 const recovered=cropValidatedArtwork(offcenter,verified.bounds);
 assert.ok(recovered);
+// Public official art only: a slight shear/shift and lower reflection produce
+// unanimous top-1 regional agreement, but two regions marginally miss the
+// previous strict limits. The result is a card-number suggestion, not a print.
+const marginal=frame((x,y)=>{
+ const sx=Math.round(x-.03*(y-H/2)+2),sy=Math.round(y+2);
+ if(sx<0||sx>=W||sy<0||sy>=H)return[32,32,32];
+ const i=(sy*W+sx)*4;
+ const alpha=Math.min(.92,.15+Math.max(0,.6*(1-Math.abs(sx+sy*.7-143)/24))*Math.max(0,sy-40)/90);
+ return [0,1,2].map(c=>raw[i+c]*(1-alpha)+255*alpha);
+});
+assert.equal(chromaticNumber(marginal,refs),'hBP07-072','unanimous near-margin evidence must remain useful');
+assert.equal(chromaticNumber(marginal,refs.filter(r=>r.number!=='hBP07-072')),null,'near-margin evidence still abstains when true card is withheld');
 const otherRefs=refs.filter(r=>r.number!=='hBP07-072');
 assert.equal(chromaticNumber(offcenter,otherRefs),null);
 assert.equal(chromaticNumber(recovered,otherRefs),null);
