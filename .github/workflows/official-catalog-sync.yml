@@ -136,11 +136,14 @@ jobs:
       - name: Generate native database asset
         run: node scripts/generate-native-database.mjs
 
-      - name: Validate official catalog completeness
+      # Candidate validation preserves the source-backed worklist for the
+      # translation worker. Required PR CI and production jobs run the strict
+      # gate without --candidate; an untranslated candidate cannot publish.
+      - name: Validate official catalog candidate and list translation work
         run: |
           node scripts/test-official-catalog-sync.mjs
           node scripts/test-dic1468-official-effects-enrichment.mjs
-          node scripts/verify-official-catalog-completeness.mjs
+          node scripts/verify-official-catalog-completeness.mjs --candidate
 
       - name: Check data changes
         id: check

@@ -1,7 +1,7 @@
 /**
  * Strict card-number tokens (CR 2026-10-15 P2_2).
  *
- * Canonical catalog numbers are `h` + 1–2 letters + optional 2-digit set + `-` + exactly
+ * Canonical catalog numbers are `h` + 1–2 letters + optional 2–3-digit set + `-` + exactly
  * 3 digits: hBP01-010, hSD12-009, hY01-014, hPR-002. The previous normalizers searched
  * for a number ANYWHERE in the text (`\d{1,3}` unanchored), so `hBP01-0100` became the
  * real `hbp01-010` and was then trusted as an exact match. A token is now accepted only
@@ -22,7 +22,11 @@ const PREFIX_ALIASES: Record<string, string> = {
 };
 
 const DIGITISH = '0-9oil|〇｜';
-const TOKEN = new RegExp(`^(h?)([a-z]{1,3}?)([${DIGITISH}]{2})?-?([${DIGITISH}]{3})$`);
+// Three-digit series are valid only with an explicit separator. Preserve the
+// established two-digit no-dash OCR path, but do not reinterpret a six-digit
+// undelimited token as a new set when it may instead be an overlong card index.
+const LEGACY_TOKEN = new RegExp(`^(h?)([a-z]{1,3}?)([${DIGITISH}]{2})?-?([${DIGITISH}]{3})$`);
+const THREE_DIGIT_SET_TOKEN = new RegExp(`^(h?)([a-z]{1,3}?)([${DIGITISH}]{3})-([${DIGITISH}]{3})$`);
 
 function digits(s: string): string | null {
   const out = s.replace(/[o〇]/g, '0').replace(/[il|｜]/g, '1');
@@ -40,7 +44,9 @@ export function parseCardNumberToken(raw: string | null | undefined): string | n
     .toLowerCase()
     .replace(/[－‐‑‒–—―−_‾~\s]+/g, '-');
   if (!cleaned || cleaned === 'none' || cleaned === 'unknown') return null;
-  const m = cleaned.match(TOKEN);
+  // Try the established shape first so a legitimate prefix letter is never
+  // reinterpreted as an extra OCR-corrected set digit.
+  const m = cleaned.match(LEGACY_TOKEN) ?? cleaned.match(THREE_DIGIT_SET_TOKEN);
   if (!m) return null;
   const [, h, letters, setRaw, numRaw] = m;
   if (!letters) return null;
@@ -51,7 +57,7 @@ export function parseCardNumberToken(raw: string | null | undefined): string | n
   if (h) prefix = `h${letters}`;
   else if (PREFIX_ALIASES[letters]) prefix = PREFIX_ALIASES[letters];
   else return null; // an unknown bare prefix is not a card number
-  // hPR-002 has no set; everything else carries a 2-digit set (hBP01, hY01 …).
+  // hPR-002 has no set; everything else carries a 2- or 3-digit set (hBP01, hY01 …).
   if (!set && prefix !== 'hpr') return null;
   return `${prefix}${set}-${num}`;
 }
@@ -68,7 +74,7 @@ export function findCardNumberTokens(text: string | null | undefined): string[] 
     .replace(/[－‐‑‒–—―−‾~_]/g, '-')
     // A printed "BP04 005" is one number with a space for the dash; join only when the
     // second part is exactly three digit-like characters ending the word.
-    .replace(/(^|[^0-9a-z])([a-z]{1,3}[0-9oil〇]{2})[ \t]+([0-9oil〇]{3})(?![0-9a-z])/gi, '$1$2-$3')
+    .replace(/(^|[^0-9a-z])([a-z]{1,3}[0-9oil〇]{2,3})[ \t]+([0-9oil〇]{3})(?![0-9a-z])/gi, '$1$2-$3')
     .split(/[^0-9A-Za-z〇｜|\-]+/);
   const out = new Set<string>();
   for (const piece of pieces) {

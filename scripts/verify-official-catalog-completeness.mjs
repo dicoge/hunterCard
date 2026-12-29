@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { verifyOfficialLocalizationStatus } from './lib/official-localization-status.mjs';
+import { RULES_TEXT_FIELDS } from './lib/official-effects-enrichment.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepo = path.resolve(__dirname, '..');
@@ -13,9 +14,8 @@ const REQUIRED_OFFICIAL_FIELDS = ['cardNumber', 'name', 'sourceProduct', 'source
 // skill text is obtainable for every printing from the official cardlist
 // (scripts/scrape-effects.js), so a row without it is always a real defect.
 //
-// Every official printing still requires all fields. The display layer may
-// carry an explicit, visible pending translation; missing fields, concealed
-// placeholders and the retired exemption file remain hard failures.
+// A pending translation is valid only in a non-release ingestion candidate.
+// Publication requires reviewed Traditional Chinese on every exact printing.
 const REQUIRED_DB_FIELDS = ['id', 'cardNumber', 'name', 'sourceProduct', 'sourceProductName', 'officialImage', 'nameZh', 'skillsJp', 'skillsZh'];
 const OFFICIAL_IMAGE_PREFIX = 'https://hololive-official-cardgame.com/wp-content/images/cardlist/';
 const RETIRED_ZH_GAP_BASENAME = 'official-skills-zh-gap.json';
@@ -29,6 +29,50 @@ function nonEmpty(value) {
   if (Array.isArray(value)) return value.length > 0;
   if (value && typeof value === 'object') return Object.keys(value).length > 0;
   return value != null;
+}
+
+// Source-structure parity: non-empty translated text must cover every rule
+// field and array element. A structural-only Yell remains valid; no invented
+// skill is required. The gate cannot prove a translation's semantic quality.
+const KANA = /[\u3041-\u3096\u30a1-\u30fa]/u;
+function containsKana(value) {
+  return typeof value === 'string' ? KANA.test(value) :
+    !!value && typeof value === 'object' && Object.values(value).some(containsKana);
+}
+function ruleTranslationGaps(source, translated) {
+  const gaps = [];
+  const check = (jp, zh, location) => {
+    if (typeof jp === 'string') {
+      if (jp.trim() && (typeof zh !== 'string' || !zh.trim())) gaps.push(location);
+    } else if (Array.isArray(jp) && jp.length) {
+      if (!Array.isArray(zh) || jp.length !== zh.length) gaps.push(location);
+      else jp.forEach((entry, index) => check(entry, zh[index], `${location}[${index}]`));
+    } else if (jp && typeof jp === 'object' && !Array.isArray(jp)) {
+      for (const key of ['name', 'label', 'effect']) check(jp[key], zh?.[key], `${location}.${key}`);
+    }
+  };
+  for (const key of RULES_TEXT_FIELDS) check(source?.[key], translated?.[key], key);
+  return gaps;
+}
+
+// A candidate can be handed to the existing translation worker without a
+// model key in GitHub. Group by gameplay card number, retain each exact
+// printing and source page; never treat the placeholder as a translation.
+function translationWorklist(pending, officialBySignature) {
+  const grouped = new Map();
+  for (const row of pending) {
+    const source = officialBySignature.get(signature(row));
+    if (!grouped.has(row.cardNumber)) grouped.set(row.cardNumber, {
+      cardNumber: row.cardNumber, nameJp: row.name, skillsJp: row.skillsJp,
+      missingName: false, missingEffects: false, printings: [],
+    });
+    const work = grouped.get(row.cardNumber);
+    work.missingName ||= row.localizationPending.name === true;
+    work.missingEffects ||= row.localizationPending.effects === true;
+    work.printings.push({ id: row.id, product: row.sourceProduct, rarity: row.rarity,
+      officialId: source.id, officialUrl: `https://hololive-official-cardgame.com/cardlist/?id=${source.id}` });
+  }
+  return [...grouped.values()].sort((a, b) => a.cardNumber.localeCompare(b.cardNumber));
 }
 
 function imageSuffix(url = '') {
@@ -78,6 +122,13 @@ function verifyDatabase(label, db, officialBySignature, products) {
     }
     const localizationError = verifyOfficialLocalizationStatus(card);
     if (localizationError) failures.push(`${label}:${card.id || card.cardNumber}: ${localizationError}`);
+    if (!card.localizationPending?.name && containsKana(card.nameZh)) failures.push(`${label}:${card.id}: nameZh contains Japanese kana`);
+    if (!card.localizationPending?.effects) {
+      if (containsKana(card.skillsZh)) failures.push(`${label}:${card.id}: skillsZh contains Japanese kana`);
+      for (const field of ruleTranslationGaps(card.skillsJp, card.skillsZh)) {
+        failures.push(`${label}:${card.id}: missing translated rule ${field}`);
+      }
+    }
     if (card.sourceProduct !== sourceProduct) failures.push(`${label}:${card.id || card.cardNumber}: sourceProduct must be explicit`);
     if (typeof card.officialImage !== 'string' || !card.officialImage.startsWith(OFFICIAL_IMAGE_PREFIX)) {
       failures.push(`${label}:${sourceProduct}:${card.id || card.cardNumber}: invalid officialImage ${card.officialImage || ''}`);
@@ -96,7 +147,7 @@ function verifyDatabase(label, db, officialBySignature, products) {
  * DIC-1167 regression suite can drive the REAL gate against fixture repos and
  * prove the retired exemption path cannot pass.
  */
-export function runCompletenessGate(repo = defaultRepo) {
+export function runCompletenessGate(repo = defaultRepo, { allowPendingCandidate = false, onPending } = {}) {
   const officialDir = path.join(repo, 'data', 'official');
   const dbPath = path.join(repo, 'data', 'database.json');
   const publicDbPath = path.join(repo, 'public', 'data', 'database.json');
@@ -164,12 +215,23 @@ export function runCompletenessGate(repo = defaultRepo) {
   const pendingSignature = (rows) => rows.map((r) => `${signature(r)}:${!!r.localizationPending.name}:${!!r.localizationPending.effects}`).sort();
   assert.deepEqual(pendingSignature(publicPending), pendingSignature(pending), 'canonical and public pending localization must match');
   if (pending.length) {
-    const ids = [...new Set(pending.map((r) => r.cardNumber))].sort();
-    console.warn(`[official] translations pending for ${pending.length} verified printings (${ids.length} card numbers): ${ids.join(', ')}`);
+    const work = translationWorklist(pending, officialBySignature);
+    const ids = work.map((row) => row.cardNumber);
+    if (!allowPendingCandidate) {
+      assert.fail(`publication blocked: ${pending.length} official printings (${ids.length} card numbers) require reviewed Traditional Chinese: ${ids.join(', ')}`);
+    }
+    if (onPending) onPending(work);
+    console.warn(`[official] CANDIDATE ONLY: ${pending.length} printings need reviewed Traditional Chinese: ${ids.join(', ')}`);
   }
-  return `✓ official catalog completeness gate passed: ${products.length} products, ${officialTotal} official rows, skillsJp/skillsZh/nameZh/image display coverage verified per printing in canonical and public databases (no exemptions; ${pending.length} explicitly pending translations)`;
+  return `✓ official catalog ${allowPendingCandidate ? 'candidate' : 'completeness'} gate passed: ${products.length} products, ${officialTotal} official rows, skillsJp/skillsZh/nameZh/image display coverage verified per printing in canonical and public databases (no exemptions; ${pending.length} explicitly pending translations)`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(runCompletenessGate());
+  const args = process.argv.slice(2);
+  if (args.some((arg) => arg !== '--candidate')) throw new Error('unknown catalog gate argument');
+  const allowPendingCandidate = args.includes('--candidate');
+  console.log(runCompletenessGate(defaultRepo, {
+    allowPendingCandidate,
+    onPending: (work) => console.log(`OFFICIAL_TRANSLATION_WORKLIST=${JSON.stringify(work)}`),
+  }));
 }

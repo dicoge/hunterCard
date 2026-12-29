@@ -356,12 +356,26 @@ await test('every canonical catalog number round-trips (as-is, upper, full-width
   const fw = (x) => x.replace(/[!-~]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0xfee0));
   const bad = nums.filter((n) => {
     const want = n.toLowerCase();
-    return [n, n.toUpperCase(), fw(n), n.replace('-', ''), n.replace('-', ' – ')].some((v) => parseCardNumberToken(v) !== want);
+    const explicit = [n, n.toUpperCase(), fw(n), n.replace('-', ' – ')];
+    if (/\d{3}-\d{3}$/.test(n)) return explicit.some((v) => parseCardNumberToken(v) !== want) || parseCardNumberToken(n.replace('-', '')) !== null;
+    return [...explicit, n.replace('-', '')].some((v) => parseCardNumberToken(v) !== want);
   });
   assert.deepEqual(bad, [], `${bad.length} catalog numbers fail to round-trip`);
   assert.equal(parseCardNumberToken('hBP0l-O1O'), 'hbp01-010', 'O/l confusions fixed in digit groups');
   assert.equal(parseCardNumberToken('hbo01-010'), 'hbo01-010', 'a prefix letter is never turned into a digit (stays an unknown prefix → no catalog match)');
   assert.equal(verdict({ cardNumberRaw: 'hbo01-010', characterName: '天音かなた' }).match.status, 'no_match');
+});
+await test('hypothetical three-digit official set prefixes parse only with an explicit separator', async () => {
+  const { parseCardNumberToken, findCardNumberTokens } = await import('../src/utils/cardNumberToken.ts');
+  for (const raw of ['hBP011-001', 'hBC001-001', 'hBC01-001']) {
+    assert.equal(parseCardNumberToken(raw), raw.toLowerCase());
+    assert.deepEqual(findCardNumberTokens(`カード ${raw} SR`), [raw.toLowerCase()]);
+    assert.deepEqual(findCardNumberTokens(raw.replace('-', ' ')), [raw.toLowerCase()]);
+  }
+  for (const raw of ['hBP011001', 'hBC001001', 'hBP01-0100', 'hBC001-0100']) {
+    assert.equal(parseCardNumberToken(raw), null);
+    assert.deepEqual(findCardNumberTokens(raw), []);
+  }
 });
 await test('local OCR callers use the same strict tokens: free text with hBP01-0100 resolves nothing', async () => {
   const { recognizeCardFromOcr } = await import('../src/services/cardRecognition.ts');

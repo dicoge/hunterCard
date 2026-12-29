@@ -237,6 +237,14 @@ for (const cmd of REQUIRED_PIPELINE_COMMANDS) {
     `official-catalog-sync.yml must invoke DIC-1167 pipeline step \`${cmd}\``,
   );
 }
+// The ingestion-only job can preserve a pending translation candidate for
+// review, but the normal required PR CI and local publication must stay strict.
+assert.ok(stepRuns.includes('node scripts/verify-official-catalog-completeness.mjs --candidate'));
+const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+assert.match(packageJson.scripts['test:official-catalog-sync'], /node scripts\/verify-official-catalog-completeness\.mjs$/);
+assert.ok(!packageJson.scripts['test:official-catalog-sync'].includes('--candidate'));
+const residentScript = fs.readFileSync(path.join(ROOT, 'scripts/local-scrape-and-push.sh'), 'utf8');
+assert.ok(!/verify-official-catalog-completeness\.mjs[^\n]*--candidate/.test(residentScript));
 assert.ok(!stepRuns.includes('scripts/regen-buy-alignment.mjs'),
   'official-catalog-sync.yml must not run regen-buy-alignment.mjs (it would present the unscraped buy cache as fresh)');
 assert.ok(stepRuns.indexOf('scripts/sync-official-catalog-to-database.mjs') < stepRuns.indexOf('scripts/merge-buy-prices.js')
