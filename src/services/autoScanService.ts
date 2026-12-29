@@ -6,6 +6,8 @@ import { findWebCardBoundary, type WebCardBox } from '../utils/webCardBoundary';
 export interface FrameAnalysis {
   hasCard:boolean; isStable:boolean; confidence:number; brightness:number; edgeDensity:number;
   signature?: number[];
+  sceneStable?:boolean;
+  sceneSignature?:number[];
   box?: WebCardBox;
 }
 const W=48,H=64;
@@ -13,6 +15,8 @@ const STABILITY_FRAMES=3;
 const STABILITY_WINDOW=5;
 const buffers=new WeakMap<HTMLVideoElement,HTMLCanvasElement>();
 let histories=new WeakMap<HTMLVideoElement,FrameAnalysis[]>();
+let rawHistories=new WeakMap<HTMLVideoElement,number[][]>();
+const artBuffers=new WeakMap<HTMLVideoElement,HTMLCanvasElement>();
 const empty=():FrameAnalysis=>({hasCard:false,isStable:false,confidence:0,brightness:0,edgeDensity:0});
 export function analyzeFrame(videoElement:HTMLVideoElement, source:{x:number;y:number;width:number;height:number}):FrameAnalysis {
   if (!source.width || !source.height) return empty();
@@ -44,16 +48,20 @@ export function analyzePixels(pixels:Uint8ClampedArray):FrameAnalysis {
   // brightness or edge-density interval. Confirmation remains a separate step.
   const box=brightness>.055&&brightness<.965&&deviation>.045&&edgeDensity>.035?findWebCardBoundary(lum):null;
   const hasCard=box!==null;
-  const signature:number[]=[];
-  const rect=box??{x:0,y:0,width:W,height:H};
-  for(let y=0;y<8;y++)for(let x=0;x<6;x++){
-    let sum=0,n=0;
-    const x0=Math.floor(rect.x+rect.width*x/6),x1=Math.min(W,Math.max(x0+1,Math.floor(rect.x+rect.width*(x+1)/6)));
-    const y0=Math.floor(rect.y+rect.height*y/8),y1=Math.min(H,Math.max(y0+1,Math.floor(rect.y+rect.height*(y+1)/8)));
-    for(let iy=y0;iy<y1;iy++)for(let ix=x0;ix<x1;ix++){sum+=lum[iy*W+ix];n++;}
-    signature.push(sum/Math.max(1,n));
+  function readSignature(rect:WebCardBox):number[]{
+    const signature:number[]=[];
+    for(let y=0;y<8;y++)for(let x=0;x<6;x++){
+      let sum=0,n=0;
+      const x0=Math.floor(rect.x+rect.width*x/6),x1=Math.min(W,Math.max(x0+1,Math.floor(rect.x+rect.width*(x+1)/6)));
+      const y0=Math.floor(rect.y+rect.height*y/8),y1=Math.min(H,Math.max(y0+1,Math.floor(rect.y+rect.height*(y+1)/8)));
+      for(let iy=y0;iy<y1;iy++)for(let ix=x0;ix<x1;ix++){sum+=lum[iy*W+ix];n++;}
+      signature.push(sum/Math.max(1,n));
+    }
+    return signature;
   }
-  return {hasCard,isStable:false,confidence:hasCard?1:0,brightness,edgeDensity,signature,box:box??undefined};
+  const sceneSignature=readSignature({x:0,y:0,width:W,height:H});
+  const signature=box?readSignature(box):sceneSignature;
+  return {hasCard,isStable:false,confidence:hasCard?1:0,brightness,edgeDensity,signature,sceneSignature,box:box??undefined};
 }
 export function frameDistance(a?:number[],b?:number[]):number {
   if(!a||!b||a.length!==b.length||!a.length)return 1;
@@ -82,6 +90,14 @@ function boxDistance(a?:WebCardBox,b?:WebCardBox):number {
 export function analyzeFrameWithStability(video:HTMLVideoElement,source:{x:number;y:number;width:number;height:number}):FrameAnalysis {
   const result=analyzeFrame(video,source);
   const history=histories.get(video)??[];histories.set(video,history);
+  // Separate raw continuity for outlined-edge failures. A stable blank/table
+  // alone never triggers; the caller also needs two actual artwork matches.
+  const raw=rawHistories.get(video)??[];rawHistories.set(video,raw);
+  if(result.sceneSignature){
+    if(raw.length&&!sameStableAppearance(raw[raw.length-1],result.sceneSignature))raw.length=0;
+    raw.push(result.sceneSignature);if(raw.length>STABILITY_WINDOW)raw.shift();
+    result.sceneStable=raw.filter(s=>sameStableAppearance(s,result.sceneSignature)).length>=STABILITY_FRAMES;
+  }else raw.length=0;
   // A single intermittent failed boundary sample (reflection, autofocus) is
   // not card removal. Still require three matching *positive* frames, latest
   // positive; discard history on consecutive misses or a changed appearance.
@@ -92,4 +108,14 @@ export function analyzeFrameWithStability(video:HTMLVideoElement,source:{x:numbe
   result.isStable=result.hasCard&&history.filter(f=>f.hasCard&&boxDistance(f.box,result.box)<.06&&sameStableAppearance(f.signature,result.signature)).length>=STABILITY_FRAMES;
   return result;
 }
-export function resetAutoScan():void {histories=new WeakMap();}
+export function resetAutoScan():void {histories=new WeakMap();rawHistories=new WeakMap();}
+export function captureArtworkProbe(video:HTMLVideoElement,source:{x:number;y:number;width:number;height:number}):import('./robustArtwork').Artwork|null{
+  if(!source.width||!source.height)return null;
+  try{
+    let canvas=artBuffers.get(video);
+    if(!canvas){canvas=document.createElement('canvas');canvas.width=100;canvas.height=140;artBuffers.set(video,canvas);}
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+    ctx.drawImage(video,source.x,source.y,source.width,source.height,0,0,100,140);
+    return {width:100,height:140,pixels:ctx.getImageData(0,0,100,140).data};
+  }catch{return null;}
+}

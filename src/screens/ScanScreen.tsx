@@ -48,7 +48,7 @@ import {
 } from '../services/scanRecognitionFlow';
 import { recognizeCardNumber, recognizeTextWeb } from '../services/webOcr';
 import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecognition';
-import { recognizeLocalScan, collectLocalPrintingCandidates, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
+import { recognizeLocalScan, collectLocalPrintingCandidates, previewLocalArtwork, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
 import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import { subscribeCatalogRevision } from '../utils/staticData';
@@ -71,9 +71,9 @@ import { detectCardRegion } from '../utils/cardRegionDetector';
 import { findCardNumberTokens } from '../utils/cardNumberToken';
 import { useScanDiagnosticsStore } from '../store/scanDiagnosticsStore';
 import { diagnosticsFromResult, type ScanOutcome } from '../services/scanDiagnostics';
-import { analyzeFrame, analyzeFrameWithStability, sameStableAppearance, resetAutoScan } from '../services/autoScanService';
+import { analyzeFrame, analyzeFrameWithStability, sameStableAppearance, resetAutoScan, captureArtworkProbe } from '../services/autoScanService';
 import { useSettingsStore } from '../store/settingsStore';
-import { mapViewportRectToSource, Rect , chooseWebOverlayRect, previewCardBounds } from '../utils/scanGeometry';
+import { mapViewportRectToSource, Rect , chooseWebOverlayRect, previewCardBounds, recoverPaddedCardCrop } from '../utils/scanGeometry';
 import { mapApiCardToCardInfo } from '../utils/apiCardMapper';
 import { useAuthStore } from '../store/authStore';
 import { useScanQuotaStore } from '../store/scanQuotaStore';
@@ -398,6 +398,11 @@ export default function ScanScreen({ navigation }: any) {
   const webNeedMotionRef = useRef(false);
   const webCapturedSignature = useRef<number[] | undefined>(undefined);
   const webLatestSignature = useRef<number[] | undefined>(undefined);
+  const webVisualCapture = useRef<string|undefined>(undefined);
+  const webGeometryCapture=useRef<{box:{x:number;y:number;width:number;height:number};scene:number[];source:{x:number;y:number;width:number;height:number};at:number}|undefined>(undefined);
+  const webVisualHeld = useRef(false);
+  const webLatestSceneSignature=useRef<number[]|undefined>(undefined);
+  const webCapturedSceneSignature=useRef<number[]|undefined>(undefined);
   const webMotionCount = useRef(0);
   // Re-renders when the disclosure is accepted (from the auto button, the shutter or the
   // gallery), so the hint never claims "automatic" while nothing can be captured.
@@ -774,6 +779,8 @@ export default function ScanScreen({ navigation }: any) {
         || candidateSelector.visible || resultCard.visible || matchSheet || serviceFailure || scanError || showSearch || sessionExpanded) return;
     let mounted = true;
     let lastProbe = 0;
+    let lastVisual=0,visualBusy=false,previousVisual:string|null=null;
+    let previousVisualSignature:number[]|undefined;
     const loop = () => {
       if (!mounted) return;
       const now=Date.now();
@@ -788,20 +795,49 @@ export default function ScanScreen({ navigation }: any) {
         const source=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
         const result=analyzeFrameWithStability(video,source);
         webLatestSignature.current=result.signature;
+        webLatestSceneSignature.current=result.sceneSignature;
         if (webNeedMotionRef.current) {
-          const moved=result.signature && webCapturedSignature.current
-            ? !result.hasCard || !sameStableAppearance(result.signature,webCapturedSignature.current)
-            : !result.isStable; // legacy fixture / absent signature, no inferred match
+          const moved=webVisualHeld.current
+            ? !sameStableAppearance(result.sceneSignature,webCapturedSceneSignature.current)
+            : result.signature && webCapturedSignature.current
+              ? !result.hasCard || !sameStableAppearance(result.signature,webCapturedSignature.current)
+              : !result.isStable; // legacy fixture / absent signature, no inferred match
           webMotionCount.current=moved?webMotionCount.current+1:0;
-          if(webMotionCount.current>=2){webNeedMotionRef.current=false;webMotionCount.current=0;}
+          if(webMotionCount.current>=2){webNeedMotionRef.current=false;webMotionCount.current=0;webVisualHeld.current=false;}
         }
         if(result.hasCard && result.isStable && !webNeedMotionRef.current && (LOCAL_FIRST_SCAN || canScanNow())) {
           if(now-lastScanTimeRef.current>(LOCAL_FIRST_SCAN?700:SCAN_COOLDOWN_MS)) {
             lastScanTimeRef.current=now;
             webNeedMotionRef.current=true;webCapturedSignature.current=result.signature;webMotionCount.current=0;
+            webVisualCapture.current=undefined;webVisualHeld.current=false;
+            webGeometryCapture.current=result.box&&result.sceneSignature?{box:result.box,scene:result.sceneSignature,source,at:now}:undefined;
             void captureAndRecognize();
           }
-        }
+        } else if(LOCAL_FIRST_SCAN&&!webNeedMotionRef.current&&result.sceneStable&&!visualBusy&&now-lastVisual>=750
+          && now-lastScanTimeRef.current>700){
+          // Real artwork evidence is an alternative to the geometric shutter
+          // gate, not a relaxed "anything with edges" rule. Two successive
+          // locally matched, stable scenes must name the same card.
+          lastVisual=now;
+          const exact=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
+          const art=captureArtworkProbe(video,exact);
+          if(art){
+            visualBusy=true;
+            const sig=result.sceneSignature;
+            void import('../services/robustArtworkSuggestions').then(({previewArtworkNumber})=>{
+              if(!mounted||document.visibilityState==='hidden'||!lifecycle.isFocused()||lifecycle.hasLiveJob()||webNeedMotionRef.current)return;
+              const number=previewArtworkNumber(art);
+              if(number&&number===previousVisual&&sameStableAppearance(sig,previousVisualSignature)&&sameStableAppearance(sig,webLatestSceneSignature.current)){
+                previousVisual=null;previousVisualSignature=undefined;
+                lastScanTimeRef.current=Date.now();webNeedMotionRef.current=true;webMotionCount.current=0;
+                webCapturedSceneSignature.current=sig;webVisualCapture.current=number;webVisualHeld.current=true;
+                webGeometryCapture.current=undefined;
+                console.info('[scan] stable local artwork preview triggered capture');
+                void captureAndRecognize();
+              }else{previousVisual=number;previousVisualSignature=sig;}
+            }).catch(()=>{previousVisual=null;}).finally(()=>{visualBusy=false;});
+          }
+        } else if(!result.sceneStable){previousVisual=null;previousVisualSignature=undefined;}
       }
       autoScanRef.current=requestAnimationFrame(loop);
     };
@@ -1237,18 +1273,22 @@ export default function ScanScreen({ navigation }: any) {
       job.signal,
     );
     if (!job.isCurrent()) return true;
-    if (presentation) {
+    // The local ranker previously threw away a confident art recommendation
+    // even when the complete sibling gallery identified one distinct image.
+    // Show it directly as a suggested-print preview, not a confirmed addition.
+    const all = matches.length ? await loadAllCards() : [];
+    if (!job.isCurrent()) return true;
+    const direct=isWeb&&presentation?.kind!=='best'?previewLocalArtwork(matches,number=>resolvePrintingByCardNumber(all,number),conflictingOcr):null;
+    if (direct || presentation) {
       setIsProcessingOCR(false);
       setIsScanning(false);
       setScanningStatus('');
       setScanProgress(0);
-      showPresentation(presentation);
+      showPresentation(direct ?? presentation!);
       return true;
     }
     // Number OCR miss: historical, locally bundled thumbnail signatures can
     // propose choices, but never certify printing identity or auto-add a card.
-    const all = matches.length ? await loadAllCards() : [];
-    if (!job.isCurrent()) return true;
     const suggestions=collectLocalPrintingCandidates(matches,number=>resolvePrintingByCardNumber(all,number),conflictingOcr);
     setIsProcessingOCR(false);
     setIsScanning(false);
@@ -1315,8 +1355,24 @@ export default function ScanScreen({ navigation }: any) {
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
           const detected=analyzeFrame(video,probe);
+          const visualNumber=webVisualCapture.current;webVisualCapture.current=undefined;
+          const recent=webGeometryCapture.current;webGeometryCapture.current=undefined;
+          // Auto exposure can obscure an edge between the stable trigger and
+          // the still. Reuse only the just-validated outline from the SAME
+          // source rectangle and matching scene (never on viewport change).
+          const recentBox=recent&&Date.now()-recent.at<=500&&sameStableAppearance(detected.sceneSignature,recent.scene)&&
+            (['x','y','width','height'] as const).every(k=>Math.abs(recent.source[k]-probe[k])<1)?recent.box:undefined;
+          const validatedBox=detected.hasCard&&detected.box?detected.box:recentBox;
+          const visualConsistent=visualNumber&&sameStableAppearance(detected.sceneSignature,webCapturedSceneSignature.current);
           webCapturedSignature.current=detected.signature??webCapturedSignature.current;
-          if(detected.hasCard&&detected.box)preview={hasCard:true,bounds:previewCardBounds(probe,crop,detected.box)};
+          webVisualHeld.current=!!visualConsistent||!detected.hasCard;
+          webCapturedSceneSignature.current=detected.sceneSignature;
+          if(validatedBox){
+            const recovered=recoverPaddedCardCrop(probe,crop,validatedBox);
+            if(recovered)crop=recovered;
+            preview={hasCard:true,bounds:previewCardBounds(probe,crop,validatedBox)};
+          }
+          if(visualConsistent)preview={...preview,visualNumber};
           webMotionCount.current=0;
         }
         // Let status update before JPEG encoding on the browser main thread.

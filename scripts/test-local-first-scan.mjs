@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { matchNativeArtwork, nativeSampleVector, nativeReferenceVector } from '../src/services/localArtwork.ts';
 import imageHandler from '../api/image.ts';
 import { artworkVector, chooseArtwork } from '../src/services/localArtworkMath.ts';
-import { recognizeLocalScan, rankLocalPrintingSuggestions, collectLocalPrintingCandidates, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
+import { recognizeLocalScan, rankLocalPrintingSuggestions, collectLocalPrintingCandidates, previewLocalArtwork, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../src/services/localScan.ts';
 import { LOCAL_OCR_EVIDENCE } from '../src/services/scanPresentation.ts';
 
 const fixtures = JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json', import.meta.url),'utf8'));
@@ -115,7 +115,21 @@ for(const im of images){
  const sameArt=[...actual,{...actual[0],id:'same-art'}];
  assert.ok(rankLocalPrintingSuggestions(sameArt,match).every(c=>!c.evidence),'same artwork never highlights a specific printing');
 }
-console.log('Bundled R and SR recommendation order and neutral missing/same-art picker: PASS');
+// A distinctly recommended complete publisher gallery answers with the actual
+// printing preview, not a generic picker; add remains an explicit UI action.
+for(const im of images){
+ const matches=localArtworkSuggestions(im);
+ const resolution={status:'ambiguous',cardNumber:'hBP10-066',printings:actual};
+ const preview=previewLocalArtwork(matches,()=>resolution);
+ assert.equal(preview?.kind,'best');assert.equal(preview?.suggested,true);assert.equal(preview?.card.id,im.id);
+ assert.equal(preview?.alternatives.length,1);
+ assert.equal(previewLocalArtwork(matches,()=>({...resolution,printings:[...actual,{...actual[0],id:'unindexed',imageUrl:'https://example.test/new.png'}]})),null);
+ assert.equal(previewLocalArtwork(matches,()=>({...resolution,printings:[...actual,{...actual[0],id:'same-art'}]})),null);
+ assert.equal(previewLocalArtwork([...matches,{number:'hBP10-067',officialArtUrls:[]}],()=>resolution),null);
+ assert.equal(previewLocalArtwork(matches,()=>resolution,{kind:'none',reason:'number_name_conflict',suggestions:[]}),null);
+}
+assert.equal(previewLocalArtwork([{number:'hBP10-066',officialArtUrls:[]}],()=>({status:'unique',card:actual[0]}))?.card.id,actual[0].id,'a single current printing skips redundant picker but remains suggested');
+console.log('Bundled R and SR recommendation order, direct explicitly-confirmed preview, missing/same-art/conflict refusal: PASS');
 // Actual popular reprint number has more than eight rows; the old ScanScreen
 // silently skipped all candidates on this art-only path and truncated OCR's
 // full printing picker. Keep every resolved exact printing and own price.

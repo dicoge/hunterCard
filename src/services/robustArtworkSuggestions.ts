@@ -4,7 +4,7 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
 import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
-import {chromaticNumber,chromaticReference,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
+import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
 import type {ArtworkIndex as Index} from './artworkIndexContract';
 import {createArtworkIndexRefresh} from './artworkIndexRefresh';
 import {artworkIndexPlatform} from './artworkIndexPlatform';
@@ -57,7 +57,20 @@ function prepareChromatic(i:Index):ChromaticReference[]{
  return out;
 }
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
-export type PreviewArtworkGeometry={hasCard:true;bounds?:ArtworkBounds};
+export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string};
+// A known local card number is independent evidence. For live frames with
+// validated geometry/visual identity, compare EVERY distinct official sibling
+// even if global descriptor matches the number but cannot separate its prints.
+function previewSiblingArtwork(a:Artwork,number:string,preview?:PreviewArtworkGeometry,crop?:Artwork|null):LocalArtworkSuggestion|null{
+ if(preview?.hasCard!==true&&preview?.visualNumber!==number)return null;
+ const siblings=activeIndex.entries.filter(([n,id])=>n===number&&id.startsWith('official:'));
+ const official=siblings.map(([,id,b])=>chromaticReference(id.slice(9),Float32Array.from(decode(b),v=>v/255))).filter((r):r is ChromaticReference=>!!r);
+ if(official.length!==siblings.length||official.length<2)return null;
+ const cropped=crop??(preview?.bounds?cropValidatedArtwork(a,preview.bounds):null);
+ const first=chromaticPrintingSuggestion(a,official),second=cropped?chromaticPrintingSuggestion(cropped,official):null;
+ const recommendation=first&&second&&first!==second?null:first??second;
+ return recommendation?{number,officialArtUrls:official.map(r=>r.number),recommendedArtUrl:recommendation}:null;
+}
 export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometry):LocalArtworkSuggestion[]{
  const q=queryVectors(a);
  cached??=prepare(activeIndex);
@@ -66,11 +79,14 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
  if(!matches.length){
    regionalCache??=prepareRegional(activeIndex);
    let number=regionalNumber(a,regionalCache);
+   if(preview?.visualNumber&&number!==preview.visualNumber)number=null;
+   let crop:Artwork|null=null;
    // Only the live padded preview can authorize this extra candidate-only
    // path. Album and native retain their original behavior. Bounds are mapped
    // from the independently detected card outline, not guessed from its art.
-   if(!number&&preview?.hasCard===true){
+   if(!number&&(preview?.hasCard===true||preview?.visualNumber)){
      const cropped=preview.bounds&&cropValidatedArtwork(a,preview.bounds);
+     crop=cropped||null;
      if(cropped){
        const croppedMatches=numberSuggestions(rankArtwork(queryVectors(cropped),cached));
        if(croppedMatches.length===1)number=croppedMatches[0].ref.number;
@@ -80,26 +96,47 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
        const original=chromaticNumber(a,chromaticCache);
        const refined=cropped?chromaticNumber(cropped,chromaticCache):null;
        number=original&&refined&&original!==refined?null:original??refined;
+       if(preview.visualNumber&&number!==preview.visualNumber)number=null;
      }
    }
-   // Glare evidence is number-only. No fast bypass, no printing preference.
-   return number?[{number,officialArtUrls:[]}]:[];
+   if(!number||(preview?.visualNumber&&number!==preview.visualNumber))return [];
+   const sibling=previewSiblingArtwork(a,number,preview,crop);
+   if(sibling)return [sibling];
+   return [{number,officialArtUrls:[]}];
  }
+ if(preview?.visualNumber&&!matches.some(m=>m.ref.number===preview.visualNumber))return [];
  return matches.map(({ref})=>{
    const group=ranked.filter(m=>m.ref.number===ref.number);
    const officialGroup=group.filter(m=>m.ref.id.startsWith('official:'));
    const officialArtUrls=officialGroup.map(m=>m.ref.id.slice(9));
    // Generic thumbnail evidence may find a card number, but cannot vote on
    // printing identity. The picker still requires every current official art.
-   const recommendation=exactRecommendation(officialGroup,true);
+   const recommendation=preview?.visualNumber&&preview.visualNumber!==ref.number?null:exactRecommendation(officialGroup,true);
+   const sibling=matches.length===1&&!recommendation?previewSiblingArtwork(a,ref.number,preview):null;
+   if(sibling)return sibling;
    // A fast visual-only result is always a candidate sheet, never a confirmed
    // result. Strict distance + separation is required before bypassing slow OCR.
    const peer=ranked.find(m=>m.ref.number!==ref.number);
    const best=group[0];
-   const quick=best===ranked[0] && best.distance<.023 && !!peer && peer.distance-best.distance>.025;
+   const quick=(!preview?.visualNumber||preview.visualNumber===ref.number)&&best===ranked[0] && best.distance<.023 && !!peer && peer.distance-best.distance>.025;
    return {number:ref.number,officialArtUrls,...(quick?{quick:true}:{}),...(recommendation?{recommendedArtUrl:recommendation.slice(9)}:{})};
  });
 }
 export function localArtworkNumberSuggestions(a:Artwork):string[]{
  return localArtworkSuggestions(a).map(m=>m.number);
+}
+
+/** Fallback for stable web preview where reflective edges hide the outline.
+ * Capture only on agreement of successive actual low-resolution art probes.
+ * Never add a card, perform OCR, or upload from this path. */
+export function previewArtworkNumber(a:Artwork):string|null{
+  cached??=prepare(activeIndex);
+  const ranked=rankArtwork(queryVectors(a),cached);
+  const candidates=numberSuggestions(ranked);
+  if(candidates.length===1){
+    const top=ranked[0],other=ranked.find(m=>m.ref.number!==top.ref.number);
+    if(top.distance<=.031&&other&&other.distance-top.distance>=.018)return top.ref.number;
+  }
+  chromaticCache??=prepareChromatic(activeIndex);
+  return chromaticNumber(a,chromaticCache);
 }

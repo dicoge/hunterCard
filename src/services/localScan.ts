@@ -78,6 +78,30 @@ export function rankLocalPrintingSuggestions(
   return [{card:top,confidence:0,evidence:[LOCAL_ART_EVIDENCE]},...rows.filter(c=>c.card.id!==top.id)];
 }
 
+/** Direct, explicitly-labelled artwork PREVIEW for a single resolved number.
+ * Multiple current printings require a complete distinct official gallery.
+ * Never changes the confirmed card until the user adds; never borrows a price.
+ * Conflicting OCR or more than one visual number remains a choice sheet. */
+export function previewLocalArtwork(
+  matches:import('./robustArtworkSuggestions').LocalArtworkSuggestion[],
+  resolve:(number:string)=>PrintingResolution,
+  conflictingOcr?:ScanPresentation,
+):ScanPresentation|null{
+  if(matches.length!==1||conflictingOcr)return null;
+  const match=matches[0],resolution=resolve(match.number);
+  if(resolution.status==='none')return null;
+  if(resolution.status==='unique'){
+    // One locally suggested card number and only one current catalogue
+    // printing: skip a redundant one-row picker, label it as unconfirmed.
+    // Even the legacy thumbnail may do this; never expose a price or add it
+    // before the user checks the official artwork.
+    return {kind:'best',card:resolution.card,evidence:[LOCAL_ART_EVIDENCE],alternatives:[],suggested:true,source:'local_ocr'};
+  }
+  const rows=rankLocalPrintingSuggestions(resolution.printings,match);
+  if(!rows[0]?.evidence?.includes(LOCAL_ART_EVIDENCE))return null;
+  return {kind:'best',card:rows[0].card,evidence:[LOCAL_ART_EVIDENCE],alternatives:rows.slice(1),suggested:true,source:'local_ocr'};
+}
+
 /** Keep every exact printing for each visually suggested number. The image
  * matcher bounds the number of distinct card numbers; a fixed limit on physical
  * printings would drop popular reprinted cards entirely. Never inherit a price. */
@@ -146,7 +170,7 @@ export async function raceLocalEvidence(
       if(matches.length && !matches.some(m=>m.number.toLowerCase()===number)){
         return {presentation:null,matches,conflictingOcr:first.presentation};
       }
-      return {presentation:first.presentation,matches:[]};
+      return {presentation:first.presentation,matches};
     }
     return {presentation:null,matches};
   }finally{
