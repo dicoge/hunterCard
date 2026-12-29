@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-096_hBP10_C_hBP10-096_C",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-096_hBP10_C_hBP10-096_C",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.587Z",
+  "lastUpdated": "2026-12-29T12:07:32.987Z",
   "nameZh": "躲在存錢筒裡的ASMR"
 }

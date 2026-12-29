@@ -634,7 +634,15 @@
       "currency": "JPY",
       "cardId": "hSD19-003_hSD19_C_hSD19-003_C",
       "sourceProduct": "hSD19"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD19-003_hSD19_C_hSD19-003_C",
+      "sourceProduct": "hSD19"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.896Z"
+  "lastUpdated": "2026-12-29T12:07:33.117Z"
 }

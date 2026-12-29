@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP02-085_hSD09_U_hBP02-085_U_02",
       "sourceProduct": "hSD09"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-085_hSD09_U_hBP02-085_U_02",
+      "sourceProduct": "hSD09"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.656Z",
+  "lastUpdated": "2026-12-29T12:07:32.234Z",
   "nameZh": "HOLOLIVE FANTASY"
 }

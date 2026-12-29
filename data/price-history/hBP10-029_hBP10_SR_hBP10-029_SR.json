@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-029_hBP10_SR_hBP10-029_SR",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 580,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-029_hBP10_SR_hBP10-029_SR",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.501Z",
+  "lastUpdated": "2026-12-29T12:07:32.948Z",
   "nameZh": "姬森璐娜"
 }

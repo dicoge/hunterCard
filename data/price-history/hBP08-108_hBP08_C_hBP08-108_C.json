@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP08-108_hBP08_C_hBP08-108_C",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-108_hBP08_C_hBP08-108_C",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.162Z",
+  "lastUpdated": "2026-12-29T12:07:32.790Z",
   "nameZh": "惡作劇的Ruffians"
 }

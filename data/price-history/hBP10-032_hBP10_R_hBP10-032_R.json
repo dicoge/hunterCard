@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-032_hBP10_R_hBP10-032_R",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 80,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-032_hBP10_R_hBP10-032_R",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.505Z",
+  "lastUpdated": "2026-12-29T12:07:32.950Z",
   "nameZh": "輪堂千速"
 }

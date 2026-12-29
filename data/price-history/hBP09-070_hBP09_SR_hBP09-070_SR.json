@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP09-070_hBP09_SR_hBP09-070_SR",
       "sourceProduct": "hBP09"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 680,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP09-070_hBP09_SR_hBP09-070_SR",
+      "sourceProduct": "hBP09"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.359Z",
+  "lastUpdated": "2026-12-29T12:07:32.881Z",
   "nameZh": "綺綺羅羅薇薇"
 }

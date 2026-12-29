@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP07-091_hBP07_C_hBP07-091_C",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-091_hBP07_C_hBP07-091_C",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:06.773Z",
+  "lastUpdated": "2026-12-29T12:07:32.623Z",
   "nameZh": "演唱會工作人員"
 }

@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-088_hBP10_U_hBP10-088_U",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-088_hBP10_U_hBP10-088_U",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.579Z",
+  "lastUpdated": "2026-12-29T12:07:32.984Z",
   "nameZh": "收件人（目標）是……你，對吧？"
 }

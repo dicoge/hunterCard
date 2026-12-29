@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-023_hBP10_U_hBP10-023_U",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 30,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-023_hBP10_U_hBP10-023_U",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.492Z",
+  "lastUpdated": "2026-12-29T12:07:32.945Z",
   "nameZh": "亞菈妲·麗絲"
 }

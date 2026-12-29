@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP07-021_hBP07_SR_hBP07-021_SR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 320,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-021_hBP07_SR_hBP07-021_SR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.170Z",
+  "lastUpdated": "2026-12-29T12:07:32.027Z",
   "nameZh": "貝絲緹亞·澤塔"
 }

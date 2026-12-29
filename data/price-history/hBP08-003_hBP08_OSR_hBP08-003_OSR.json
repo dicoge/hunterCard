@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP08-003_hBP08_OSR_hBP08-003_OSR",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-003_hBP08_OSR_hBP08-003_OSR",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:06.842Z",
+  "lastUpdated": "2026-12-29T12:07:32.652Z",
   "nameZh": "FUWAMOCO"
 }

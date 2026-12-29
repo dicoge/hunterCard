@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP02-064_hBP02_RR_hBP02-064_RR",
       "sourceProduct": "hBP02"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP02-064_hBP02_RR_hBP02-064_RR",
+      "sourceProduct": "hBP02"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.592Z",
+  "lastUpdated": "2026-12-29T12:07:32.218Z",
   "nameZh": "一伊那爾棲"
 }
