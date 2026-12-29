@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-098_hBP10_C_hBP10-098_C",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-098_hBP10_C_hBP10-098_C",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.589Z",
+  "lastUpdated": "2026-12-29T12:07:32.988Z",
   "nameZh": "Ririka's Kitchen"
 }

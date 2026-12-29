@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP01-032_hBP10_C_hBP01-032_C_03",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP01-032_hBP10_C_hBP01-032_C_03",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.375Z",
+  "lastUpdated": "2026-12-29T12:07:32.104Z",
   "nameZh": "亞綺·羅森塔爾"
 }

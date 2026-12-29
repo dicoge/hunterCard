@@ -234,8 +234,16 @@
       "currency": "JPY",
       "cardId": "hSD01-017_hBP04_S_hSD01-017_02_S",
       "sourceProduct": "hBP04"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 1980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD01-017_hBP04_S_hSD01-017_02_S",
+      "sourceProduct": "hBP04"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:06.416Z",
+  "lastUpdated": "2026-12-29T12:07:32.472Z",
   "nameZh": "小經"
 }

@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP07-049_hBP07_RR_hBP07-049_RR",
       "sourceProduct": "hBP07"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 120,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP07-049_hBP07_RR_hBP07-049_RR",
+      "sourceProduct": "hBP07"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.218Z",
+  "lastUpdated": "2026-12-29T12:07:32.045Z",
   "nameZh": "伊莉莎白·蘿絲·布拉德弗雷姆"
 }

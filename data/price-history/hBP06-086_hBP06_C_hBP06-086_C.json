@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP06-086_hBP06_C_hBP06-086_C",
       "sourceProduct": "hBP06"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP06-086_hBP06_C_hBP06-086_C",
+      "sourceProduct": "hBP06"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:06.712Z",
+  "lastUpdated": "2026-12-29T12:07:32.599Z",
   "nameZh": "充滿愛心請享用♪"
 }

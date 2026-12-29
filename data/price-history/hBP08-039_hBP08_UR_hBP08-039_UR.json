@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP08-039_hBP08_UR_hBP08-039_UR",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 6980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-039_hBP08_UR_hBP08-039_UR",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:06.962Z",
+  "lastUpdated": "2026-12-29T12:07:32.700Z",
   "nameZh": "雙子·深淵護衛"
 }

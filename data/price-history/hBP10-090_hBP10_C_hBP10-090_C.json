@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-090_hBP10_C_hBP10-090_C",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 50,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-090_hBP10_C_hBP10-090_C",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.581Z",
+  "lastUpdated": "2026-12-29T12:07:32.985Z",
   "nameZh": "狐族密會"
 }

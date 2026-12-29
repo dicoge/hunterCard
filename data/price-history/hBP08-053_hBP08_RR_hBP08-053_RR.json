@@ -226,8 +226,16 @@
       "currency": "JPY",
       "cardId": "hBP08-053_hBP08_RR_hBP08-053_RR",
       "sourceProduct": "hBP08"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 180,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP08-053_hBP08_RR_hBP08-053_RR",
+      "sourceProduct": "hBP08"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.001Z",
+  "lastUpdated": "2026-12-29T12:07:32.719Z",
   "nameZh": "水宮樞"
 }

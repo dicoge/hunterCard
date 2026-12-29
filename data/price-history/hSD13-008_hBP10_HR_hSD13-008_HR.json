@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hSD13-008_hBP10_HR_hSD13-008_HR",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 2980,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hSD13-008_hBP10_HR_hSD13-008_HR",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:05.324Z",
+  "lastUpdated": "2026-12-29T12:07:32.086Z",
   "nameZh": "琪琪·沐恩"
 }

@@ -18,8 +18,16 @@
       "currency": "JPY",
       "cardId": "hBP10-094_hBP10_S_hBP10-094_S",
       "sourceProduct": "hBP10"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 780,
+      "source": "yuyu-tei",
+      "currency": "JPY",
+      "cardId": "hBP10-094_hBP10_S_hBP10-094_S",
+      "sourceProduct": "hBP10"
     }
   ],
-  "lastUpdated": "2026-12-28T12:07:07.585Z",
+  "lastUpdated": "2026-12-29T12:07:32.987Z",
   "nameZh": "儒烏風亭螺鈿的美術館巡禮"
 }
