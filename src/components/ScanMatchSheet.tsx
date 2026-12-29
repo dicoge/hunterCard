@@ -9,7 +9,7 @@
  * a calibrated probability; the sheet shows the evidence that was read instead.
  */
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, Image, Platform, TouchableOpacity, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SCAN_TOP_BAR_HEIGHT, useScanTopInset } from './ScanTopBar';
 import { convertPrice } from '../constants';
@@ -20,6 +20,7 @@ import type { ScanPresentation } from '../services/scanPresentation';
 import { LOCAL_OCR_EVIDENCE } from '../services/scanPresentation';
 import { LOCAL_ART_EVIDENCE } from '../services/localScan';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
+import { referencePath } from '../services/localArtworkReference';
 import type { CardInfo } from '../services/cardRecognition';
 
 export interface ScanMatchSheetProps {
@@ -55,7 +56,8 @@ export default function ScanMatchSheet({
   const sheetBounds = { maxHeight: Math.max(0, height - topInset - SCAN_TOP_BAR_HEIGHT), left: insets.left ?? 0, right: insets.right ?? 0 };
   const sheetContent = [styles.sheetContent, { paddingBottom: 28 + (insets.bottom ?? 0) }];
   const [added, setAdded] = useState(false);
-  useEffect(() => { setAdded(false); }, [presentation]);
+  const [artProxy,setArtProxy]=useState(false);
+  useEffect(() => { setAdded(false);setArtProxy(false); }, [presentation]);
   if (!presentation) return null;
 
   const formatPrice = (price: number | null | undefined): string => {
@@ -81,11 +83,19 @@ export default function ScanMatchSheet({
     const { card, evidence, alternatives } = presentation;
     const { primary: name } = resolveCardDisplayName(card, preferredLanguage);
     const why = evidenceText(card, evidence);
+    const officialPath=referencePath(card.imageUrl);
+    const artworkUri=artProxy&&officialPath&&Platform.OS==='web'?'/api/image?officialPath='+encodeURIComponent(officialPath):card.imageUrl;
     return (
       <ScrollView style={[styles.sheet, sheetBounds]} contentContainerStyle={sheetContent} keyboardShouldPersistTaps="handled" testID="scan-match-best">
-        <Text style={styles.name} numberOfLines={1}>{name}</Text>
+        {presentation.suggested ? <View style={{ flexDirection:'row',alignItems:'center',gap:12 }}>
+          <Image source={{uri:artworkUri}} onError={()=>{if(officialPath&&Platform.OS==='web'&&!artProxy)setArtProxy(true);}} resizeMode="contain" style={{width:66,height:92}} testID="scan-suggested-art"/>
+          <View style={{flex:1}}>
+            <Text style={styles.body}>{t('scan_local_recommended_print')}</Text>
+            <Text style={styles.name} numberOfLines={2}>{name}</Text>
+          </View>
+        </View> : <Text style={styles.name} numberOfLines={1}>{name}</Text>}
         <Text style={styles.meta}>{[card.cardNumber, card.rarity, card.series].filter(Boolean).join(' · ')}</Text>
-        {FEATURES.sellPrice ? <Text style={styles.price}>{formatPrice(card.sellPrice)}</Text> : null}
+        {FEATURES.sellPrice && !presentation.suggested ? <Text style={styles.price}>{formatPrice(card.sellPrice)}</Text> : null}
         {why ? (
           <View style={styles.evidence} testID="scan-match-evidence">
             <Text style={styles.evidenceText}>{t('scan_match_evidence', { evidence: why })}</Text>

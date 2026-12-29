@@ -70,5 +70,18 @@ export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal
   if (!image || signal?.aborted) return [];
   const {refreshArtworkIndex,localArtworkSuggestions}=await import('./robustArtworkSuggestions');
   refreshArtworkIndex();
-  return localArtworkSuggestions(image,preview);
+  const first=localArtworkSuggestions(image,preview);
+  if(signal?.aborted||(first.length===1&&first[0].recommendedArtUrl))return first;
+  // Small resampling differences on a reflected/recropped card can move a
+  // valid region just over its acceptance margin. Try a bounded second scale
+  // on the SAME held photo, never another picture or network request.
+  const detailed=await readArt(uri,signal,720);
+  if(!detailed||signal?.aborted)return first;
+  const refined=localArtworkSuggestions(detailed,preview);
+  if(!first.length)return refined;
+  if(!refined.length)return first;
+  const firstNumbers=new Set(first.map(m=>m.number));
+  if(refined.length===1&&firstNumbers.has(refined[0].number)&&refined[0].recommendedArtUrl)return refined;
+  if(refined.some(m=>!firstNumbers.has(m.number)))return [...first,...refined.filter(m=>!firstNumbers.has(m.number))].slice(0,3).map(m=>({number:m.number,officialArtUrls:[]}));
+  return first;
 }

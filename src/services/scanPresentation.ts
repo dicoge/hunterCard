@@ -57,7 +57,7 @@ export function verifyLegacyNumberEvidence(cands: RecognizedCandidate[] | undefi
 export type PresentationSource = 'server_verdict' | 'legacy_evidence' | 'legacy_no_evidence' | 'local_ocr';
 
 export type ScanPresentation = (
-  | { kind: 'best'; card: CardInfo; evidence: string[]; alternatives: RecognizedCandidate[] }
+  | { kind: 'best'; card: CardInfo; evidence: string[]; alternatives: RecognizedCandidate[]; suggested?: boolean }
   | { kind: 'identity'; card: CardInfo; printings: RecognizedCandidate[]; numberCorrected?: boolean }
   | { kind: 'none'; reason: NoneReason; suggestions: RecognizedCandidate[] }
 ) & { source?: PresentationSource };

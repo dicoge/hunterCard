@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { analyzePixels, frameDistance, analyzeFrameWithStability, resetAutoScan } from '../src/services/autoScanService.ts';
-import { mapViewportRectToSource, chooseWebOverlayRect } from '../src/utils/scanGeometry.ts';
+import { previewArtworkNumber } from '../src/services/robustArtworkSuggestions.ts';
+import { mapViewportRectToSource, chooseWebOverlayRect, recoverPaddedCardCrop } from '../src/utils/scanGeometry.ts';
 import { frame, sceneWithCard, W,H } from './lib/web-scan-pixels.mjs';
 const samples=JSON.parse(fs.readFileSync(new URL('./fixtures/local-artwork-hbp10-066.json',import.meta.url),'utf8'));
 const normal=analyzePixels(sceneWithCard(samples[1]));
@@ -41,6 +42,11 @@ for(let seed=1;seed<=8;seed++){
 }
 for(const [name,pixels] of Object.entries(negative)){
   assert.equal(analyzePixels(pixels).hasCard,false,name+' should not trigger');
+  assert.equal(previewArtworkNumber({width:W,height:H,pixels}),null,name+' should not trigger with visual fallback either');
+}
+for(const art of samples){
+ const pixels=Uint8Array.from(Buffer.from(art.rgba,'base64'));
+ assert.equal(previewArtworkNumber({width:art.width,height:art.height,pixels}),'hBP10-066','real official art semantic probe');
 }
 const additional=JSON.parse(fs.readFileSync(new URL('./fixtures/local-art-thumbnails.json',import.meta.url),'utf8'));
 let recognized=0;
@@ -109,3 +115,23 @@ resetAutoScan();
 const removedVideo={};
 assert.deepEqual(removal.map(()=>analyzeFrameWithStability(removedVideo,r).isStable),[false,false,false,false,false],'actual removal discards history');
 console.log('Intermittent boundary loss re-arms only same positive card; actual removal clears streak: PASS');
+
+const padded={x:0,y:0,width:480,height:672},frameCrop={x:35,y:45,width:410,height:574};
+const restored=recoverPaddedCardCrop(padded,frameCrop,{x:2,y:2,width:44,height:60});
+assert.ok(restored&&restored.width>frameCrop.width&&restored.height>frameCrop.height,'recover the true card extending beyond the viewfinder');
+assert.equal(recoverPaddedCardCrop(padded,frameCrop,{x:0,y:0,width:48,height:64}),undefined,'clipped probe edge is not a full card');
+assert.equal(recoverPaddedCardCrop(padded,frameCrop,{x:5,y:7,width:38,height:50}),undefined,'card already within the frame is not recropped');
+
+// The same real publisher artwork with a three-level background contrast
+// change loses its geometric outline for one sample. Its separately sampled
+// scene remains continuous and eligible for two semantic preview probes.
+const rawFlicker=[39,42,39].map(background=>sceneWithCard(samples[1],{background}));
+assert.deepEqual(rawFlicker.map(p=>analyzePixels(p).hasCard),[true,false,true]);
+nextFrame=0;
+globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({drawImage:()=>{},getImageData:()=>({data:rawFlicker[nextFrame++]})})})};
+resetAutoScan();
+const rawVideo={};
+const rawVotes=rawFlicker.map(()=>analyzeFrameWithStability(rawVideo,r));
+assert.deepEqual(rawVotes.map(x=>x.isStable),[false,false,false]);
+assert.deepEqual(rawVotes.map(x=>x.sceneStable),[false,false,true]);
+console.log('Raw preview continuity survives real outline jitter without permitting texture-only capture: PASS');

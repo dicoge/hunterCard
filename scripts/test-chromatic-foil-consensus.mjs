@@ -4,7 +4,7 @@ import {performance} from 'node:perf_hooks';
 import {inflateSync} from 'node:zlib';
 import {localArtworkSuggestions} from '../src/services/robustArtworkSuggestions.ts';
 import {descriptor,queryVectors,rankArtwork,numberSuggestions} from '../src/services/robustArtwork.ts';
-import {chromaticNumber,chromaticReference,cropValidatedArtwork} from '../src/services/chromaticRegionalArtwork.ts';
+import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,cropValidatedArtwork} from '../src/services/chromaticRegionalArtwork.ts';
 import {previewCardBounds} from '../src/utils/scanGeometry.ts';
 const index=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url))).entries;
 const refs=index.map(([n,,b])=>chromaticReference(n,Float32Array.from(Buffer.from(b,'base64'),x=>x/255))).filter(Boolean);
@@ -72,7 +72,10 @@ const offcenter=frame((x,y)=>{
 const verified={hasCard:true,bounds:{x:.1,y:10/140,width:.9,height:125/140}};
 assert.deepEqual(localArtworkSuggestions(offcenter),[],'no preview evidence: preserve existing abstention');
 assert.deepEqual(localArtworkSuggestions(offcenter,{...verified,hasCard:false}),[],'unconfirmed geometry cannot enable fallback');
-assert.deepEqual(localArtworkSuggestions(offcenter,verified),[{number:'hBP07-072',officialArtUrls:[]}],'candidate only: no recommended art, quick bypass, price, or automatic add');
+const suggestion=localArtworkSuggestions(offcenter,verified);
+assert.equal(suggestion.length,1);assert.equal(suggestion[0].number,'hBP07-072');
+assert.match(suggestion[0].recommendedArtUrl,/hCO03\/hBP07-072_SR.png$/);
+assert.equal(suggestion[0].officialArtUrls.length,3);assert.equal(suggestion[0].quick,undefined,'no quick bypass or automatic add');
 const recovered=cropValidatedArtwork(offcenter,verified.bounds);
 assert.ok(recovered);
 // Public official art only: a slight shear/shift and lower reflection produce
@@ -94,3 +97,25 @@ const otherWhole=index.filter(([n])=>n!=='hBP07-072').map(([number,id,b])=>({num
 assert.deepEqual(numberSuggestions(rankArtwork(queryVectors(recovered),otherWhole)),[],'strict cropped matcher also abstains when true card absent');
 times.sort((a,b)=>a-b);
 console.log('Chromatic foil consensus:',{quantity,correct,abstain,wrong:0,withheldFalse:0,negativeFalse:0,p95Ms:Math.round(times[Math.ceil(times.length*.95)-1])});
+
+// Across every current multi-art official reference group, try actual stored
+// publisher artwork grids under synthetic foil lighting. A wrong suggested
+// sibling fails CI; same-art or weak evidence must abstain. A missing sibling
+// remains disallowed by previewLocalArtwork's complete-catalogue gate.
+const officialGroups=new Map();
+for(const row of index.filter(r=>r[1].startsWith('official:'))){
+ const group=officialGroups.get(row[0])??[];group.push(row);officialGroups.set(row[0],group);
+}
+let printCorrect=0,printAbstained=0;
+for(const rows of officialGroups.values()){
+ if(rows.length<2)continue;
+ const siblings=rows.map(r=>chromaticReference(r[1],Float32Array.from(Buffer.from(r[2],'base64'),x=>x/255))).filter(Boolean);
+ if(siblings.length!==rows.length)continue;
+ for(const row of rows){
+   const suggested=chromaticPrintingSuggestion(synth(row),siblings);
+   if(suggested===null)printAbstained++;
+   else {assert.equal(suggested,row[1],'official sibling artwork must not suggest a different printing');printCorrect++;}
+ }
+}
+assert.ok(printCorrect>=2);
+console.log('Official sibling recommendations under synthetic foil:',{correct:printCorrect,abstained:printAbstained,wrong:0});

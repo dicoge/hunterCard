@@ -89,6 +89,35 @@ function orientedNumber(a:Artwork,refs:ChromaticReference[],inverted:boolean):st
   return strict>=3&&strictColor>0&&strictGradient>0?winner:null;
 }
 
+/** Once independent gallery-wide number evidence exists, compare all publisher
+ * sibling artworks, not thumbnails. An unanimous, well-separated upper-art
+ * recommendation may be previewed for explicit confirmation (not committed).
+ * Same-art reprints and missing references cannot be distinguished. */
+export function chromaticPrintingSuggestion(a:Artwork,refs:ChromaticReference[]):string|null{
+  if(refs.length<2||new Set(refs.map(r=>r.number)).size!==refs.length)return null;
+  function oriented(inverted:boolean):string|null{
+    const query:Float32Array[][]=regions.map(()=>[]);
+    for(const trim of [0,.025,.05,.075]){
+      const grid=artworkGrid(a,trim,inverted);if(!grid)continue;
+      regions.forEach((r,i)=>{const v=regionVector(grid,r);if(v)query[i].push(v);});
+    }
+    let winner:string|null=null,strong=0,color=0,gradient=0;
+    for(let i=0;i<regions.length;i++){
+      if(!query[i].length)return null;
+      const ranks=refs.map(r=>({id:r.number,d:Math.min(...query[i].map(v=>distance(v,r.vectors[i])))})).sort((a,b)=>a.d-b.d);
+      const [best,next]=ranks,r=regions[i],gap=next.d-best.d;
+      if(best.d>r.max+.30||gap<.15||(winner!==null&&winner!==best.id))return null;
+      if(best.d<=r.max+.15&&gap>=.20){strong++;if(r.kind==='color')color++;else gradient++;}
+      winner=best.id;
+    }
+    // Deep color agreement and directional shape evidence are both necessary;
+    // strongly different sibling art can remain distinguishable under glare.
+    return strong>=3&&color>=2&&(gradient>0||color===3)?winner:null;
+  }
+  const upright=oriented(false),inverted=oriented(true);
+  return upright&&inverted&&upright!==inverted?null:upright??inverted;
+}
+
 export function chromaticNumber(a:Artwork,refs:ChromaticReference[]):string|null{
  const upright=orientedNumber(a,refs,false),inverted=orientedNumber(a,refs,true);
  return upright&&inverted&&upright!==inverted?null:upright??inverted;
