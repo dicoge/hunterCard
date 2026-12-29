@@ -123,6 +123,36 @@ export function chromaticNumber(a:Artwork,refs:ChromaticReference[]):string|null
  return upright&&inverted&&upright!==inverted?null:upright??inverted;
 }
 
+/** A recovered outline is quantized to a 48×64 probe. Its still can retain
+ * slightly more background on one edge than another. Try only 1% and 2%
+ * single-edge trims, keeping the SAME global five-region thresholds. Both
+ * trims of one edge must agree and ANY other non-null result must agree too.
+ * This is explicit preview evidence, not an automatic card addition. */
+export function recoverAlignedArtwork(a:Artwork,refs:ChromaticReference[]):{number:string;art:Artwork}|null{
+  const {width:w,height:h,pixels:p}=a;
+  if(w<75||h<100||p.length!==w*h*4)return null;
+  let winner:string|null=null,corroborated:Artwork|null=null;
+  for(const edge of ['top','bottom','left','right'] as const){
+    let prior:string|null=null;
+    for(const fraction of [.01,.02]){
+      const dx=Math.round(w*fraction),dy=Math.round(h*fraction);
+      const x0=edge==='left'?dx:0,y0=edge==='top'?dy:0;
+      const cw=w-x0-(edge==='right'?dx:0),ch=h-y0-(edge==='bottom'?dy:0);
+      if(cw/ch<.67||cw/ch>.79){prior=null;continue;}
+      const pixels=new Uint8ClampedArray(cw*ch*4);
+      for(let y=0;y<ch;y++)pixels.set(p.subarray(((y+y0)*w+x0)*4,((y+y0)*w+x0+cw)*4),y*cw*4);
+      const art={width:cw,height:ch,pixels},number=chromaticNumber(art,refs);
+      if(number){
+        if(winner&&winner!==number)return null;
+        winner=number;
+        if(prior===number)corroborated??=art;
+      }
+      prior=number;
+    }
+  }
+  return winner&&corroborated?{number:winner,art:corroborated}:null;
+}
+
 /** Source-preview box mapped into the captured photo's normalized coordinates.
  * Reject tiny, clipped, non-portrait or almost-whole crops. The original photo
  * remains untouched for OCR and any manual upload. */

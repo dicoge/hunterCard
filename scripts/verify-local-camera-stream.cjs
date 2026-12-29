@@ -151,14 +151,15 @@ let page;try{
  await enter();await page.evaluate(()=>{window.__qaDelay=1800});await page.click('[data-testid="scan-permission-allow"]');await wait(120);await page.click('[data-testid="scan-top-bar-close"]');await wait(2200);
  assert.equal(await page.evaluate(()=>window.__qaStreams.length),3);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'late permission stream must be retired');
  assert.equal(sends.length,0);console.log('PASS close, reopen, late permission cancellation; all three streams ended and no recognition POST');
- } else if(process.argv.includes('--marine-exposure')||process.argv.includes('--laplus-exposure')){
+ } else if(process.argv.includes('--marine-exposure')||process.argv.includes('--laplus-exposure')||process.argv.includes('--laplus-oversized')){
  // Real browser pixels, same public reflected-art fixture for both modes.
  // Mimics a stationary card slightly down/right while auto exposure changes.
  // This is not the user's physical card or a physical phone camera test.
- const isLaplus=process.argv.includes('--laplus-exposure');
+ const oversized=process.argv.includes('--laplus-oversized');
+ const isLaplus=process.argv.includes('--laplus-exposure')||oversized;
  const expectedNumber=isLaplus?'hBP07-072':'hEB01-014';
  const uri=origin+'/qa-card/'+expectedNumber+'_SR-official-synthetic-glare.png';
- const options={scale:.9,dx:.035,dy:.025,exposure:[.88,1,1.12]};
+ const options=oversized?{scale:1.07,dx:0,dy:0,noBorder:true,exposure:[.92,1,1.06]}:{scale:.9,dx:.035,dy:.025,exposure:[.88,1,1.12]};
  const verifyShutter=async()=>{const r=await page.$eval('[data-testid="scan-primary-action"]',el=>{const b=el.getBoundingClientRect(),v=window.visualViewport;return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,height:v?.height||window.innerHeight,width:v?.width||window.innerWidth}});assert.ok(r.top>=-1&&r.bottom<=r.height+1&&r.left>=-1&&r.right<=r.width+1,'shutter inside visible viewport '+JSON.stringify(r));console.log('shutter bounds',r)};
  await page.click('[data-testid="scan-mode-manual"]');await wait(300);await verifyShutter();await page.evaluate((u,o)=>window.__hhQaCard(u,o),uri,options);await wait(600);assert.equal(await page.$(resultSelector),null,'manual remains idle before shutter');
  const manualStart=Date.now();await page.click('[data-testid="scan-primary-action"]');const manualKind=await verifyResult(expectedNumber,' · SR');assert.equal(manualKind,'direct','strong reflected artwork must directly preview the correct SR');console.log('manual public '+expectedNumber+' SR '+manualKind,Date.now()-manualStart,'ms');await cancelResult(manualKind);assert.equal(await badgeCount(),0,'manual result cancelled without adding');

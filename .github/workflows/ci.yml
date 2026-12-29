@@ -786,6 +786,7 @@ jobs:
           node scripts/test-web-ocr-browser.cjs
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --marine-exposure
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-exposure
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-oversized
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-semantic
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 

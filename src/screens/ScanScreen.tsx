@@ -1370,7 +1370,7 @@ export default function ScanScreen({ navigation }: any) {
           if(validatedBox){
             const recovered=recoverPaddedCardCrop(probe,crop,validatedBox);
             if(recovered)crop=recovered;
-            preview={hasCard:true,bounds:previewCardBounds(probe,crop,validatedBox)};
+            preview={hasCard:true,bounds:previewCardBounds(probe,crop,validatedBox),...(recovered?{recovered:true as const}:{})};
           }
           if(visualConsistent)preview={...preview,visualNumber};
           webMotionCount.current=0;
