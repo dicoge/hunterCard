@@ -58,6 +58,19 @@ function prepareChromatic(i:Index):ChromaticReference[]{
 }
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
 export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string};
+// A known local card number is independent evidence. For live frames with
+// validated geometry/visual identity, compare EVERY distinct official sibling
+// even if global descriptor matches the number but cannot separate its prints.
+function previewSiblingArtwork(a:Artwork,number:string,preview?:PreviewArtworkGeometry,crop?:Artwork|null):LocalArtworkSuggestion|null{
+ if(preview?.hasCard!==true&&preview?.visualNumber!==number)return null;
+ const siblings=activeIndex.entries.filter(([n,id])=>n===number&&id.startsWith('official:'));
+ const official=siblings.map(([,id,b])=>chromaticReference(id.slice(9),Float32Array.from(decode(b),v=>v/255))).filter((r):r is ChromaticReference=>!!r);
+ if(official.length!==siblings.length||official.length<2)return null;
+ const cropped=crop??(preview?.bounds?cropValidatedArtwork(a,preview.bounds):null);
+ const first=chromaticPrintingSuggestion(a,official),second=cropped?chromaticPrintingSuggestion(cropped,official):null;
+ const recommendation=first&&second&&first!==second?null:first??second;
+ return recommendation?{number,officialArtUrls:official.map(r=>r.number),recommendedArtUrl:recommendation}:null;
+}
 export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometry):LocalArtworkSuggestion[]{
  const q=queryVectors(a);
  cached??=prepare(activeIndex);
@@ -87,18 +100,8 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
      }
    }
    if(!number||(preview?.visualNumber&&number!==preview.visualNumber))return [];
-   // A number-only match can still distinguish visibly different sibling art,
-   // but only from publisher references, with complete gallery checked against
-   // the current catalogue by localScan. Never certify or automatically add.
-   if(preview?.hasCard===true||preview?.visualNumber===number){
-     const siblings=activeIndex.entries.filter(([n,id])=>n===number&&id.startsWith('official:'));
-     const official=siblings.map(([,id,b])=>chromaticReference(id.slice(9),Float32Array.from(decode(b),v=>v/255))).filter((r):r is ChromaticReference=>!!r);
-     if(official.length===siblings.length&&official.length>=2){
-       const first=chromaticPrintingSuggestion(a,official),second=crop?chromaticPrintingSuggestion(crop,official):null;
-       const recommendation=first&&second&&first!==second?null:first??second;
-       if(recommendation)return [{number,officialArtUrls:official.map(r=>r.number),recommendedArtUrl:recommendation}];
-     }
-   }
+   const sibling=previewSiblingArtwork(a,number,preview,crop);
+   if(sibling)return [sibling];
    return [{number,officialArtUrls:[]}];
  }
  if(preview?.visualNumber&&!matches.some(m=>m.ref.number===preview.visualNumber))return [];
@@ -109,6 +112,8 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
    // Generic thumbnail evidence may find a card number, but cannot vote on
    // printing identity. The picker still requires every current official art.
    const recommendation=preview?.visualNumber&&preview.visualNumber!==ref.number?null:exactRecommendation(officialGroup,true);
+   const sibling=matches.length===1&&!recommendation?previewSiblingArtwork(a,ref.number,preview):null;
+   if(sibling)return sibling;
    // A fast visual-only result is always a candidate sheet, never a confirmed
    // result. Strict distance + separation is required before bypassing slow OCR.
    const peer=ranked.find(m=>m.ref.number!==ref.number);

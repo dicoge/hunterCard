@@ -399,6 +399,7 @@ export default function ScanScreen({ navigation }: any) {
   const webCapturedSignature = useRef<number[] | undefined>(undefined);
   const webLatestSignature = useRef<number[] | undefined>(undefined);
   const webVisualCapture = useRef<string|undefined>(undefined);
+  const webGeometryCapture=useRef<{box:{x:number;y:number;width:number;height:number};scene:number[];source:{x:number;y:number;width:number;height:number};at:number}|undefined>(undefined);
   const webVisualHeld = useRef(false);
   const webLatestSceneSignature=useRef<number[]|undefined>(undefined);
   const webCapturedSceneSignature=useRef<number[]|undefined>(undefined);
@@ -809,6 +810,7 @@ export default function ScanScreen({ navigation }: any) {
             lastScanTimeRef.current=now;
             webNeedMotionRef.current=true;webCapturedSignature.current=result.signature;webMotionCount.current=0;
             webVisualCapture.current=undefined;webVisualHeld.current=false;
+            webGeometryCapture.current=result.box&&result.sceneSignature?{box:result.box,scene:result.sceneSignature,source,at:now}:undefined;
             void captureAndRecognize();
           }
         } else if(LOCAL_FIRST_SCAN&&!webNeedMotionRef.current&&result.sceneStable&&!visualBusy&&now-lastVisual>=750
@@ -829,6 +831,7 @@ export default function ScanScreen({ navigation }: any) {
                 previousVisual=null;previousVisualSignature=undefined;
                 lastScanTimeRef.current=Date.now();webNeedMotionRef.current=true;webMotionCount.current=0;
                 webCapturedSceneSignature.current=sig;webVisualCapture.current=number;webVisualHeld.current=true;
+                webGeometryCapture.current=undefined;
                 console.info('[scan] stable local artwork preview triggered capture');
                 void captureAndRecognize();
               }else{previousVisual=number;previousVisualSignature=sig;}
@@ -1353,14 +1356,21 @@ export default function ScanScreen({ navigation }: any) {
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
           const detected=analyzeFrame(video,probe);
           const visualNumber=webVisualCapture.current;webVisualCapture.current=undefined;
+          const recent=webGeometryCapture.current;webGeometryCapture.current=undefined;
+          // Auto exposure can obscure an edge between the stable trigger and
+          // the still. Reuse only the just-validated outline from the SAME
+          // source rectangle and matching scene (never on viewport change).
+          const recentBox=recent&&Date.now()-recent.at<=500&&sameStableAppearance(detected.sceneSignature,recent.scene)&&
+            (['x','y','width','height'] as const).every(k=>Math.abs(recent.source[k]-probe[k])<1)?recent.box:undefined;
+          const validatedBox=detected.hasCard&&detected.box?detected.box:recentBox;
           const visualConsistent=visualNumber&&sameStableAppearance(detected.sceneSignature,webCapturedSceneSignature.current);
           webCapturedSignature.current=detected.signature??webCapturedSignature.current;
           webVisualHeld.current=!!visualConsistent||!detected.hasCard;
           webCapturedSceneSignature.current=detected.sceneSignature;
-          if(detected.hasCard&&detected.box){
-            const recovered=recoverPaddedCardCrop(probe,crop,detected.box);
+          if(validatedBox){
+            const recovered=recoverPaddedCardCrop(probe,crop,validatedBox);
             if(recovered)crop=recovered;
-            preview={hasCard:true,bounds:previewCardBounds(probe,crop,detected.box)};
+            preview={hasCard:true,bounds:previewCardBounds(probe,crop,validatedBox)};
           }
           if(visualConsistent)preview={...preview,visualNumber};
           webMotionCount.current=0;
