@@ -78,6 +78,31 @@ export function rankLocalPrintingSuggestions(
   return [{card:top,confidence:0,evidence:[LOCAL_ART_EVIDENCE]},...rows.filter(c=>c.card.id!==top.id)];
 }
 
+/** Keep every exact printing for each visually suggested number. The image
+ * matcher bounds the number of distinct card numbers; a fixed limit on physical
+ * printings would drop popular reprinted cards entirely. Never inherit a price. */
+export function collectLocalPrintingCandidates(
+  matches: import('./robustArtworkSuggestions').LocalArtworkSuggestion[],
+  resolve: (number:string)=>PrintingResolution,
+  conflictingOcr?: ScanPresentation,
+): RecognizedCandidate[] {
+  const rows:RecognizedCandidate[]=[];
+  const seen=new Set<string>();
+  const append=(candidate:RecognizedCandidate)=>{
+    if(!seen.has(candidate.card.id)){seen.add(candidate.card.id);rows.push(candidate);}
+  };
+  for(const match of matches){
+    const resolved=resolve(match.number);
+    const options=resolved.status==='unique'?[resolved.card]:resolved.status==='ambiguous'?resolved.printings:[];
+    rankLocalPrintingSuggestions(options,match).forEach(append);
+  }
+  if(conflictingOcr&&conflictingOcr.kind!=='none'){
+    const possible=conflictingOcr.kind==='identity'?conflictingOcr.printings:[{card:conflictingOcr.card,confidence:0}];
+    possible.forEach(c=>append({card:c.card,confidence:0}));
+  }
+  return rows;
+}
+
 /** Run OCR and local artwork concurrently. A distinct visual match can surface
  * choices immediately; other evidence-backed visual candidates get a short
  * window for OCR to corroborate. They are never a confirmed printing. */

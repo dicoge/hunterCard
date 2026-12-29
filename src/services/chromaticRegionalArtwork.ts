@@ -61,6 +61,7 @@ function orientedNumber(a:Artwork,refs:ChromaticReference[],inverted:boolean):st
     regions.forEach((r,i)=>{const v=regionVector(g,r);if(v)query[i].push(v);});
   }
   let winner:string|null=null;
+  let strict=0,strictColor=0,strictGradient=0;
   for(let i=0;i<regions.length;i++){
     if(!query[i].length)return null;
     const byNumber=new Map<string,number>();
@@ -71,10 +72,21 @@ function orientedNumber(a:Artwork,refs:ChromaticReference[],inverted:boolean):st
     const sorted=[...byNumber].sort((a,b)=>a[1]-b[1]);
     if(sorted.length<2)return null;
     const [[number,best],[,next]]=sorted;
-    if(best>regions[i].max||next-best<regions[i].gap||(winner!==null&&winner!==number))return null;
+    const region=regions[i],margin=next-best;
+    // One strongly reflected area can narrowly miss its margin or absolute
+    // distance even when independently ranked regions unanimously identify the
+    // same number. Permit at most two marginal regions, each still bounded;
+    // do not relax unanimity, and require both colour and edge corroboration.
+    // The caller still needs independent preview geometry and shows a neutral
+    // candidate, never an exact printing, price, or automatic addition.
+    if(best>region.max+.035||margin<Math.max(.06,region.gap-.04)||(winner!==null&&winner!==number))return null;
+    if((best<=region.max&&margin>=region.gap)||(best<=region.max+.02&&margin>=region.gap+.06)){
+      strict++;
+      if(region.kind==='color')strictColor++;else strictGradient++;
+    }
     winner=number;
   }
-  return winner;
+  return strict>=3&&strictColor>0&&strictGradient>0?winner:null;
 }
 
 export function chromaticNumber(a:Artwork,refs:ChromaticReference[]):string|null{
