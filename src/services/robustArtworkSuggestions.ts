@@ -4,7 +4,7 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
 import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
-import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
+import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,recoverAlignedArtwork,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
 import type {ArtworkIndex as Index} from './artworkIndexContract';
 import {createArtworkIndexRefresh} from './artworkIndexRefresh';
 import {artworkIndexPlatform} from './artworkIndexPlatform';
@@ -57,7 +57,7 @@ function prepareChromatic(i:Index):ChromaticReference[]{
  return out;
 }
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
-export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string};
+export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string;recovered?:true};
 // A known local card number is independent evidence. For live frames with
 // validated geometry/visual identity, compare EVERY distinct official sibling
 // even if global descriptor matches the number but cannot separate its prints.
@@ -97,6 +97,15 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
        const refined=cropped?chromaticNumber(cropped,chromaticCache):null;
        number=original&&refined&&original!==refined?null:original??refined;
        if(preview.visualNumber&&number!==preview.visualNumber)number=null;
+       // Only a validated whole-card recovery may try bounded asymmetric
+       // alignment. Conflicting original/refined evidence stays neutral.
+       if(!number&&!original&&!refined&&preview.recovered&&preview.hasCard){
+         const aligned=recoverAlignedArtwork(a,chromaticCache);
+         if(aligned&&(!preview.visualNumber||aligned.number===preview.visualNumber)){
+           number=aligned.number;crop=aligned.art;
+           console.info('[scan] recovered outline alignment matched artwork');
+         }
+       }
      }
    }
    if(!number||(preview?.visualNumber&&number!==preview.visualNumber))return [];

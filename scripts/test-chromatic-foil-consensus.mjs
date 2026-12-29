@@ -4,7 +4,7 @@ import {performance} from 'node:perf_hooks';
 import {inflateSync} from 'node:zlib';
 import {localArtworkSuggestions} from '../src/services/robustArtworkSuggestions.ts';
 import {descriptor,queryVectors,rankArtwork,numberSuggestions} from '../src/services/robustArtwork.ts';
-import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,cropValidatedArtwork} from '../src/services/chromaticRegionalArtwork.ts';
+import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,recoverAlignedArtwork,cropValidatedArtwork} from '../src/services/chromaticRegionalArtwork.ts';
 import {previewCardBounds} from '../src/utils/scanGeometry.ts';
 const index=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url))).entries;
 const refs=index.map(([n,,b])=>chromaticReference(n,Float32Array.from(Buffer.from(b,'base64'),x=>x/255))).filter(Boolean);
@@ -90,6 +90,38 @@ const marginal=frame((x,y)=>{
 });
 assert.equal(chromaticNumber(marginal,refs),'hBP07-072','unanimous near-margin evidence must remain useful');
 assert.equal(chromaticNumber(marginal,refs.filter(r=>r.number!=='hBP07-072')),null,'near-margin evidence still abstains when true card is withheld');
+// A real official art fixture with a slight asymmetric outline and reflection.
+// Existing strict full-frame matcher abstains. Recovery uses the same unchanged
+// region limits, two small edge alignments, and no contradictory proposals.
+const asymmetric=frame((x,y)=>{
+  const sx=Math.round(x+2-.025*(y-H/2)),sy=y-3;
+  if(sx<0||sx>=W||sy<0||sy>=H)return[32,32,32];
+  const i=(sy*W+sx)*4;
+  const alpha=Math.min(.92,.15+Math.max(0,.35*(1-Math.abs(sx+sy*.7-143)/24))*Math.max(0,sy-40)/90);
+  return [0,1,2].map(c=>raw[i+c]*(1-alpha)+255*alpha);
+});
+assert.equal(chromaticNumber(asymmetric,refs),null,'original full-frame evidence abstains');
+assert.equal(recoverAlignedArtwork(asymmetric,refs)?.number,'hBP07-072');
+assert.equal(recoverAlignedArtwork(asymmetric,refs.filter(r=>r.number!=='hBP07-072')),null,'withheld true number: no alignment guess');
+assert.deepEqual(localArtworkSuggestions(asymmetric,{recovered:true}),localArtworkSuggestions(asymmetric),'no validated geometry cannot opt in to recovered-outline fallback');
+const aligned=localArtworkSuggestions(asymmetric,{hasCard:true,recovered:true});
+assert.equal(aligned.length,1);assert.equal(aligned[0].number,'hBP07-072');
+assert.match(aligned[0].recommendedArtUrl,/hCO03\/hBP07-072_SR.png$/);
+assert.equal(aligned[0].officialArtUrls.length,3);
+assert.equal(aligned[0].quick,undefined);
+// Adversarial gallery-withheld and synthetic non-card controls for new fallback.
+const alignmentCount=process.argv.includes('--extended')?160:24;
+let alignmentCorrect=0;
+for(const entry of selected.slice(0,alignmentCount)){
+  const image=synth(entry),got=recoverAlignedArtwork(image,refs);
+  if(got){assert.equal(got.number,entry[0],'aligned crop must not nominate wrong number');alignmentCorrect++;}
+  assert.equal(recoverAlignedArtwork(image,refs.filter(r=>r.number!==entry[0])),null,'aligned missing true number');
+}
+for(let i=0;i<(process.argv.includes('--extended')?40:12);i++){
+  const image=frame((x,y)=>i%3===0?[rand()*255,rand()*255,rand()*255]:i%3===1?[140+80*Math.sin(x*.2+y*.01+i),90+50*Math.sin(x*.2+y*.01+i),50+20*Math.sin(x*.2+y*.01+i)]:[120,120,120]);
+  assert.equal(recoverAlignedArtwork(image,refs),null,'aligned noncard '+i);
+}
+console.log('Recovered-outline alignment controls:',{alignmentCount,alignmentCorrect,wrong:0,withheldFalse:0,negativeFalse:0});
 const otherRefs=refs.filter(r=>r.number!=='hBP07-072');
 assert.equal(chromaticNumber(offcenter,otherRefs),null);
 assert.equal(chromaticNumber(recovered,otherRefs),null);
