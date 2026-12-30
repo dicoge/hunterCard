@@ -50,12 +50,35 @@ function queries(a:Artwork,fast=false):Float32Array[]{
 export type UpperMatch={number:string;officialArtUrls:string[];recommendedArtUrl?:string;distance:number;gap:number};
 export function matchUpperArtwork(a:Artwork,refs:UpperReference[],fast=false):UpperMatch|null{
  const q=queries(a,fast);if(!q.length)return null;
- const ranked=refs.map(ref=>{let best=Infinity;for(const v of q){let sum=0;for(let i=0;i<D;i++){sum+=Math.abs(v[i]-ref.vector[i]);if(sum>=best*D)break;}best=Math.min(best,sum/D);}return{ref,d:best};}).sort((a,b)=>a.d-b.d);
- const first=ranked[0],peer=ranked.find(x=>x.ref.number!==first?.ref.number);
+ // Exact branch-and-bound: a partial sum of absolute differences is a
+ // lower bound. Once two distinct numbers have exact distances, a later
+ // reference cannot affect either winner if its lower bound reaches the
+ // current second distance. No approximate nearest-neighbour index or
+ // changed acceptance threshold. Equal distances preserve input order.
+ type Scored={ref:UpperReference;d:number};
+ const distance=(ref:UpperReference,limit=Infinity):number=>{
+   let best=limit;
+   for(const v of q){let sum=0;for(let i=0;i<D;i++){sum+=Math.abs(v[i]-ref.vector[i]);if(sum>=best*D)break;}best=Math.min(best,sum/D);}
+   return best;
+ };
+ let first:Scored|undefined,peer:Scored|undefined;
+ for(const ref of refs){
+   const bound=peer?.d??Infinity,d=distance(ref,bound);
+   if(d>=bound)continue; // cannot replace an earlier equally close reference
+   const here={ref,d};
+   if(!first){first=here;continue;}
+   if(ref.number===first.ref.number){if(d<first.d)first=here;continue;}
+   if(d<first.d){peer=first;first=here;}
+   else if(!peer||d<peer.d)peer=here;
+ }
  // A single close template is insufficient. A strong absolute match AND a
  // wide separation against every other number are both required.
  if(!first||!peer||first.d>.225||peer.d-first.d<.095)return null;
- const siblings=ranked.filter(x=>x.ref.number===first.ref.number&&x.ref.id.startsWith('official:'));
+ // Compute exact distances for every official sibling of the winning number
+ // (not the bounded values above). This preserves URL order, the complete
+ // gallery gate, and the original exact-print separation checks.
+ const number=first.ref.number;
+ const siblings=refs.filter(ref=>ref.number===number&&ref.id.startsWith('official:')).map(ref=>({ref,d:distance(ref)})).sort((a,b)=>a.d-b.d);
  const urls=siblings.map(x=>x.ref.id.slice(9));
  const rec=siblings.length>=2&&siblings[0].d<=.225&&siblings[1].d-siblings[0].d>=.105&&siblings[0].d<=first.d+.015?siblings[0].ref.id.slice(9):undefined;
  return{number:first.ref.number,officialArtUrls:urls,...(rec?{recommendedArtUrl:rec}:{}),distance:first.d,gap:peer.d-first.d};

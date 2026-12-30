@@ -692,6 +692,9 @@ jobs:
       - name: Verify upper-art recovery and withheld catalogue negatives
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-upper-artwork.mjs
 
+      - name: Verify exact equivalence of bounded upper-art ranking (no threshold change)
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/qa-upper-equivalence.mjs
+
       - name: Verify same-frame cloud full image and padded crop are encoded lazily
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-scan-snapshot.mjs
 
