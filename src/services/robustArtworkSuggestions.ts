@@ -4,6 +4,7 @@ import {descriptor,queryVectors,rankArtwork,numberSuggestions,exactRecommendatio
 // asset and replace cache only after manifest integrity checks.
 import indexJson from '../../data/local-art-robust-index.json';
 import {regionalNumber,regionalReference,type RegionalReference} from './regionalArtwork';
+import {matchUpperArtwork,upperReference,type UpperReference} from './upperArtwork';
 import {chromaticNumber,chromaticReference,chromaticPrintingSuggestion,recoverAlignedArtwork,cropValidatedArtwork,type ArtworkBounds,type ChromaticReference} from './chromaticRegionalArtwork';
 import type {ArtworkIndex as Index} from './artworkIndexContract';
 import {createArtworkIndexRefresh} from './artworkIndexRefresh';
@@ -17,12 +18,13 @@ function decode(s:string):Uint8Array{
 let cached:Reference[]|null=null;
 let regionalCache:RegionalReference[]|null=null;
 let chromaticCache:ChromaticReference[]|null=null;
+let upperCache:UpperReference[]|null=null;
 let activeIndex=indexJson as Index;
 let activeSha:string|null=null;
 const platform=artworkIndexPlatform();
 export function applyArtworkIndex(index:Index,sha:string):void{
  if(activeSha===sha)return;
- activeIndex=index;activeSha=sha;cached=null;regionalCache=null;chromaticCache=null;
+ activeIndex=index;activeSha=sha;cached=null;regionalCache=null;chromaticCache=null;upperCache=null;
 }
 const loader=platform?createArtworkIndexRefresh(platform,applyArtworkIndex,Date.now,indexJson.entries.length):null;
 /** Warm the public index asynchronously; never wait for network to scan. */
@@ -57,7 +59,7 @@ function prepareChromatic(i:Index):ChromaticReference[]{
  return out;
 }
 export type LocalArtworkSuggestion={number:string;officialArtUrls:string[];recommendedArtUrl?:string;quick?:boolean};
-export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string;recovered?:true};
+export type PreviewArtworkGeometry={hasCard?:true;bounds?:ArtworkBounds;visualNumber?:string;recovered?:true;manualCapture?:true};
 // A known local card number is independent evidence. For live frames with
 // validated geometry/visual identity, compare EVERY distinct official sibling
 // even if global descriptor matches the number but cannot separate its prints.
@@ -77,6 +79,14 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
  const ranked=rankArtwork(q,cached);
  const matches=numberSuggestions(ranked);
  if(!matches.length){
+   // Bottom occlusion or reflected text can make the luminance-only regional
+   // matcher agree on an unrelated card. Try a strictly separated upper-art
+   // colour/shape result first, with independently validated live geometry.
+   if(preview?.hasCard===true||preview?.visualNumber||preview?.manualCapture===true){
+     upperCache??=activeIndex.entries.map(([n,id,b])=>upperReference(n,id,Float32Array.from(decode(b),v=>v/255))).filter((r):r is UpperReference=>!!r);
+     const upper=matchUpperArtwork(a,upperCache);
+     if(upper&&(!preview.visualNumber||upper.number===preview.visualNumber))return [{number:upper.number,officialArtUrls:upper.officialArtUrls,recommendedArtUrl:upper.recommendedArtUrl}];
+   }
    regionalCache??=prepareRegional(activeIndex);
    let number=regionalNumber(a,regionalCache);
    if(preview?.visualNumber&&number!==preview.visualNumber)number=null;
@@ -147,5 +157,11 @@ export function previewArtworkNumber(a:Artwork):string|null{
     if(top.distance<=.031&&other&&other.distance-top.distance>=.018)return top.ref.number;
   }
   chromaticCache??=prepareChromatic(activeIndex);
-  return chromaticNumber(a,chromaticCache);
+  const chromatic=chromaticNumber(a,chromaticCache);
+  if(chromatic)return chromatic;
+  // Geometry may never stabilize when the lower card edge is obscured. A
+  // bounded upper-art probe can trigger only on two stable successive matches
+  // in ScanScreen. Never use this preview to directly add a card.
+  upperCache??=activeIndex.entries.map(([n,id,b])=>upperReference(n,id,Float32Array.from(decode(b),v=>v/255))).filter((r):r is UpperReference=>!!r);
+  return matchUpperArtwork(a,upperCache,true)?.number??null;
 }

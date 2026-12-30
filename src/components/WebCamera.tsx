@@ -6,9 +6,10 @@
 import React, { useState, useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from '../i18n';
+import {takeWebScanSnapshot,type SourceRect,type WebSnapshot} from '../services/webScanSnapshot';
 
 export interface WebCameraHandle {
-  takePictureAsync: (options?: { quality?: number; crop?: {x:number;y:number;width:number;height:number}; maxDimension?:number }) => Promise<{ uri: string } | null>;
+  takePictureAsync: (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect; guideCrop?: SourceRect }) => Promise<WebSnapshot | null>;
   retry: () => void;
   stop: () => void;
 }
@@ -103,9 +104,10 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
   }, [props.facing, retryCount]);
 
   useImperativeHandle(ref, () => ({
-    takePictureAsync: async (options?: { quality?: number; crop?: {x:number;y:number;width:number;height:number}; maxDimension?:number }) => {
+    takePictureAsync: async (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect; guideCrop?: SourceRect }) => {
       const video = videoRef.current;
       if (!video || !video.videoWidth) return null;
+      if(options?.cloudCrop&&props.facing!=='front')return takeWebScanSnapshot(video,options);
 
       const canvas = document.createElement('canvas');
       const crop = options?.crop ?? {x:0,y:0,width:video.videoWidth,height:video.videoHeight};
