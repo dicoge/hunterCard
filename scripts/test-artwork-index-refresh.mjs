@@ -216,3 +216,39 @@ for(const [,id,b64] of sorazRefs.filter(r=>sorazExpected.some(name=>r[1].endsWit
 }
 if(completeSoraz)assert.ok(sourceExact>=4);
 console.log('Source-grid synthetic hBP05-080 regression:',{sourceExact,sourceNeutral,wrong:0},'(not physical camera accuracy)');
+
+// Cold bundle equality: the manifest-serialized digest, not raw source bytes,
+// determines whether a redundant public asset download/reinstall is needed.
+{
+ const makeSeedPlatform=(manifestPayload,indexPayload,hash=sha)=>{
+  const calls=[];
+  return {calls,platform:{origin:'https://holohunter.dicoge.com',sha256:hash,fetch:async(url,opts)=>{
+   calls.push({url,method:opts.method});return {ok:true,status:200,url,headers:{get:key=>key==='content-type'?'application/json':null},
+    text:async()=>url.endsWith('/manifest.json')?manifestPayload:indexPayload};
+  }}};
+ };
+ const seed=JSON.parse(artText),equal=makeSeedPlatform(manifestText,artText),seeds=[],installs=[];
+ const loader=createArtworkIndexRefresh(equal.platform,(idx,digest)=>installs.push(digest),()=>clock,seed.entries.length,{index:seed,onDigest:d=>seeds.push(d)});
+ assert.deepEqual(await Promise.all([loader.refresh(),loader.refresh()]),['unchanged','unchanged']);
+ assert.equal(equal.calls.length,1,'same canonical digest only downloads manifest, not bundled index');
+ assert.equal(installs.length,0,'unchanged index does not clear warmed matcher caches');
+ assert.deepEqual(seeds,[manifest.asset.sha256]);
+ assert.equal(await loader.refresh(true),'unchanged');assert.equal(equal.calls.length,2);
+ // Same byte size is not sufficient: change one valid grid character.
+ const altered=structuredClone(seed);altered.entries[0][2]=(altered.entries[0][2][0]==='A'?'B':'A')+altered.entries[0][2].slice(1);
+ const alteredText=JSON.stringify(altered);
+ assert.equal(Buffer.byteLength(alteredText),Buffer.byteLength(artText));
+ const alteredHash=await sha(alteredText);
+ const alteredManifest=structuredClone(release.manifest);
+ const asset=alteredManifest.assets.artworkIndexExpanded??alteredManifest.assets.artworkIndex;
+ asset.path=asset.path.replace(asset.sha256,alteredHash);asset.sha256=alteredHash;
+ const different=makeSeedPlatform(JSON.stringify(alteredManifest),alteredText),differentInstalls=[];
+ const updated=createArtworkIndexRefresh(different.platform,(idx,digest)=>differentInstalls.push({idx,digest}),()=>clock,seed.entries.length,{index:seed,onDigest:()=>assert.fail('different digest seeded')});
+ assert.equal(await updated.refresh(),'updated');assert.equal(different.calls.length,2);
+ assert.equal(differentInstalls[0].digest,alteredHash);assert.deepEqual(differentInstalls[0].idx,altered);
+ // If the local fingerprint operation fails, the original verified path still works.
+ let hashes=0;const uncertain=makeSeedPlatform(manifestText,artText,async t=>{if(++hashes===1)throw Error('digest unavailable');return sha(t)}),uncertainInstalls=[];
+ const fallback=createArtworkIndexRefresh(uncertain.platform,(idx,d)=>uncertainInstalls.push(d),()=>clock,seed.entries.length,{index:seed});
+ assert.equal(await fallback.refresh(),'updated');assert.equal(uncertain.calls.length,2);assert.deepEqual(uncertainInstalls,[manifest.asset.sha256]);
+ console.log('Cold bundle exact digest: one manifest GET / no reinstall; same-size different digest and failed local digest use verified fetch: PASS');
+}

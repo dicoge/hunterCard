@@ -26,7 +26,9 @@ export function applyArtworkIndex(index:Index,sha:string):void{
  if(activeSha===sha)return;
  activeIndex=index;activeSha=sha;cached=null;regionalCache=null;chromaticCache=null;upperCache=null;
 }
-const loader=platform?createArtworkIndexRefresh(platform,applyArtworkIndex,Date.now,indexJson.entries.length):null;
+const loader=platform?createArtworkIndexRefresh(platform,applyArtworkIndex,Date.now,indexJson.entries.length,{
+ index:indexJson as Index,onDigest:sha=>{if(activeIndex===indexJson&&activeSha===null)activeSha=sha;},
+}):null;
 /** Warm the public index asynchronously; never wait for network to scan. */
 export function refreshArtworkIndex(force=false):void{void loader?.refresh(force)}
 function prepare(i:Index):Reference[]{
