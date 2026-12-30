@@ -12,6 +12,12 @@ const puppeteer=require('puppeteer');
 const {inflateSync}=require('node:zlib');
 const {PNG}=require('pngjs');
 const ROOT=path.resolve(__dirname,'../dist');
+const catalogRows=Object.values(JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/database.json'),'utf8')).cards);
+const officialRefs=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/local-art-robust-index.json'),'utf8')).entries;
+const hsdSources=new Set(catalogRows.filter(c=>c.cardNumber==='hSD06-005').map(c=>c.officialImage));
+const hsdComplete=hsdSources.size===5&&[...hsdSources].every(url=>officialRefs.some(([n,id])=>n==='hSD06-005'&&id==='official:'+url));
+const hsdAltArt='/wp-content/images/cardlist/hPR/hSD06-005_P_02.png';
+
 const fixture=(name)=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures',name),'utf8'));
 const publicImages=new Map();
 function register(file,f,rgbaZlib=f.rgbaZlib){
@@ -79,7 +85,10 @@ let page;try{
   setInterval(draw,70);
   window.__hhQaCard=async(uri,options={})=>{if(!uri){state.img=null;draw();return null}const img=new Image();img.src=uri;await img.decode();const video=document.querySelector('video'),f=document.querySelector('[data-testid="scan-frame"]');if(!video||!f)throw Error('camera or frame missing');const v=video.getBoundingClientRect(),r=f.getBoundingClientRect(),scale=Math.max(v.width/canvas.width,v.height/canvas.height),offx=(v.width-canvas.width*scale)/2,offy=(v.height-canvas.height*scale)/2;const box={x:(r.left-v.left-offx)/scale,y:(r.top-v.top-offy)/scale,w:r.width/scale,h:r.height/scale};const w=box.w*(options.scale||.96),h=w*img.height/img.width;state.box={x:box.x+(box.w-w)/2+box.w*(options.dx||0),y:box.y+(box.h-h)/2+box.h*(options.dy||0),w,h};state.img=img;state.exposure=options.exposure||[1];state.background=options.background||'#282828';state.noBorder=!!options.noBorder;state.step=0;draw();return{v:{x:v.x,y:v.y,w:v.width,h:v.height},r:{x:r.x,y:r.y,w:r.width,h:r.height},box:state.box}};
  });
- const sends=[],scanMessages=[],cloudBodies=[];page.on('console',m=>{if(m.text().includes('stable local artwork preview triggered capture'))scanMessages.push(m.text())});page.on('request',r=>{if(r.url().includes('/api/recognize-card'))sends.push(r.url())});await page.setRequestInterception(true);page.on('request',r=>{if(process.argv.includes('--cloud-snapshot')&&r.url().includes('/api/recognize-card')){
+ const sends=[],scanMessages=[],cloudBodies=[],artRequests=[];page.on('console',m=>{if(m.text().includes('stable local artwork preview triggered capture'))scanMessages.push(m.text())});page.on('request',r=>{if(r.url().includes('/api/recognize-card'))sends.push(r.url());try{
+ const u=new URL(r.url()),p=u.origin==='https://hololive-official-cardgame.com'?u.pathname:u.origin===origin&&u.pathname==='/api/image'?u.searchParams.get('officialPath'):null;
+ if(p?.startsWith('/wp-content/images/cardlist/'))artRequests.push(p);
+ }catch{/* no reference request */}});await page.setRequestInterception(true);page.on('request',r=>{if(process.argv.includes('--cloud-snapshot')&&r.url().includes('/api/recognize-card')){
   cloudBodies.push(JSON.parse(r.postData()));r.respond({status:404,contentType:'application/json',body:JSON.stringify({success:false,match:{status:'no_match',printingResolved:false,reason:'no_evidence',evidence:[],alternatives:[]}})});
  }else if(r.url().startsWith(origin)||r.url().startsWith('blob:')||r.url().startsWith('data:'))r.continue();else r.abort()});
  const clickText=async(text)=>page.evaluate(t=>{const b=[...document.querySelectorAll('button,[role="button"]')].find(e=>e.textContent.trim().replace(/\s+/g,' ').includes(t));if(!b)throw Error('no control '+t+' visible controls '+[...document.querySelectorAll('button,[role=button]')].slice(0,30).map(x=>x.textContent.trim()).join('|'));b.click()},text);
@@ -95,14 +104,23 @@ let page;try{
  // An exact, source-backed suggested version may be previewed directly, but
  // incomplete/same-art printing groups must retain the explicit picker.
  const resultSelector='[data-testid="scan-match-best"],[data-testid="scan-match-suggestions"],[data-testid="scan-match-pick"]';
- const verifyResult=async(n,label,{mustPick=false}={})=>{
+ const verifyResult=async(n,label,{mustPick=false,expectedArtPath,requestStart=0}={})=>{
    await page.waitForSelector(resultSelector,{timeout:20000});
    const best=await page.$('[data-testid="scan-match-best"]');
    if(best){
      assert.ok(!mustPick,'ambiguous exact printing must retain picker: '+n);
-     assert.ok(label.startsWith(' · ')&&!label.includes('尚無交易'),'direct preview cannot prove special edition label '+label);
+     assert.ok(label.startsWith(' · ')&&(!label.includes('尚無交易')||expectedArtPath),'direct preview cannot prove special edition label '+label);
      const t=await page.$eval('[data-testid="scan-match-best"]',e=>e.textContent.replace(/\s+/g,' '));
-     assert.ok(t.includes(n+label),'wrong suggested printing: '+t);
+     const identityLabel=expectedArtPath?label.replace(' 尚無交易',''):label;
+     assert.ok(t.includes(n+identityLabel),'wrong suggested printing: '+t);
+     if(expectedArtPath){
+       // The two P promo versions have the same card number/rarity. Verify
+       // the actual reference requested by the direct preview, not only its label.
+       await wait(400);
+       const urls=artRequests.slice(requestStart);
+       assert.ok(urls.includes(expectedArtPath),'direct preview must use exact official P_02 art: '+urls.join('|'));
+       assert.ok(!urls.some(u=>u.includes('/hSD06-005')&&u!==expectedArtPath),'direct preview requested a sibling instead of P_02: '+urls.join('|'));
+     }
      assert.ok(await page.$('[data-testid="scan-suggested-art"]'),'suggested exact picture required');
      assert.ok(t.includes('建議版本')&&!t.includes('尚無交易')&&!/[¥￥]/.test(t),'suggested print must be labelled and not quoted: '+t);
      return 'direct';
@@ -253,10 +271,12 @@ let page;try{
      await page.evaluate(()=>window.__hhQaCard(null));await wait(500);
      await verifyCollapsed(i);
      const [file,n,label]=cards[i];
+     const requestStart=artRequests.length;
      await page.evaluate(u=>window.__hhQaCard(u),origin+'/qa-card/'+file);await wait(500);
      await hit('scan-primary-action');
      await page.click('[data-testid="scan-primary-action"]');
-     const kind=await verifyResult(n,label,{mustPick:n==='hSD06-005'});
+     const exactAlt=file==='hSD06-005_P_02.png'&&hsdComplete;
+     const kind=await verifyResult(n,label,{mustPick:n==='hSD06-005'&&!exactAlt,expectedArtPath:exactAlt?hsdAltArt:undefined,requestStart});
      assert.equal(await badgeCount(),i,'nothing added before explicit confirmation');
      await confirmResult(kind,n,label);
      await page.evaluate(()=>window.__hhQaCard(null));await wait(400);
@@ -336,13 +356,15 @@ let page;try{
  const cards=[['hBP10-036_P.png','hBP10-036',' · P'],['hSD06-005_P_02.png','hSD06-005',' · P 尚無交易'],['hBP10-001_OSR-official-fixture.png','hBP10-001',' · OSR'],['hSD06-005_P.png','hSD06-005','ベーシックPRパック'],['hEB01-014_SR-official-synthetic-glare.png','hEB01-014',' · SR']];
  for(let i=0;i<cards.length;i++){
   const [file,n,label]=cards[i];
+  const requestStart=artRequests.length;
   await page.evaluate(()=>window.__hhQaCard(null));await wait(1100);let started=Date.now();
   console.log('draw',i+1,n,await page.evaluate(uri=>window.__hhQaCard(uri),origin+'/qa-card/'+file));
   try{await page.waitForSelector('[data-testid="scan-match-suggestions"],[data-testid="scan-match-pick"],[data-testid="scan-match-add"],[data-testid="scan-match-none"],[data-testid="scan-service-failure"]',{timeout:13000});}
   catch(e){console.log('timeout page text',await page.evaluate(()=>document.body.innerText.slice(-1300)));throw e}
   let body=await page.evaluate(()=>document.body.innerText);
   console.log('candidate after',Date.now()-started,'ms',body.slice(-800));
-  const kind=await verifyResult(n,label,{mustPick:n==='hSD06-005'});
+  const exactAlt=file==='hSD06-005_P_02.png'&&hsdComplete;
+     const kind=await verifyResult(n,label,{mustPick:n==='hSD06-005'&&!exactAlt,expectedArtPath:exactAlt?hsdAltArt:undefined,requestStart});
   assert.equal(await badgeCount(),i,'nothing added before explicit confirmation');
   await confirmResult(kind,n,label);
   await waitCount(i+1);
