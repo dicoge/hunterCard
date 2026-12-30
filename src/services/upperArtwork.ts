@@ -31,7 +31,7 @@ function queries(a:Artwork,fast=false):Float32Array[]{
   for(let c=0;c<3;c++)integral[v+c]=p[k+c]/255+integral[above+c]+integral[left+c]-integral[diag+c];
  }
  const out:Float32Array[]=[];
- for(const inv of [false,true])for(const xs of [.9,1,1.1])for(const ys of [.84,.92,1,1.08])for(const dx of (fast?[0]:[-.035,0,.035]))for(const dy of [-.035,0,.035]){
+ for(const inv of [false,true])for(const xs of [.9,1,1.1])for(const ys of [.76,.84,.92,1,1.08])for(const dx of (fast?[0]:[-.035,0,.035]))for(const dy of [-.035,0,.035]){
   const x0=(.04+.92/12)*xs+(.5-.5*xs)+dx,x1=(.04+.92*11/12)*xs+(.5-.5*xs)+dx;
   const y0=(.04+.92/16)*ys+dy,y1=(.04+.92*8/16)*ys+dy;
   if(x0<0||y0<0||x1>1||y1>1)continue;
