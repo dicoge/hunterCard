@@ -95,6 +95,8 @@ jobs:
       - name: Merge official catalog into database
         run: node scripts/sync-official-catalog-to-database.mjs
 
+      # Refresh up to 138 verified source URLs (2-worker pacing/backoff is
+      # enforced by the script), prioritizing new and incomplete sibling art.
       # Visual reference data is optional and bounded. Always publish/translate
       # the card rows even when a publisher image or local image decoder is down.
       - name: Refresh bounded public artwork references
@@ -112,12 +114,12 @@ jobs:
             echo "::warning::Artwork selection self-test failed; leaving previous public index untouched."
             exit 0
           fi
-          python scripts/refresh-local-art-grids.py --auto --limit 12 --output "$stage" --queue-output "$queue" || echo "::warning::Some artwork sources unavailable; preserving partial verified batch."
+          python scripts/refresh-local-art-grids.py --auto --limit 138 --output "$stage" --queue-output "$queue" || echo "::warning::Some artwork sources unavailable; preserving partial verified batch."
           if [ -f "$stage" ]; then
             cp data/official-art-grid-sample.json "$RUNNER_TEMP/old-art-grids.json"
             cp data/local-art-robust-index.json "$RUNNER_TEMP/old-art-index.json"
             cp "$stage" data/official-art-grid-sample.json
-            if python scripts/generate-local-art-robust-index.py; then
+            if python scripts/generate-local-art-robust-index.py && python scripts/audit-artwork-coverage.py; then
               if [ -f "$queue" ]; then cp "$queue" data/official-art-grid-queue.json; fi
             else
               cp "$RUNNER_TEMP/old-art-grids.json" data/official-art-grid-sample.json

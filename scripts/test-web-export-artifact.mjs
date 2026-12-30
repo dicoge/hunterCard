@@ -49,6 +49,8 @@ const SERIES_NAMES = path.join(repoRoot, 'data', 'series-names.json');
 // The client's own wire contract (pure TS, no relative imports; run with
 // --experimental-strip-types, see package.json test:web-export-artifact).
 const catalogContract = await import('../src/services/catalog/catalogContract.ts');
+const LEGACY_ART_NUMBER=/^h[A-Z]{1,3}\d{2}-\d{3}$/;
+const ART_NUMBER=/^h(?:[A-Z]{1,3}\d{2,3}|PR)-\d{3}$/;
 
 let failures = 0;
 function fail(msg) { failures += 1; console.error(`  ✗ ${msg}`); }
@@ -241,13 +243,27 @@ function auditNativeCatalog(label) {
   // copy-assets.js ran after fix-html.js: the catalog directory must be exactly
   // what fix-html.js published — manifest + the two named assets, no temp files.
   const rawManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
-  const artRef=rawManifest.assets.artworkIndex;
-  const expectedV1 = [path.posix.basename(m.assets.database.path), path.posix.basename(m.assets.seriesNames.path), ...(artRef?[path.posix.basename(artRef.path)]:[])].sort();
-  if(artRef){
-    const artText=fs.readFileSync(path.join(distDir,artRef.path.slice(1)),'utf8');
-    eq(Buffer.byteLength(artText,'utf8'),artRef.bytes,`${label}: public artwork index byte count verified`);
-    eq(crypto.createHash('sha256').update(artText,'utf8').digest('hex'),artRef.sha256,`${label}: public artwork index hash verified`);
+  const artRef=rawManifest.assets.artworkIndex, expandedRef=rawManifest.assets.artworkIndexExpanded;
+  const bundled=JSON.parse(fs.readFileSync(path.join(repoRoot,'data','local-art-robust-index.json'),'utf8'));
+  const canonical=JSON.parse(fs.readFileSync(CANONICAL_DB,'utf8')).cards;
+  const numbers=new Set(Object.values(canonical).map(c=>c.cardNumber));
+  const sources=new Set(Object.values(canonical).filter(c=>c.officialImage).map(c=>c.cardNumber+'|'+c.officialImage));
+  const active=bundled.entries.filter(([n,id])=>numbers.has(n)&&(!id.startsWith('official:')||sources.has(n+'|'+id.slice(9))));
+  const legacy=active.filter(([n])=>LEGACY_ART_NUMBER.test(n));
+  const expectedV1 = [path.posix.basename(m.assets.database.path), path.posix.basename(m.assets.seriesNames.path)];
+  eq(!!artRef,legacy.length>0,`${label}: legacy artwork asset required when bundled legacy rows exist`);
+  eq(!!expandedRef,active.length!==legacy.length,`${label}: expanded artwork asset required when bundled no-set/three-digit refs exist`);
+  for(const [name,ref,expected,numberPattern] of [['legacy',artRef,legacy,LEGACY_ART_NUMBER],['expanded',expandedRef,active,ART_NUMBER]]){
+    if(!ref)continue;
+    expectedV1.push(path.posix.basename(ref.path));
+    const artText=fs.readFileSync(path.join(distDir,ref.path.slice(1)),'utf8');
+    eq(Buffer.byteLength(artText,'utf8'),ref.bytes,`${label}: ${name} artwork index byte count verified`);
+    eq(crypto.createHash('sha256').update(artText,'utf8').digest('hex'),ref.sha256,`${label}: ${name} artwork index hash verified`);
+    const parsed=JSON.parse(artText);
+    eq(parsed.entries.every(([number])=>numberPattern.test(number)),true,`${label}: ${name} index satisfies reader number shape`);
+    eq(JSON.stringify(parsed.entries)===JSON.stringify(expected),true,`${label}: ${name} artwork index preserves every current canonical reference`);
   }
+  expectedV1.sort();
   eq(JSON.stringify(fs.readdirSync(path.join(catalogDir, 'v1')).sort()), JSON.stringify(expectedV1), `${label}: copy-assets left dist/data/catalog/v1 intact (exactly the referenced assets)`);
   eq(JSON.stringify(fs.readdirSync(catalogDir).sort()), JSON.stringify(['manifest.json', 'v1']), `${label}: dist/data/catalog holds only manifest.json + v1 (no temp files)`);
 }

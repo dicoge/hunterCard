@@ -1,8 +1,8 @@
-"""Incrementally stage one official art grid per *missing card number*.
+"""Incrementally stage bounded official art grids, including exact-print siblings.
 
 Bounded maintenance (manual or explicitly enabled in official sync). Reads existing index,
 DB, and prior source-grid manifest. Fetches only declared official publisher URL
-for canonical catalog rows, 2 workers, up to 138 groups per run, no redirects,
+for canonical catalog rows, 2 workers, up to 138 images per run, no redirects,
 3 MiB response max, 12 s socket timeout. One unexpected access/parse error stops
 new requests. Outputs staged JSON after each successful pair; no repository
 source/manifest writes unless operator explicitly merges the staged file.
@@ -18,10 +18,13 @@ p.add_argument('--dry-run',action='store_true',help='list selected URLs, no netw
 p.add_argument('--auto',action='store_true',help='prioritize newly added canonical official printings, then missing card numbers; bounded batch')
 p.add_argument('--queue-output',type=pathlib.Path,help='stage remaining new-print URL queue; auto only')
 p.add_argument('--exact-source',action='append',default=[],help='prioritize an exact canonical official image URL, bounded by --limit')
+p.add_argument('--catalog-baseline',type=pathlib.Path,help='exact baseline catalog JSON for archive checkouts without Git; --auto only')
 p.add_argument('--resume',type=pathlib.Path,help='previous staged manifest, preserves successful rows')
 args=p.parse_args()
 existing=ROOT/'data/official-art-grid-sample.json'
 queue_path=ROOT/'data/official-art-grid-queue.json'
+if args.catalog_baseline and not args.auto:
+    p.error('--catalog-baseline requires --auto')
 if args.queue_output and (not args.auto or args.queue_output.resolve()==queue_path.resolve()):
     p.error('--queue-output requires --auto and a staged destination')
 if args.output.resolve()==existing.resolve():
@@ -71,28 +74,33 @@ print(f'{len(all_numbers)} catalog numbers; {len(all_numbers&known)} covered; {l
 selected=[]
 retry={}
 now=int(time.time())
-seen_sources={r['source'] for r in staged}
+pending_before=json.loads(queue_path.read_text()) if queue_path.exists() else {'version':1,'pending':[]}
+if pending_before.get('version')!=1 or not isinstance(pending_before.get('pending'),list) or len(pending_before['pending'])>8000:
+    raise ValueError('invalid artwork queue')
+host_not_before=pending_before.get('hostNotBefore',0)
+if type(host_not_before) is not int or host_not_before<0:raise ValueError('invalid official image host backoff')
+seen_sources={(r['number'].lower(),r['source']) for r in staged}
+canonical_pairs={(n,c['officialImage']) for n,rows in groups.items() for _,c in rows}
+print(f'{len(canonical_pairs)} exact official (number, URL) pairs; {len(canonical_pairs & seen_sources)} covered; {len(canonical_pairs-seen_sources)} missing',flush=True)
 def add_source(n,source):
-    if source in seen_sources or len(selected)>=args.limit or retry.get(source,{}).get('notBefore',0)>now:return
+    if host_not_before>now or (n,source) in seen_sources or len(selected)>=args.limit or retry.get(source,{}).get('notBefore',0)>now:return
     rows=[(i,c) for i,c in groups[n] if c['officialImage']==source]
     if not rows:return
-    seen_sources.add(source)
+    seen_sources.add((n,source))
     selected.append(dict(number=rows[0][1]['cardNumber'],source=source,ids=sorted(i for i,_ in rows)))
 pending_new=[]
+requested_sources=[]
 for source in args.exact_source:
     candidates=[n for n,rows in groups.items() if any(c['officialImage']==source for _,c in rows)]
     if len(candidates)!=1: raise ValueError('exact source is not an unambiguous canonical official URL: '+source)
-    add_source(candidates[0],source)
+    requested_sources.append((candidates[0],source))
 if args.auto:
     # The workflow checks out main then modifies the canonical JSON in place.
     # Any newly introduced official image is highest priority, including a
     # new SR/P/UR of an already indexed number. Never inherit a sibling grid.
-    base=json.loads(subprocess.check_output(['git','show','HEAD:data/database.json'],cwd=ROOT,text=True))['cards']
+    base=json.loads(args.catalog_baseline.read_text() if args.catalog_baseline else subprocess.check_output(['git','show','HEAD:data/database.json'],cwd=ROOT,text=True))['cards']
     prior={(c.get('cardNumber','').lower(),c.get('officialImage')) for c in base.values()}
     new_sources=sorted({(n,c['officialImage']) for n,rows in groups.items() for _,c in rows if (n,c['officialImage']) not in prior})
-    pending_before=json.loads(queue_path.read_text()) if queue_path.exists() else {'version':1,'pending':[]}
-    if pending_before.get('version')!=1 or not isinstance(pending_before.get('pending'),list) or len(pending_before['pending'])>8000:
-        raise ValueError('invalid artwork queue')
     canonical_sources={c['officialImage'] for rows in groups.values() for _,c in rows}
     backoff=pending_before.get('retry',[])
     if not isinstance(backoff,list) or len(backoff)>8000:raise ValueError('invalid artwork retry queue')
@@ -113,7 +121,10 @@ if args.auto:
             pending_new.append((n,source));known_pending.add(source)
     # FIFO ensures a large new expansion still receives every exact official
     # art eventually, even after its catalogue rows are merged to main.
+    for n,source in requested_sources:add_source(n,source)
     for n,source in pending_new:add_source(n,source)
+else:
+    for n,source in requested_sources:add_source(n,source)
 for n in missing:
     if n not in groups:
         print('SKIP no canonical official URL:',n,flush=True);continue
@@ -127,9 +138,17 @@ for n in missing:
 if args.auto and len(selected)<args.limit:
     # Leftovers from an earlier bounded run are picked up even when the next
     # official catalog snapshot has no new cards. Newer products first.
-    for n in sorted(groups,key=lambda n:(not n.startswith('hbp10-'),n)):
+    # Finish incomplete sibling sets first. A small exact-print group can now
+    # reach full coverage instead of spending months adding one art per number.
+    def group_order(n):
+        sources={c['officialImage'] for _,c in groups[n]}
+        remaining=sum((n,source) not in seen_sources for source in sources)
+        return (not n.startswith('hbp10-'),remaining,n)
+    for n in sorted(groups,key=group_order):
         for source in sorted({c['officialImage'] for _,c in groups[n]}):add_source(n,source)
         if len(selected)>=args.limit:break
+if host_not_before>now:
+    print(f'Official image host is in backoff until Unix {host_not_before}; zero requests.',flush=True)
 if args.dry_run:
     print(json.dumps(selected,indent=2));sys.exit(0)
 def download(ref):
@@ -155,11 +174,11 @@ def stage():
     tmp.write_text(json.dumps(staged,indent=2)+'\n')
     tmp.replace(args.output)
     if args.queue_output:
-        completed={r['source'] for r in staged}
-        pending=[{'number':groups[n][0][1]['cardNumber'],'source':source} for n,source in pending_new if source not in completed]
+        completed={(r['number'].lower(),r['source']) for r in staged}
+        pending=[{'number':groups[n][0][1]['cardNumber'],'source':source} for n,source in pending_new if (n,source) not in completed]
         args.queue_output.parent.mkdir(parents=True,exist_ok=True)
         queue_tmp=args.queue_output.with_suffix('.tmp')
-        queue_tmp.write_text(json.dumps({'version':1,'pending':pending,'retry':[{'source':source,**meta} for source,meta in sorted(retry.items()) if source not in completed]},separators=(',',':'))+'\n')
+        queue_tmp.write_text(json.dumps({'version':1,'pending':pending,**({'hostNotBefore':host_not_before} if host_not_before>now else {}),'retry':[{'source':source,**meta} for source,meta in sorted(retry.items()) if not any(s==source for _,s in completed)]},separators=(',',':'))+'\n')
         queue_tmp.replace(args.queue_output)
 stage()
 ok=0; total_bytes=0; failure=None
@@ -176,11 +195,17 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
                 if args.auto:
                     attempts=min(12,retry.get(ref['source'],{}).get('attempts',0)+1)
                     delay=min(7*86400,86400*(2**min(attempts,3)))
-                    if isinstance(e,urllib.error.HTTPError) and e.code in (403,429):delay=7*86400
+                    if isinstance(e,urllib.error.HTTPError) and e.code in (401,403,429,451):
+                        delay=7*86400
+                        # Respect publisher-wide refusals/rate limits across subsequent runs,
+                        # not only this URL. Longer numeric Retry-After is honored.
+                        after=e.headers.get('Retry-After','') if e.headers else ''
+                        if after.isdigit():delay=max(delay,int(after))
+                        host_not_before=int(time.time())+delay
                     retry[ref['source']]={'attempts':attempts,'notBefore':int(time.time())+delay}
                 print('STOP',ref['number'],e,flush=True)
         stage()
         if failure:break
         time.sleep(.85)
-print(f'Staged {ok}/{len(selected)} missing number refs, transferred {total_bytes} bytes; output {args.output}',flush=True)
+print(f'Staged {ok}/{len(selected)} exact official image refs, transferred {total_bytes} bytes; output {args.output}',flush=True)
 if failure: sys.exit(2)

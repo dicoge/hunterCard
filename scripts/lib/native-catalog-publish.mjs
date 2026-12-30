@@ -131,17 +131,24 @@ export function buildNativeCatalogRelease({ canonical, seriesNames, now, artwork
     for(const row of artworkIndex.entries){
       if(!Array.isArray(row)||row.length!==3||row.some(v=>typeof v!=='string'))throw Error('[art-index] malformed row');
       const [number,id,grid]=row;
-      if(!/^h[A-Z]{1,3}\d{2}-\d{3}$/.test(number)||id.length>240||seen.has(id)||!(id==='thumbnail:'+number||/^official:https:\/\/hololive-official-cardgame\.com\/wp-content\/images\/cardlist\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(?:png|jpe?g)$/i.test(id))||!/^[A-Za-z0-9+/]{768}$/.test(grid))throw Error('[art-index] invalid row');
+      if(!/^h(?:[A-Z]{1,3}\d{2,3}|PR)-\d{3}$/.test(number)||id.length>240||seen.has(id)||!(id==='thumbnail:'+number||/^official:https:\/\/hololive-official-cardgame\.com\/wp-content\/images\/cardlist\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.(?:png|jpe?g)$/i.test(id))||!/^[A-Za-z0-9+/]{768}$/.test(grid))throw Error('[art-index] invalid row');
       seen.add(id);
       if(!wanted.has(number)||(id.startsWith('official:')&&!sources.has(number+'|'+id.slice(9))))continue;
       entries.push(row);
     }
     if(entries.length<Math.max(1,Math.floor(artworkIndex.entries.length*.95)))throw Error('[art-index] excessive stale references');
-    const text=JSON.stringify({version:1,width:12,height:16,entries});
-    const bytes=Buffer.byteLength(text,'utf8');if(bytes>8*1024*1024)throw Error('[art-index] asset too large');
-    const sha=sha256(text), rel=path.posix.join('data','catalog','v1',`art-index.${sha}.json`);
-    manifest.assets.artworkIndex={path:`/${rel}`,bytes,sha256:sha};
-    assets.push({rel,text,sha256:sha});
+    const legacyEntries=entries.filter(([number])=>/^h[A-Z]{1,3}\d{2}-\d{3}$/.test(number));
+    const appendIndex=(rows,key,prefix)=>{
+      const text=JSON.stringify({version:1,width:12,height:16,entries:rows});
+      const bytes=Buffer.byteLength(text,'utf8');if(bytes>8*1024*1024)throw Error('[art-index] asset too large');
+      const sha=sha256(text), rel=path.posix.join('data','catalog','v1',`${prefix}.${sha}.json`);
+      manifest.assets[key]={path:`/${rel}`,bytes,sha256:sha};
+      assets.push({rel,text,sha256:sha});
+    };
+    // Keep legacy readers' original strict row shape and path. Only the
+    // additive full asset carries no-set and explicit three-digit sets.
+    if(legacyEntries.length)appendIndex(legacyEntries,'artworkIndex','art-index');
+    if(legacyEntries.length!==entries.length)appendIndex(entries,'artworkIndexExpanded','art-index-expanded');
   }
   return {manifest,assets};
 }

@@ -8,7 +8,7 @@ from PIL import Image
 root=pathlib.Path(__file__).resolve().parent.parent
 rows=[]
 for f in sorted((root/'data/images').glob('*.jpg')):
-    if not re.fullmatch(r'h[A-Z]{1,3}\d{2}-\d{3}',f.stem):continue
+    if not re.fullmatch(r'h(?:[A-Z]{1,3}\d{2,3}|PR)-\d{3}',f.stem):continue
     im=Image.open(f).convert('RGBA')
     b=Image.new('RGBA',im.size,'white');b.alpha_composite(im);im=b.convert('RGB')
     w,h=im.size
@@ -18,6 +18,7 @@ for f in sorted((root/'data/images').glob('*.jpg')):
 db=json.loads((root/'data/database.json').read_text())['cards']
 official=json.loads((root/'data/official-art-grid-sample.json').read_text())
 for r in official:
+    assert re.fullmatch(r'h(?:[A-Z]{1,3}\d{2,3}|PR)-\d{3}',r['number'])
     assert re.fullmatch(r'[a-f0-9]{64}',r['sha256'])
     assert len(base64.b64decode(r['grid'],validate=True))==12*16*3
     assert r['source'].startswith('https://hololive-official-cardgame.com/wp-content/images/cardlist/')
