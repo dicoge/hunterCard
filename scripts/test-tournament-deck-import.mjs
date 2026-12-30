@@ -99,6 +99,37 @@ const draftToDeck = (draft) => ({
   updatedAt: IMPORTED_AT, origin: draft.origin,
 });
 
+// Source-linked Dec 29 Nagoya Station: both published top-two lists, with
+// legitimate mixed prints normalized only after Deck Log ID/art evidence.
+const nagoya = JSON.parse(fs.readFileSync('data/tournaments/2026-12.json','utf8')).events
+  .find(e => e.eventId === 'bushi-navi-1842652');
+await test('Nagoya official standings: 32 entrants, eight ranks, verified top two only', () => {
+  assert.equal(nagoya.entrants, 32);
+  assert.deepEqual(nagoya.decks.map(d => d.rank), [1,2,3,4,5,6,7,8]);
+  assert.deepEqual(nagoya.decks.filter(d => d.cardsVerified).map(d => d.decklogCode), ['1V9ZLW','LPM6G']);
+  assert.ok(nagoya.decks.every(d => d.playerName == null));
+});
+for (const deck of nagoya.decks.filter(d => d.cardsVerified)) {
+  await test(`${deck.decklogCode}: verified complete deck imports legally without claiming exact printed versions`, () => {
+    const draft=buildImportedDeck(nagoya,deck,catalog,db.priceRecords,[],IMPORTED_AT);
+    assert.ok(draft);
+    const out=draftToDeck(draft);
+    const stats=deckStats(out);
+    assert.deepEqual([stats.oshi,stats.main,stats.yell],[1,50,20]);
+    assert.ok(isDeckLegal(out), 'normalized deck must satisfy normal rules');
+    assert.ok(deck.cards.every(c => c.versionVerified !== true));
+  });
+}
+await test('1V9ZLW: mixed art card counts retained, mixed rarity stays unspecified', () => {
+  const cards=nagoya.decks[0].cards;
+  for (const [number,count] of [['hBP10-070',4],['hBP10-071',3],['hSD21-002',13]]) {
+    const slots=cards.filter(c => c.zone==='main' && c.cardNumber===number);
+    assert.equal(slots.length,1);
+    assert.equal(slots[0].count,count);
+    assert.equal(slots[0].version,null);
+  }
+  assert.equal(cards.find(c => c.cardNumber==='hBP05-080').count,3);
+});
 // ── 1 + 2. Both real decks map to exactly 1 / 50 / 20 with exact quantities ──
 for (const deck of [DUKHN, H2]) {
   await test(`${deck.decklogCode}: imports exactly 1 oshi / 50 main / 20 yell`, () => {
