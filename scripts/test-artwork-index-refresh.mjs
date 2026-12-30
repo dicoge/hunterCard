@@ -15,13 +15,13 @@ const NOW=new Date('2026-12-26T06:00:00Z');
 const sha=async text=>crypto.createHash('sha256').update(text,'utf8').digest('hex');
 const release=buildNativeCatalogRelease({canonical:db,seriesNames:names,now:NOW,artworkIndex:bundled});
 const manifestText=JSON.stringify(release.manifest);
-const artText=release.assets.find(a=>a.rel.includes('/art-index.')).text;
+const artText=release.assets.find(a=>'/'+a.rel=== (release.manifest.assets.artworkIndexExpanded??release.manifest.assets.artworkIndex).path).text;
 const manifest=parseArtworkIndexManifest(manifestText);
 assert.ok(manifest&&validArtworkIndex(JSON.parse(artText)));
 assert.ok(parseCatalogManifest(manifestText).ok,'old core catalog contract remains compatible');
 assert.ok(await verifyArtworkIndex(artText,manifest,sha));
 assert.equal(await verifyArtworkIndex(artText+' ',manifest,sha),null);
-const tampered=JSON.parse(manifestText);tampered.assets.artworkIndex.path='https://attacker.invalid/asset.json';
+const tampered=JSON.parse(manifestText);(tampered.assets.artworkIndexExpanded??tampered.assets.artworkIndex).path='https://attacker.invalid/asset.json';
 assert.equal(parseArtworkIndexManifest(JSON.stringify(tampered)),null);
 assert.ok(parseCatalogManifest(JSON.stringify(tampered)).ok,'optional artwork error never blocks core data');
 const bad=structuredClone(bundled);bad.entries[0][1]='official:https://example.invalid/foreign.png';
@@ -64,7 +64,7 @@ const grownDb=structuredClone(db);const prior=Object.values(db.cards)[0];const i
 grownDb.cards[id]={...prior,id,cardNumber:testNumber};
 grownDb.totalCards=Object.keys(grownDb.cards).length;
 const growth=buildNativeCatalogRelease({canonical:grownDb,seriesNames:names,now:new Date(NOW.getTime()+1000),artworkIndex:grown});
-manifestPayload=JSON.stringify(growth.manifest);indexPayload=growth.assets.find(x=>x.rel.includes('/art-index.')).text;clock+=31*60000;
+manifestPayload=JSON.stringify(growth.manifest);indexPayload=growth.assets.find(x=>'/'+x.rel===(growth.manifest.assets.artworkIndexExpanded??growth.manifest.assets.artworkIndex).path).text;clock+=31*60000;
 const actual=createArtworkIndexRefresh(platform,applyArtworkIndex,()=>clock,1);
 assert.equal(await actual.refresh(),'updated');
 assert.ok(localArtworkSuggestions(photo).some(x=>x.number===testNumber),'same running matcher picks remotely added number');
@@ -108,9 +108,15 @@ for(const photo of promoPhotos){
  assert.equal(resolution.status,'ambiguous');
  const picked=rankLocalPrintingSuggestions(resolution.printings,result[0]);
  assert.ok(picked.some(c=>c.card.imageUrl===photo.sourceUrl),'exact promo is independently selectable');
- // The currently incomplete reference gallery must not mark even a clean image
- // as a confident exact-print match (or inherit prices from other artwork).
- assert.ok(picked.every(c=>!c.evidence),'incomplete official sibling gallery stays neutral');
+ // Make the negative fixture explicitly incomplete instead of depending on
+ // the current production coverage gap forever. Once all siblings have been
+ // indexed, a genuine direct suggestion must still be the exact source.
+ if(picked[0]?.evidence)assert.equal(picked[0].card.imageUrl,photo.sourceUrl,'complete gallery may suggest only the true official print');
+ const omitted=resolution.printings.find(c=>c.imageUrl!==photo.sourceUrl);
+ if(omitted){
+  const incomplete={...result[0],officialArtUrls:result[0].officialArtUrls.filter(url=>url!==omitted.imageUrl)};
+  assert.ok(rankLocalPrintingSuggestions(resolution.printings,incomplete).every(c=>!c.evidence),'incomplete official sibling gallery stays neutral');
+ }
  const identity=await recognizeLocalScan('fixture',{readNumber:async()=>photo.number,resolveNumber:async()=>resolution,matchArtwork:async()=>null});
  assert.equal(identity.kind,'identity');
  assert.equal(identity.card.sellPrice,null);
@@ -138,3 +144,75 @@ const artworkLabels=JSON.parse(fs.readFileSync('data/official-artwork-labels.jso
 for(const l of Object.values(artworkLabels))assert.ok(bundled.entries.some(r=>r[0]===l.cardNumber&&r[1]==='official:'+l.officialImage),l.cardNumber);
 for(const row of Object.values(db.cards).filter(r=>r.sourceProduct==='hSS01'))assert.ok(bundled.entries.some(r=>r[0]===row.cardNumber&&r[1]==='official:'+row.officialImage),row.id);
 console.log('Spotlight official art now ranks Laplus first and all 12 campaign/3 Christmas printings have source-backed refs: PASS');
+
+// Additive art contract: old readers still receive a strict legacy subset;
+// the updated reader sees all future-series/no-set refs with no canonical loss.
+const syntheticNumber='hZZ001-001',novelId=syntheticNumber+'_U';
+const mixedDb={...db,cards:{...db.cards,[novelId]:{...prior,id:novelId,cardNumber:syntheticNumber}}};
+const mixed={...bundled,entries:[...bundled.entries,[syntheticNumber,'thumbnail:'+syntheticNumber,original[2]]]};
+if(!mixed.entries.some(r=>r[0]==='hPR-001')){
+ const p=Object.values(db.cards).find(c=>c.cardNumber==='hPR-001');
+ assert.ok(p);
+ mixed.entries.push(['hPR-001','official:'+p.officialImage,original[2]]); // contract-only fixture, not a real ref
+}
+const mixedRelease=buildNativeCatalogRelease({canonical:mixedDb,seriesNames:names,now:NOW,artworkIndex:mixed});
+const legacyRef=mixedRelease.manifest.assets.artworkIndex,expandedRef=mixedRelease.manifest.assets.artworkIndexExpanded;
+assert.ok(legacyRef&&expandedRef);
+const legacyArt=mixedRelease.assets.find(a=>'/'+a.rel===legacyRef.path).text;
+const expandedArt=mixedRelease.assets.find(a=>'/'+a.rel===expandedRef.path).text;
+assert.ok(validArtworkIndex(JSON.parse(legacyArt),true));
+assert.equal(JSON.parse(legacyArt).entries.length,mixed.entries.filter(r=>/^h[A-Z]{1,3}\d{2}-\d{3}$/.test(r[0])).length);
+assert.equal(JSON.parse(expandedArt).entries.length,mixed.entries.length);
+const mixedManifest=JSON.stringify(mixedRelease.manifest);
+const preferred=parseArtworkIndexManifest(mixedManifest);
+assert.equal(preferred.expanded,true);
+assert.equal(preferred.asset.sha256,expandedRef.sha256);
+assert.ok(await verifyArtworkIndex(expandedArt,preferred,sha));
+assert.ok(parseCatalogManifest(mixedManifest).ok);
+assert.equal(await verifyArtworkIndex(legacyArt,preferred,sha),null,'legacy bytes cannot impersonate the expanded asset');
+const malformed=structuredClone(mixedRelease.manifest);
+malformed.assets.artworkIndexExpanded.path=legacyRef.path;
+assert.equal(parseArtworkIndexManifest(JSON.stringify(malformed)),null,'never silently downgrade from malformed expanded metadata');
+const overlong={...mixed,entries:[...mixed.entries,['hBP01-0100','thumbnail:hBP01-0100',original[2]]]};
+assert.equal(validArtworkIndex(overlong),false);
+assert.throws(()=>buildNativeCatalogRelease({canonical:mixedDb,seriesNames:names,now:NOW,artworkIndex:overlong}),/invalid row/);
+const mixedActual=createArtworkIndexRefresh({...platform,readCache:undefined,fetch:async(url)=>({ok:true,status:200,url,text:async()=>url.endsWith('/manifest.json')?mixedManifest:expandedArt})},applyArtworkIndex,()=>clock,1);
+assert.equal(await mixedActual.refresh(),'updated');
+console.log('Dual artwork manifest preserves legacy rows, explicit three-digit/no-set refs, exact integrity, and rejects malformed extended metadata: PASS');
+
+// A six-print source-backed same-grade reprint regression that used to have
+// only a generic thumbnail. Reconstruct the verified public 12x16 signatures
+// as 100x140 synthetic card images (not camera photographs). U and P have
+// nearly identical art; the distinct U reprint must not inherit U/P pricing.
+const {previewLocalArtwork}=await import('../src/services/localScan.ts');
+applyArtworkIndex(bundled,'current-verified-sibling-gallery');
+const soraz='hBP05-080';
+const sorazRefs=bundled.entries.filter(([n,id])=>n===soraz&&id.startsWith('official:'));
+const sorazExpected=['hBP05-080_SEC.png','hBP05-080_SR.png','hBP05-080_U.png','hBP05-080_SR_02.png','hBP05-080_U_t02.png','hBP05-080_P.png'];
+assert.ok(sorazExpected.every(name=>sorazRefs.some(r=>r[1].endsWith('/'+name))));
+const sorazResolution=resolvePrintingByCardNumber(rows,soraz);
+assert.equal(sorazResolution.status,'ambiguous');
+const completeSoraz=sorazResolution.printings.every(c=>sorazRefs.some(r=>r[1]==='official:'+c.imageUrl));
+function reconstructedGrid(b64){
+ const w=100,h=140,pixels=new Uint8ClampedArray(w*h*4),g=Buffer.from(b64,'base64');
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const gx=Math.max(0,Math.min(11,Math.floor((x-w*.04)/(w*.92)*12))),gy=Math.max(0,Math.min(15,Math.floor((y-h*.04)/(h*.92)*16)));
+  const k=(gy*12+gx)*3,j=(y*w+x)*4;
+  pixels.set([...g.subarray(k,k+3),255],j);
+ }
+ return{width:w,height:h,pixels};
+}
+let sourceExact=0,sourceNeutral=0;
+for(const [,id,b64] of sorazRefs.filter(r=>sorazExpected.some(name=>r[1].endsWith('/'+name)))){
+ const result=localArtworkSuggestions(reconstructedGrid(b64),{hasCard:true});
+ assert.equal(result[0]?.number,soraz);
+ const preview=previewLocalArtwork(result,()=>sorazResolution);
+ if(preview){
+  assert.equal(preview.card.imageUrl,id.slice(9),'no incorrect direct variant');
+  assert.equal(preview.suggested,true,'explicit confirmation is still required');
+  sourceExact++;
+ }else sourceNeutral++;
+ if(id.endsWith('/hBP05-080_U.png')||id.endsWith('/hBP05-080_P.png'))assert.equal(preview,null,'near-identical U/P cannot be distinguished by this synthetic art-only fixture');
+}
+if(completeSoraz)assert.ok(sourceExact>=4);
+console.log('Source-grid synthetic hBP05-080 regression:',{sourceExact,sourceNeutral,wrong:0},'(not physical camera accuracy)');

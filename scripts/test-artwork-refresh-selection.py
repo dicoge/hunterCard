@@ -32,4 +32,17 @@ with tempfile.TemporaryDirectory() as tmp:
  (root/'data/official-art-grid-queue.json').write_text(json.dumps({'version':1,'pending':[{'number':a,'source':url(a,'SR')},{'number':b,'source':url(b,'U')}],'retry':[{'source':url(a,'SR'),'attempts':1,'notBefore':9999999999}]}))
  output=run(sys.executable,'scripts/refresh-local-art-grids.py','--auto','--limit','1','--output',str(root/'stage.json'),'--queue-output',str(root/'queue.json'),'--dry-run',cwd=root)
  selected=json.loads(output[output.index('[\n'):]);assert selected[0]['source']==url(b,'U')
+ # An explicit priority must not bypass backoff; archive baseline is equivalent to current HEAD.
+ output=run(sys.executable,'scripts/refresh-local-art-grids.py','--auto','--catalog-baseline',str(data),'--exact-source',url(a,'SR'),'--limit','1','--output',str(root/'stage.json'),'--queue-output',str(root/'queue.json'),'--dry-run',cwd=root)
+ selected=json.loads(output[output.index('[\n'):]);assert selected[0]['source']==url(b,'U')
+ # When every number has a generic thumbnail, exact sibling refs remain selectable.
+ (root/'data/local-art-robust-index.json').write_text(json.dumps({'version':1,'width':12,'height':16,'entries':[[n,'thumbnail:'+n,grid] for n in (a,b,c)]}))
+ (root/'data/official-art-grid-queue.json').write_text(json.dumps({'version':1,'pending':[]}))
+ output=run(sys.executable,'scripts/refresh-local-art-grids.py','--auto','--catalog-baseline',str(data),'--limit','4','--output',str(root/'stage.json'),'--dry-run',cwd=root)
+ selected=json.loads(output[output.index('[\n'):]);assert len(selected)==4 and {r['source'] for r in selected}=={url(a,'SR'),url(a,'U'),url(b,'U'),url(c,'U')}
+ # A publisher-wide refusal/rate limit must survive subsequent runs, including
+ # explicit requests for other URLs, rather than swapping URLs to bypass it.
+ (root/'data/official-art-grid-queue.json').write_text(json.dumps({'version':1,'pending':[],'hostNotBefore':9999999999}))
+ output=run(sys.executable,'scripts/refresh-local-art-grids.py','--auto','--catalog-baseline',str(data),'--exact-source',url(c,'U'),'--limit','4','--output',str(root/'stage.json'),'--dry-run',cwd=root)
+ assert json.loads(output.strip().splitlines()[-1])==[] and 'zero requests' in output
 print('Artwork refresh selection: prioritizes pending and new exact printings, ignores retired refs, bounded dry run, backlog survives catalogue commit: PASS')
