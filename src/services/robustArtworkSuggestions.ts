@@ -85,7 +85,13 @@ export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometr
    if(preview?.hasCard===true||preview?.visualNumber||preview?.manualCapture===true){
      upperCache??=activeIndex.entries.map(([n,id,b])=>upperReference(n,id,Float32Array.from(decode(b),v=>v/255))).filter((r):r is UpperReference=>!!r);
      const upper=matchUpperArtwork(a,upperCache);
-     if(upper&&(!preview.visualNumber||upper.number===preview.visualNumber))return [{number:upper.number,officialArtUrls:upper.officialArtUrls,recommendedArtUrl:upper.recommendedArtUrl}];
+     if(upper&&(!preview.visualNumber||upper.number===preview.visualNumber)){
+       if(!upper.recommendedArtUrl){
+         const sibling=previewSiblingArtwork(a,upper.number,preview);
+         if(sibling)return [sibling];
+       }
+       return [{number:upper.number,officialArtUrls:upper.officialArtUrls,recommendedArtUrl:upper.recommendedArtUrl}];
+     }
    }
    regionalCache??=prepareRegional(activeIndex);
    let number=regionalNumber(a,regionalCache);
