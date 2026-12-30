@@ -795,6 +795,7 @@ jobs:
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-oversized
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-semantic
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --upper-occlusion
+          QA_VIEWPORT_HEIGHT=844 node scripts/verify-local-camera-stream.cjs --hbp10-sr-diagonal
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --cloud-snapshot
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 

@@ -22,6 +22,7 @@ function register(file,f,rgbaZlib=f.rgbaZlib){
 }
 for(const f of fixture('local-art-promo-focus.json'))register(new URL(f.sourceUrl).pathname.split('/').pop(),f);
 register('hBP10-001_OSR-official-fixture.png',fixture('local-art-dynamic-hbp10.json'));
+register('hBP10-066_SR-diagonal.png',fixture('local-art-hbp10-066-sr-diagonal.json'));
 const glare=fixture('local-art-marine-glare.json');
 register('hEB01-014_SR-official-synthetic-glare.png',glare,glare.rgbaZlib[0]);
 const laplus=fixture('local-art-laplus-public.json');
@@ -174,6 +175,13 @@ let page;try{
  await enter();await page.evaluate(()=>{window.__qaDelay=1800});await page.click('[data-testid="scan-permission-allow"]');await wait(120);await page.click('[data-testid="scan-top-bar-close"]');await wait(2200);
  assert.equal(await page.evaluate(()=>window.__qaStreams.length),3);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'late permission stream must be retired');
  assert.equal(sends.length,0);console.log('PASS close, reopen, late permission cancellation; all three streams ended and no recognition POST');
+ } else if(process.argv.includes('--hbp10-sr-diagonal')){
+ const n='hBP10-066',label=' · SR',uri=origin+'/qa-card/hBP10-066_SR-diagonal.png',options={scale:.96,noBorder:true,background:'#282828'};
+ await page.click('[data-testid="scan-mode-manual"]');await wait(300);await page.evaluate((u,o)=>window.__hhQaCard(u,o),uri,options);await wait(600);await page.click('[data-testid="scan-primary-action"]');
+ assert.equal(await verifyResult(n,label),'direct');await cancelResult('direct');await page.evaluate(()=>window.__hhQaCard(null));await wait(1600);
+ await page.click('[data-testid="scan-mode-auto"]');await wait(300);await page.evaluate((u,o)=>window.__hhQaCard(u,o),uri,options);
+ assert.equal(await verifyResult(n,label),'direct');assert.equal(await badgeCount(),0);await confirmResult('direct',n,label);await waitCount(1);await wait(5000);
+ assert.equal(await badgeCount(),1);assert.equal(await page.$(resultSelector),null);assert.equal(sends.length,0);console.log('PASS both camera modes exact hBP10-066 SR under diagonal reflection, one add, no cloud');
  } else if(process.argv.includes('--marine-exposure')||process.argv.includes('--laplus-exposure')||process.argv.includes('--laplus-oversized')){
  // Real browser pixels, same public reflected-art fixture for both modes.
  // Mimics a stationary card slightly down/right while auto exposure changes.
