@@ -37,6 +37,15 @@ for(let k=0;k<laplusPixels.length;k++){
  laplusPng.data[k]=Math.round(laplusPixels[k]*(1-alpha)+255*alpha);
 }
 publicImages.set('hBP07-072_SR-official-synthetic-glare.png',PNG.sync.write(laplusPng));
+const upperOccluded=new PNG({width:100,height:140});
+for(let y=0;y<140;y++)for(let x=0;x<100;x++){
+ const sx=Math.floor((x-50)/.9+50),sy=Math.floor(y/.84),j=(y*100+x)*4;
+ for(let c=0;c<3;c++)upperOccluded.data[j+c]=sx<0||sx>=100||sy<0||sy>=140||y>=112?35:Math.round(laplusPixels[(sy*100+sx)*4+c]*.8+42);
+ upperOccluded.data[j+3]=255;
+}
+publicImages.set('upper-occluded.png',PNG.sync.write(upperOccluded));
+const blank=new PNG({width:100,height:140});for(let i=0;i<blank.data.length;i+=4){blank.data[i]=190;blank.data[i+1]=25;blank.data[i+2]=25;blank.data[i+3]=255;}
+publicImages.set('blank-red.png',PNG.sync.write(blank));
 
 assert.ok(fs.existsSync(path.join(ROOT,'index.html')),'build exact local export first');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.woff2':'font/woff2','.css':'text/css'};
@@ -69,7 +78,9 @@ let page;try{
   setInterval(draw,70);
   window.__hhQaCard=async(uri,options={})=>{if(!uri){state.img=null;draw();return null}const img=new Image();img.src=uri;await img.decode();const video=document.querySelector('video'),f=document.querySelector('[data-testid="scan-frame"]');if(!video||!f)throw Error('camera or frame missing');const v=video.getBoundingClientRect(),r=f.getBoundingClientRect(),scale=Math.max(v.width/canvas.width,v.height/canvas.height),offx=(v.width-canvas.width*scale)/2,offy=(v.height-canvas.height*scale)/2;const box={x:(r.left-v.left-offx)/scale,y:(r.top-v.top-offy)/scale,w:r.width/scale,h:r.height/scale};const w=box.w*(options.scale||.96),h=w*img.height/img.width;state.box={x:box.x+(box.w-w)/2+box.w*(options.dx||0),y:box.y+(box.h-h)/2+box.h*(options.dy||0),w,h};state.img=img;state.exposure=options.exposure||[1];state.background=options.background||'#282828';state.noBorder=!!options.noBorder;state.step=0;draw();return{v:{x:v.x,y:v.y,w:v.width,h:v.height},r:{x:r.x,y:r.y,w:r.width,h:r.height},box:state.box}};
  });
- const sends=[],scanMessages=[];page.on('console',m=>{if(m.text().includes('stable local artwork preview triggered capture'))scanMessages.push(m.text())});page.on('request',r=>{if(r.url().includes('/api/recognize-card'))sends.push(r.url())});await page.setRequestInterception(true);page.on('request',r=>{if(r.url().startsWith(origin)||r.url().startsWith('blob:')||r.url().startsWith('data:'))r.continue();else r.abort()});
+ const sends=[],scanMessages=[],cloudBodies=[];page.on('console',m=>{if(m.text().includes('stable local artwork preview triggered capture'))scanMessages.push(m.text())});page.on('request',r=>{if(r.url().includes('/api/recognize-card'))sends.push(r.url())});await page.setRequestInterception(true);page.on('request',r=>{if(process.argv.includes('--cloud-snapshot')&&r.url().includes('/api/recognize-card')){
+  cloudBodies.push(JSON.parse(r.postData()));r.respond({status:404,contentType:'application/json',body:JSON.stringify({success:false,match:{status:'no_match',printingResolved:false,reason:'no_evidence',evidence:[],alternatives:[]}})});
+ }else if(r.url().startsWith(origin)||r.url().startsWith('blob:')||r.url().startsWith('data:'))r.continue();else r.abort()});
  const clickText=async(text)=>page.evaluate(t=>{const b=[...document.querySelectorAll('button,[role="button"]')].find(e=>e.textContent.trim().replace(/\s+/g,' ').includes(t));if(!b)throw Error('no control '+t+' visible controls '+[...document.querySelectorAll('button,[role=button]')].slice(0,30).map(x=>x.textContent.trim()).join('|'));b.click()},text);
  await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.body.textContent.includes('以訪客登入'),{timeout:30000});await clickText('以訪客登入');await wait(1200);
  // Actual guest route, then visible scan tab through real app navigation.
@@ -144,7 +155,19 @@ let page;try{
    await page.waitForFunction(()=>!document.querySelector('[data-testid="scan-session-panel"]'));
    await verifyCollapsed(count);
  };
- if(process.argv.includes('--lifecycle')){
+ if(process.argv.includes('--upper-occlusion')){
+  const uri=origin+'/qa-card/upper-occluded.png';
+  await page.click('[data-testid="scan-mode-auto"]');const start=Date.now();await page.evaluate(u=>window.__hhQaCard(u),uri);
+  assert.equal(await verifyResult('hBP07-072',' · SR'),'direct');assert.equal(await badgeCount(),0);await confirmResult('direct','hBP07-072',' · SR');await waitCount(1);await wait(4000);assert.equal(await badgeCount(),1);assert.equal(sends.length,0);console.log('PASS correct SR with upper-art alignment and hidden footer',Date.now()-start-4000,'ms');
+ }else if(process.argv.includes('--cloud-snapshot')){
+  await page.click('[data-testid="scan-mode-manual"]');await page.evaluate(u=>window.__hhQaCard(u),origin+'/qa-card/blank-red.png');await wait(500);await page.click('[data-testid="scan-primary-action"]');
+  await page.waitForSelector('[data-testid="scan-match-cloud"]',{timeout:25000});assert.equal(sends.length,0,'local failure cannot upload without consent');
+  // Move the live view away, then consent. Neither encoded image may use the now-black frame.
+  await page.evaluate(()=>window.__hhQaCard(null));await wait(300);page.once('dialog',d=>d.accept());await page.click('[data-testid="scan-match-cloud"]');
+  await page.waitForFunction(()=>!!document.querySelector('[data-testid="scan-match-none"]'),{timeout:20000});assert.equal(cloudBodies.length,1);const body=cloudBodies[0];assert.equal(body.images.length,2);assert.equal(body.image,body.images[0]);
+  const pixels=await page.evaluate(async(images)=>Promise.all(images.map(async(uri)=>{const img=new Image();img.src=uri;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);let count=0;const pix=ctx.getImageData(0,0,c.width,c.height).data;for(let i=0;i<pix.length;i+=4)if(pix[i]>140&&pix[i+1]<70&&pix[i+2]<70)count++;return{w:img.width,h:img.height,red:count};})),body.images);
+  assert.ok(pixels[0].h>pixels[1].h&&pixels.every(p=>p.red>1000),'whole and padded crop must both preserve the earlier red captured frame '+JSON.stringify(pixels));assert.equal(await badgeCount(),0);console.log('PASS actual consented cloud request sends frozen whole image + crop, no later frame or charge',pixels);
+ }else if(process.argv.includes('--lifecycle')){
  const closed=async()=>{await page.click('[data-testid="scan-top-bar-close"]');await wait(650);assert.ok(await page.evaluate(()=>window.__qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),'leaving scan releases every stream')};
  const enter=async()=>{await page.evaluate(()=>{const el=[...document.querySelectorAll('[data-testid="home-quick-scan"], [role=button],button')].find(e=>e.getAttribute('data-testid')==='home-quick-scan'||e.textContent.trim().replace(/\s+/g,' ').includes('掃描卡牌'));if(!el)throw Error('scan entry missing');el.click()});await page.waitForSelector('[data-testid="scan-permission-allow"]',{timeout:10000});};
  await closed();await enter();await page.click('[data-testid="scan-permission-allow"]');await page.waitForFunction(()=>document.querySelector('video')?.videoWidth>0,{timeout:15000});assert.equal(await page.evaluate(()=>window.__qaStreams.length),2);await closed();

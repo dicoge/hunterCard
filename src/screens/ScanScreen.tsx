@@ -183,7 +183,7 @@ function waitForForeground(signal: AbortSignal): Promise<boolean> {
 /** The photo of a scan whose recognition hit a service failure, held for a manual retry. */
 type RetryPayload =
   | { mode: 'native'; ocrUri: string; base64?: string | null; cropBase64?: string | null }
-  | { mode: 'web'; uri: string; images: string[] }
+  | { mode: 'web'; uri: string; images: string[]; cloudImages?:()=>string[] }
   | { mode: 'gallery'; uri: string; base64?: string | null };
 
 export default function ScanScreen({ navigation }: any) {
@@ -1347,12 +1347,14 @@ export default function ScanScreen({ navigation }: any) {
         // still plus a second live-video full frame and a third crop.
         const video=document.querySelector('video') as HTMLVideoElement|null;
         let crop: {x:number;y:number;width:number;height:number}|undefined;
+        let cloudCrop: typeof crop;
         if (LOCAL_FIRST_SCAN && video?.videoWidth && video.videoHeight) {
           const box=video.getBoundingClientRect();
           const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
           const fallback=defaultScanFrameRect(viewport,scanInsets);
           const frame=webFrameRect(view,{...fallback,x:view.x+fallback.x,y:view.y+fallback.y});
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
+          cloudCrop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,CROP_PAD);
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
           const detected=analyzeFrame(video,probe);
           const visualNumber=webVisualCapture.current;webVisualCapture.current=undefined;
@@ -1373,13 +1375,14 @@ export default function ScanScreen({ navigation }: any) {
             preview={hasCard:true,bounds:previewCardBounds(probe,crop,validatedBox),...(recovered?{recovered:true as const}:{})};
           }
           if(visualConsistent)preview={...preview,visualNumber};
+          if(!autoScanActive)preview={...preview,manualCapture:true};
           webMotionCount.current=0;
         }
         // Let status update before JPEG encoding on the browser main thread.
         if(LOCAL_FIRST_SCAN) await new Promise<void>(resolve=>setTimeout(resolve,0));
         if(!job.isCurrent()) return;
         photo = await webCameraRef.current?.takePictureAsync({
-          quality: 0.88, crop, maxDimension:LOCAL_FIRST_SCAN?1536:2048,
+          quality: 0.88, crop, maxDimension:LOCAL_FIRST_SCAN?1536:2048, cloudCrop,
         });
       } else {
         // The bytes come from the capture itself: the uri is a device-local path and is
@@ -1405,7 +1408,7 @@ export default function ScanScreen({ navigation }: any) {
         const recognitionImages = LOCAL_FIRST_SCAN ? [photo.uri] : await captureWebRecognitionImages(photo.uri);
         diagUpdate(diagId, { stagesMs: { prepare: Date.now() - stageT0 } });
         if (!job.isCurrent()) return;
-        const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages };
+        const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages, cloudImages: (photo as import('../services/webScanSnapshot').WebSnapshot).cloudImages };
         if (await tryLocalRound(recognitionImages[1] || photo.uri, payload, job, preview)) return;
         retryRef.current = payload;
         await runWebCameraScan(photo.uri, buildScanFlowIo(recognitionImages, { signal, diagId }), buildScanFlowUi(job));
@@ -1668,7 +1671,7 @@ export default function ScanScreen({ navigation }: any) {
       setIsScanning(true);
       setScanningStatus(t('scan_processing_image'));
       if (photo.mode === 'web') {
-        await runWebCameraScan(photo.uri, buildScanFlowIo(photo.images, { signal, diagId }), buildScanFlowUi(job));
+        await runWebCameraScan(photo.uri, buildScanFlowIo(photo.cloudImages?.() ?? photo.images, { signal, diagId }), buildScanFlowUi(job));
       } else {
         await runNativeCameraScan(
           photo.ocrUri,

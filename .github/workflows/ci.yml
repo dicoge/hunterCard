@@ -689,6 +689,12 @@ jobs:
       - name: Verify number-only chromatic foil recovery and withheld negatives
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-chromatic-foil-consensus.mjs
 
+      - name: Verify upper-art recovery and withheld catalogue negatives
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-upper-artwork.mjs
+
+      - name: Verify same-frame cloud full image and padded crop are encoded lazily
+        run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-scan-snapshot.mjs
+
       - name: Web camera bounded source probe, foil and movement
         run: node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/register-ts.mjs scripts/test-web-frame-probe.mjs
 
@@ -788,6 +794,8 @@ jobs:
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-exposure
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-oversized
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --laplus-semantic
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --upper-occlusion
+          QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --cloud-snapshot
           QA_VIEWPORT_HEIGHT=660 node scripts/verify-local-camera-stream.cjs --session-layout
 
       - name: Verify real mobile guest deck imports and official copy-limit validation
