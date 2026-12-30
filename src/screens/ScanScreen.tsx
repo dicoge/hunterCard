@@ -183,7 +183,7 @@ function waitForForeground(signal: AbortSignal): Promise<boolean> {
 /** The photo of a scan whose recognition hit a service failure, held for a manual retry. */
 type RetryPayload =
   | { mode: 'native'; ocrUri: string; base64?: string | null; cropBase64?: string | null }
-  | { mode: 'web'; uri: string; images: string[]; cloudImages?:()=>string[] }
+  | { mode: 'web'; uri: string; images: string[]; cloudImages?:()=>string[]; localGuideImage?:()=>string|null }
   | { mode: 'gallery'; uri: string; base64?: string | null };
 
 export default function ScanScreen({ navigation }: any) {
@@ -1269,7 +1269,19 @@ export default function ScanScreen({ navigation }: any) {
         resolveNumber: async (number) => resolvePrintingByCardNumber(await loadAllCards(), number),
         matchArtwork: matchLocalArtwork,
       },ocrSignal),
-      ()=>suggestArtworkCandidates(uri,job.signal,preview),
+      async()=>{
+        const first=await suggestArtworkCandidates(uri,job.signal,preview);
+        if(!isWeb||photo.mode!=='web'||job.signal.aborted||first.some(m=>m.recommendedArtUrl))return first;
+        const guide=photo.localGuideImage?.();if(!guide)return first;
+        // A partial/incorrect detected outline can leave a weak unrelated
+        // regional suggestion. Prefer a strictly separated official-art
+        // match from the independent same-frame guide view; never choose
+        // between two competing exact-art recommendations on score alone.
+        const second=await suggestArtworkCandidates(guide,job.signal,{visualNumber:preview?.visualNumber,manualCapture:true});
+        if(second.length===1&&second[0].recommendedArtUrl)return second;
+        if(!first.length)return second;
+        return first;
+      },
       job.signal,
     );
     if (!job.isCurrent()) return true;
@@ -1348,12 +1360,14 @@ export default function ScanScreen({ navigation }: any) {
         const video=document.querySelector('video') as HTMLVideoElement|null;
         let crop: {x:number;y:number;width:number;height:number}|undefined;
         let cloudCrop: typeof crop;
+        let guideCrop: typeof crop;
         if (LOCAL_FIRST_SCAN && video?.videoWidth && video.videoHeight) {
           const box=video.getBoundingClientRect();
           const view={x:box.left,y:box.top,width:box.width||viewport.width,height:box.height||viewport.height};
           const fallback=defaultScanFrameRect(viewport,scanInsets);
           const frame=webFrameRect(view,{...fallback,x:view.x+fallback.x,y:view.y+fallback.y});
           crop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{});
+          guideCrop=crop;
           cloudCrop=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,CROP_PAD);
           const probe=mapViewportRectToSource(view,{width:video.videoWidth,height:video.videoHeight},frame,{padXRatio:.08,padYRatio:.08});
           const detected=analyzeFrame(video,probe);
@@ -1382,7 +1396,7 @@ export default function ScanScreen({ navigation }: any) {
         if(LOCAL_FIRST_SCAN) await new Promise<void>(resolve=>setTimeout(resolve,0));
         if(!job.isCurrent()) return;
         photo = await webCameraRef.current?.takePictureAsync({
-          quality: 0.88, crop, maxDimension:LOCAL_FIRST_SCAN?1536:2048, cloudCrop,
+          quality: 0.88, crop, maxDimension:LOCAL_FIRST_SCAN?1536:2048, cloudCrop, guideCrop,
         });
       } else {
         // The bytes come from the capture itself: the uri is a device-local path and is
@@ -1408,7 +1422,7 @@ export default function ScanScreen({ navigation }: any) {
         const recognitionImages = LOCAL_FIRST_SCAN ? [photo.uri] : await captureWebRecognitionImages(photo.uri);
         diagUpdate(diagId, { stagesMs: { prepare: Date.now() - stageT0 } });
         if (!job.isCurrent()) return;
-        const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages, cloudImages: (photo as import('../services/webScanSnapshot').WebSnapshot).cloudImages };
+        const payload: RetryPayload = { mode: 'web', uri: photo.uri, images: recognitionImages, cloudImages: (photo as import('../services/webScanSnapshot').WebSnapshot).cloudImages, localGuideImage:(photo as import('../services/webScanSnapshot').WebSnapshot).localGuideImage };
         if (await tryLocalRound(recognitionImages[1] || photo.uri, payload, job, preview)) return;
         retryRef.current = payload;
         await runWebCameraScan(photo.uri, buildScanFlowIo(recognitionImages, { signal, diagId }), buildScanFlowUi(job));

@@ -3,8 +3,8 @@ import {validateRecognitionImages} from './recognitionImagePolicy';
  * Local scan encodes only its crop. Only an explicitly consented cloud retry
  * calls cloudImages(), restoring the original whole-frame + padded crop input. */
 export type SourceRect={x:number;y:number;width:number;height:number};
-export type WebSnapshot={uri:string;cloudImages?:()=>string[]};
-export function takeWebScanSnapshot(video:HTMLVideoElement,options:{quality?:number;crop?:SourceRect;maxDimension?:number;cloudCrop?:SourceRect},createCanvas:()=>HTMLCanvasElement=()=>document.createElement('canvas')):WebSnapshot|null {
+export type WebSnapshot={uri:string;cloudImages?:()=>string[];localGuideImage?:()=>string|null};
+export function takeWebScanSnapshot(video:HTMLVideoElement,options:{quality?:number;crop?:SourceRect;maxDimension?:number;cloudCrop?:SourceRect;guideCrop?:SourceRect},createCanvas:()=>HTMLCanvasElement=()=>document.createElement('canvas')):WebSnapshot|null {
  const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return null;
  const full={x:0,y:0,width:w,height:h};
  const crop=options.crop??full;
@@ -33,5 +33,12 @@ export function takeWebScanSnapshot(video:HTMLVideoElement,options:{quality?:num
   }
   return[uri];
  };
- return{uri,cloudImages};
+ const guide=options.guideCrop??options.cloudCrop;
+ // The recovered outline may be quantized or partly hidden. If the first
+ // local identification is weak, inspect a different bounded view of the
+ // same frame. No extra camera capture or upload.
+ const different=(a:SourceRect,b:SourceRect)=>(['x','y','width','height'] as const).some(k=>Math.abs(a[k]-b[k])>=1);
+ const fallback=different(guide,crop)?guide:different(options.cloudCrop,crop)?options.cloudCrop:null;
+ const localGuideImage=fallback?()=>encode(snapshot,map(fallback),1536,.88):undefined;
+ return{uri,cloudImages,localGuideImage};
 }

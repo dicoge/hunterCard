@@ -9,7 +9,7 @@ import { useTranslation } from '../i18n';
 import {takeWebScanSnapshot,type SourceRect,type WebSnapshot} from '../services/webScanSnapshot';
 
 export interface WebCameraHandle {
-  takePictureAsync: (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect }) => Promise<WebSnapshot | null>;
+  takePictureAsync: (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect; guideCrop?: SourceRect }) => Promise<WebSnapshot | null>;
   retry: () => void;
   stop: () => void;
 }
@@ -104,7 +104,7 @@ const WebCamera = forwardRef<WebCameraHandle, WebCameraProps>((props, ref) => {
   }, [props.facing, retryCount]);
 
   useImperativeHandle(ref, () => ({
-    takePictureAsync: async (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect }) => {
+    takePictureAsync: async (options?: { quality?: number; crop?: SourceRect; maxDimension?:number; cloudCrop?: SourceRect; guideCrop?: SourceRect }) => {
       const video = videoRef.current;
       if (!video || !video.videoWidth) return null;
       if(options?.cloudCrop&&props.facing!=='front')return takeWebScanSnapshot(video,options);
