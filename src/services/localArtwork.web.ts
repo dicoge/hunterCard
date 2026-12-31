@@ -6,7 +6,7 @@ import type { CardInfo } from './cardRecognition';
 
 // Public reference vectors are cached. User photos are not uploaded or retained.
 const cache = new Map<string, RobustVector>();
-async function readArt(uri: string, signal?: AbortSignal, maxDimension=210): Promise<Artwork | null> {
+async function readArt(uri: string, signal?: AbortSignal, maxDimension=210, deadline=5000): Promise<Artwork | null> {
   if (signal?.aborted) return null;
   return new Promise(resolve => {
     const img = new Image();
@@ -19,7 +19,7 @@ async function readArt(uri: string, signal?: AbortSignal, maxDimension=210): Pro
       resolve(value);
     };
     const abort = () => finish(null);
-    const timer = setTimeout(abort, 5000);
+    const timer = setTimeout(abort, deadline);
     signal?.addEventListener('abort', abort, { once: true });
     img.onerror = abort;
     img.onload = () => {
@@ -93,4 +93,9 @@ export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal
     if (url && !signal?.aborted) return [{...first[0],recommendedArtUrl:url}];
   }
   return first;
+}
+
+export async function candidatePixels(uri:string,signal:AbortSignal):Promise<Artwork|null>{
+  if(!/^(data:image\/|blob:)/i.test(uri))return null;
+  return readArt(uri,signal,420,650);
 }

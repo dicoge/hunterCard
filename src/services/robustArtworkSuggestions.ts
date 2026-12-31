@@ -180,3 +180,19 @@ export function currentIdenticalPair(number:string) {
   if (refs.length!==2 || refs[0][2]!==refs[1][2] || refs[0][1]===refs[1][1]) return null;
   return {number,urls:refs.map(([,id])=>id.slice(9)).sort(),grid:refs[0][2]};
 }
+
+/** Use the active, integrity-checked catalogue, including newly synced cards.
+ * Thumbnail keys are number-only; never use them for a printing recommendation. */
+export function candidateGrids(options: {card:{cardNumber:string;imageUrl:string}}[]){
+  const wanted = new Map(options.map(({card}) => [card.imageUrl, card.cardNumber.toLowerCase()]));
+  const refs = [];
+  for (const [number,id,encoded] of activeIndex.entries) {
+    if (!id.startsWith('official:')) continue;
+    const url = id.slice(9);
+    if (wanted.get(url) !== number.toLowerCase()) continue;
+    wanted.delete(url);
+    const bytes = decode(encoded);
+    if (bytes.length === 576) refs.push({url,grid:Float32Array.from(bytes,x=>x/255)});
+  }
+  return refs;
+}

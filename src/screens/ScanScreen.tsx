@@ -49,7 +49,7 @@ import {
 import { recognizeCardNumber, recognizeTextWeb } from '../services/webOcr';
 import { loadAllCards, resolvePrintingByCardNumber } from '../services/cardRecognition';
 import { recognizeLocalScan, collectLocalPrintingCandidates, previewLocalArtwork, LOCAL_ART_EVIDENCE, raceLocalEvidence } from '../services/localScan';
-import { matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
+import { candidatePixels, matchLocalArtwork, suggestArtworkCandidates } from '../services/localArtwork';
 import { LOCAL_FIRST_SCAN } from '../services/localScanMode';
 import { subscribeCatalogRevision } from '../utils/staticData';
 import ScanOverlay from '../components/ScanOverlay';
@@ -181,10 +181,26 @@ function waitForForeground(signal: AbortSignal): Promise<boolean> {
 }
 
 /** The photo of a scan whose recognition hit a service failure, held for a manual retry. */
-type RetryPayload =
+type RetryPayload = (
   | { mode: 'native'; ocrUri: string; base64?: string | null; cropBase64?: string | null }
   | { mode: 'web'; uri: string; images: string[]; cloudImages?:()=>string[]; localGuideImage?:()=>string|null }
-  | { mode: 'gallery'; uri: string; base64?: string | null };
+  | { mode: 'gallery'; uri: string; base64?: string | null }
+) & { rank?: (p:ScanPresentation)=>ScanPresentation };
+
+// Bind a small, local-only pixel sample to this capture, not to the live
+// view. A later cloud retry sees the same pixels and never makes another POST.
+async function prepareRanking(photo:RetryPayload,job:ScanJob){
+  if(photo.rank||!job.isCurrent())return;
+  try{
+    const uri=photo.mode==='native'?photo.ocrUri:photo.mode==='web'?(photo.images[1]||photo.uri):photo.uri;
+    const image=await candidatePixels(uri,job.signal);
+    if(!image||!job.isCurrent())return;
+    const [{previewClosest},{candidateGrids}]=await Promise.all([
+      import('../services/candidateArtwork'),import('../services/robustArtworkSuggestions'),
+    ]);
+    if(job.isCurrent())photo.rank=p=>previewClosest(p,image,candidateGrids);
+  }catch{/* Missing pixels or index: preserve the existing chooser. */}
+}
 
 export default function ScanScreen({ navigation }: any) {
   const { t } = useTranslation();
@@ -527,7 +543,10 @@ export default function ScanScreen({ navigation }: any) {
   };
 
   // Shows the result sheet for any recognition outcome.
-  const showPresentation = (presentation: ScanPresentation) => {
+  const showPresentation = (presentation: ScanPresentation, photo = retryRef.current) => {
+    if (presentation.kind !== 'best' && photo?.rank) {
+      try { presentation = photo.rank(presentation); } catch { /* retain original choices */ }
+    }
     if (LOCAL_FIRST_SCAN && presentation.source === 'local_ocr') roundUsesCloudCredit.current = false;
     setSearchResults([]);
     setSearchError(null);
@@ -558,6 +577,7 @@ export default function ScanScreen({ navigation }: any) {
   };
 
   const handleSheetAdd = (card: CardInfo) => {
+    clearRetry();
     setMatchSheet(null);
     if (commitCard(card)) {
       diagOutcome('added', { correctedTo: card.id });
@@ -569,7 +589,7 @@ export default function ScanScreen({ navigation }: any) {
     const choices = matchSheet.kind === 'best' ? matchSheet.alternatives
       : matchSheet.kind === 'identity' ? matchSheet.printings : matchSheet.suggestions;
     openCorrection(choices, !(LOCAL_FIRST_SCAN && matchSheet.source === 'local_ocr') ||
-      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE), matchSheet.kind === 'identity' || matchSheet.source === 'local_ocr');
+      !!choices[0]?.evidence?.includes(LOCAL_ART_EVIDENCE), matchSheet.kind === 'identity' || matchSheet.source === 'local_ocr' || (matchSheet.kind === 'best' && !!matchSheet.rankedPreview));
   };
 
   // Map a raw API card payload to CardInfo via the single shared mapper so the
@@ -1239,8 +1259,7 @@ export default function ScanScreen({ navigation }: any) {
     setSuggestions,
     setRecognizedText,
     setCandidateReason,
-    // No forced picker: same-number candidates show the identity, anything else an
-    // explicit no-match with the candidates behind a secondary action.
+    // Preserve the server decision; only unresolved choices get a photo-based preview.
     showLowConfidenceCandidates: (candidates) => showPresentation(presentCandidates(candidates)),
     showPresentation,
     onRecognized: handleRecognized,
@@ -1260,7 +1279,10 @@ export default function ScanScreen({ navigation }: any) {
   // browser/device; an unresolved number offers an explicit cloud action on the
   // SAME held photo. A known number with ambiguous art uses the printing picker.
   const tryLocalRound = async (uri: string, photo: RetryPayload, job: ScanJob, preview?: import('../services/robustArtworkSuggestions').PreviewArtworkGeometry): Promise<boolean> => {
-    if (!LOCAL_FIRST_SCAN) return false;
+    if (!LOCAL_FIRST_SCAN) {
+      await prepareRanking(photo,job);
+      return !job.isCurrent();
+    }
     roundUsesCloudCredit.current = false;
     setScanningStatus(t('scan_local_recognizing'));
     const {presentation,matches,conflictingOcr}=await raceLocalEvidence(
@@ -1291,12 +1313,17 @@ export default function ScanScreen({ navigation }: any) {
     const all = matches.length ? await loadAllCards() : [];
     if (!job.isCurrent()) return true;
     const direct=isWeb&&presentation?.kind!=='best'?previewLocalArtwork(matches,number=>resolvePrintingByCardNumber(all,number),conflictingOcr):null;
+    if (!direct && presentation?.kind !== 'best' && (presentation || matches.length)) {
+      await prepareRanking(photo,job);
+      if (!job.isCurrent()) return true;
+    }
     if (direct || presentation) {
       setIsProcessingOCR(false);
       setIsScanning(false);
       setScanningStatus('');
       setScanProgress(0);
-      showPresentation(direct ?? presentation!);
+      showPresentation(direct ?? presentation!, photo);
+      if (!direct && presentation?.kind === 'identity' && photo.rank) retryRef.current = photo;
       return true;
     }
     // Number OCR miss: historical, locally bundled thumbnail signatures can
@@ -1306,7 +1333,7 @@ export default function ScanScreen({ navigation }: any) {
     setIsScanning(false);
     setScanningStatus('');
     setScanProgress(0);
-    showPresentation({ kind: 'none', reason: conflictingOcr?'number_name_conflict':'no_card_number', suggestions, source: 'local_ocr' });
+    showPresentation({ kind: 'none', reason: conflictingOcr?'number_name_conflict':'no_card_number', suggestions, source: 'local_ocr' }, photo);
     // showPresentation clears old retries. Keep only the current in-memory photo.
     retryRef.current = photo;
     return true;
@@ -1535,6 +1562,9 @@ export default function ScanScreen({ navigation }: any) {
 
     const galleryDiagId = diagStart('gallery');
     const galleryT0 = Date.now();
+    await prepareRanking(photo,job);
+    if (!job.isCurrent()) return;
+    retryRef.current = photo;
     const galleryVisionResult = await recognizeCardFromImage(uri, recognizeOptions);
     diagUpdate(galleryDiagId, { stagesMs: { request: Date.now() - galleryT0 } });
     diagResult(galleryDiagId, galleryVisionResult);
@@ -1684,6 +1714,8 @@ export default function ScanScreen({ navigation }: any) {
       setIsProcessingOCR(true);
       setIsScanning(true);
       setScanningStatus(t('scan_processing_image'));
+      await prepareRanking(photo,job);
+      if (!job.isCurrent()) return;
       if (photo.mode === 'web') {
         await runWebCameraScan(photo.uri, buildScanFlowIo(photo.cloudImages?.() ?? photo.images, { signal, diagId }), buildScanFlowUi(job));
       } else {
@@ -2195,7 +2227,7 @@ export default function ScanScreen({ navigation }: any) {
         onManualSearch={() => { clearRetry(); setMatchSheet(null); setShowSearch(true); }}
         onRetake={handleSheetRetake}
         onRetry={handleNoMatchRetry}
-        onCloudFallback={LOCAL_FIRST_SCAN && matchSheet?.kind === 'none' && !!retryRef.current ? retryRecognition : undefined}
+        onCloudFallback={LOCAL_FIRST_SCAN && (matchSheet?.kind === 'none' || (matchSheet?.kind === 'best' && matchSheet.rankedPreview)) && !!retryRef.current ? retryRecognition : undefined}
       />
 
       {/* 更正：使用者主動開啟的候選清單 */}

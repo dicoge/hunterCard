@@ -130,3 +130,17 @@ export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal
     }
   } catch { return []; }
 }
+
+export async function candidatePixels(uri:string,signal:AbortSignal):Promise<Artwork|null>{
+  if(!/^(file|content):/.test(uri)||signal.aborted)return null;
+  const sampler=require('expo-modules-core').requireOptionalNativeModule?.('HoloHunterOcrGeometry') as Sampler|null;
+  if(!sampler?.sampleArtwork)return null;
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try{
+    return await Promise.race([
+      sampler.sampleArtworkDetailed ? sampler.sampleArtworkDetailed(uri).then(nativeDetailedSampleArtwork)
+        :sampler.sampleArtwork(uri).then(nativeSampleArtwork),
+      new Promise<null>(resolve=>{timer=setTimeout(()=>resolve(null),650);}),
+    ]);
+  }finally{clearTimeout(timer);}
+}
