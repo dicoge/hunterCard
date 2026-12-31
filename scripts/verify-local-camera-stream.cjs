@@ -55,7 +55,7 @@ const blank=new PNG({width:100,height:140});for(let i=0;i<blank.data.length;i+=4
 publicImages.set('blank-red.png',PNG.sync.write(blank));
 
 if (process.argv.includes('--printing-pairs') || process.argv.includes('--session-layout')) {
-  for (const f of fixture('local-printing-public-pairs.json')) {
+  for (const f of [...fixture('local-printing-public-pairs.json'),...fixture('local-printing-additional-pair.json')]) {
     const name = new URL(f.source).pathname.split('/').pop();
     register(name,f);
     const pixels = inflateSync(Buffer.from(f.rgbaZlib,'base64'));
@@ -192,8 +192,9 @@ let page;try{
    // local matcher + version preview. A wrong direct result is never allowed.
    const seen = new Set();
    const hits = {manual:0,auto:0};
+   const added = {manual:0,auto:0};
    for (const mode of ['manual','auto']) {
-     for (const code of ['hBP03-101_S','hBP03-101_C','hBP10-102_S','hBP10-102_C','masked-hBP03-101_S','masked-hBP10-102_C']) {
+     for (const code of ['hBP03-101_S','hBP03-101_C','hBP10-102_S','hBP10-102_C','masked-hBP03-101_S','masked-hBP10-102_C','hBP10-064_U','hBP10-064_S','masked-hBP10-064_U']) {
        const masked = code.startsWith('masked-');
        const [number,version] = code.replace(/^masked-/,'').split('_');
        await page.evaluate(()=>window.__hhQaCard(null));
@@ -205,7 +206,10 @@ let page;try{
        await page.evaluate(uri=>window.__hhQaCard(uri,{scale:.96,noBorder:true,background:'#282828'}),origin+'/qa-card/'+code+'.png');
        if (mode==='manual') {await wait(600);await page.click('[data-testid="scan-primary-action"]');}
        const kind = await verifyResult(number,' · '+version,{mustPick:masked});
-       if (kind==='direct') { hits[mode]++;seen.add(code); }
+       if (kind==='direct') {
+         if (number==='hBP10-064') added[mode]++;
+         else { hits[mode]++;seen.add(code); }
+       }
        console.log('printing detail',mode,code,kind,Date.now()-start,'ms');
        await page.evaluate(()=>window.__hhQaCard(null));
        await cancelResult(kind);
@@ -216,6 +220,8 @@ let page;try{
    assert.ok(hits.manual>0 && hits.auto>0,'both modes must improve over a neutral-only baseline');
    assert.ok(seen.size>=2,'demonstrate improvements on more than one source');
    console.log('PASS same-image results and masked negatives', hits);
+   assert.ok(added.manual>0 && added.auto>0,'new printing references must work in both modes');
+   console.log('PASS added printing pair and masked control', added);
    if (process.argv.includes('--printing-pairs')) return;
    await page.evaluate(()=>window.__hhQaCard(null));
    await page.click('[data-testid="scan-mode-manual"]');

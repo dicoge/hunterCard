@@ -58,7 +58,25 @@ export function matchUpperArtwork(a:Artwork,refs:UpperReference[],fast=false):Up
  type Scored={ref:UpperReference;d:number};
  const distance=(ref:UpperReference,limit=Infinity):number=>{
    let best=limit;
-   for(const v of q){let sum=0;for(let i=0;i<D;i++){sum+=Math.abs(v[i]-ref.vector[i]);if(sum>=best*D)break;}best=Math.min(best,sum/D);}
+   const u=ref.vector;
+   for(let j=0;j<q.length;j++){
+     const v=q[j],stop=best*D;
+     let sum=0;
+     // D = 280, a multiple of eight. Absolute differences never decrease
+     // the sum. Test the cutoff once per block without reordering additions.
+     for(let i=0;i<D;i+=8){
+       sum+=Math.abs(v[i+0]-u[i+0]);
+       sum+=Math.abs(v[i+1]-u[i+1]);
+       sum+=Math.abs(v[i+2]-u[i+2]);
+       sum+=Math.abs(v[i+3]-u[i+3]);
+       sum+=Math.abs(v[i+4]-u[i+4]);
+       sum+=Math.abs(v[i+5]-u[i+5]);
+       sum+=Math.abs(v[i+6]-u[i+6]);
+       sum+=Math.abs(v[i+7]-u[i+7]);
+       if(sum>=stop)break;
+     }
+     best=Math.min(best,sum/D);
+   }
    return best;
  };
  let first:Scored|undefined,peer:Scored|undefined;
