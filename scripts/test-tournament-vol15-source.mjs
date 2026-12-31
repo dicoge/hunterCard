@@ -159,7 +159,13 @@ check('copy states only what the captured text lacks, never that the official di
   assert.match(src.provenance, /X9552 deck image was viewed only to corroborate its card list and states no rank, record or entrant count/);
   assert.ok(!src.provenance.includes('(images/charts, the live stream'), 'provenance still says images were not checked without exception');
   const report = read('data/tournaments/2026-10.json');
-  assert.equal(report.events.find(e=>e.eventId===event.eventId).coverageNote, event.coverageNote);
+  const combined = report.events.find(e => e.eventId === event.eventId);
+  const top8 = read('data/tournaments/sources/2026-10-extreamer-final-top8.json').events[0];
+  assert.equal(combined.coverageNote, top8.coverageNote);
+  assert.match(combined.coverageNote, /八強.*4 副敢闘賞/);
+  assert.equal(combined.sourceUrl, 'https://hololive-official-cardgame.com/news_detail/report_extreamercup25-26_final/');
+  assert.equal(combined.entrants, null);
+  assert.equal(report.events.filter(e => e.eventId === event.eventId).length, 1);
   // the oracle rejects the R0 wording it replaced
   assert.throws(() => assertCapturedScope('r0', '冠軍、8 強、名次、個人戰績與參賽數均未公開。'));
   assert.throws(() => assertCapturedScope('r0', 'No rank, placement, win/loss record or entrant count is published'));
@@ -172,11 +178,24 @@ check('October report (data + public mirror) matches the source; July/August dec
   assert.ok(report.events.length>=2);
   const final = report.events.find(e=>e.eventId===event.eventId);
   assert.ok(final);
-  assert.equal(final.decks.filter(d=>d.rank!=null).length,0);
+  const original = final.decks.filter(d => FEATURED.includes(d.decklogCode));
+  assert.equal(original.length, 4);
+  assert.ok(original.every(d => d.rank === null && d.rankLabel === '敢闘賞'));
+  const finalists = final.decks.filter(d => !FEATURED.includes(d.decklogCode));
+  assert.deepEqual(finalists.map(d => [d.decklogCode, d.rank, d.rankLabel]), [
+    ['U6ZZE',1,'冠軍'], ['2867Z2',2,'亞軍'],
+    ...['19J8X2','1WLJCY','QSW80','1580RW','LRLPW','13W7VJ'].map(code => [code, null, 'TOP 8']),
+  ]);
+  for (const d of finalists) {
+    assert.equal(d.playerName, null);
+    assert.equal(d.cardsVerified, true);
+    assert.equal(d.sourceUrl, 'https://decklog.bushiroad.com/view/' + d.decklogCode);
+    assert.equal(verifyDeckCards(d.cards, catalog).cardsVerified, true);
+  }
   assert.equal(report.coverage.totalEvents, null);
   assert.ok(report.observedSampleSize>=10);
   assert.deepEqual(
-    final.decks.map((d) => [d.deckId, d.cardsVerified, d.coverage]),
+    original.map((d) => [d.deckId, d.cardsVerified, d.coverage]),
     [
       ['decklog:SDC2Y', true, 'featured'],
       ['decklog:1A64C0', true, 'featured'],

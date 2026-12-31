@@ -99,6 +99,51 @@ const draftToDeck = (draft) => ({
   updatedAt: IMPORTED_AT, origin: draft.origin,
 });
 
+function assertPlanningDefaults(deck, draft) {
+  const slots = [...draft.oshi, ...draft.main, ...draft.yell];
+  assert.ok(deck.cards.every(ref => ref.printingProven !== true));
+  assert.equal(draft.defaultedPrintings + draft.unresolvedPrintings, slots.length);
+  for (const slot of slots) {
+    assert.notEqual(!!slot.card.defaultedPrinting, !!slot.card.unresolvedPrinting);
+    if (slot.card.unresolvedPrinting) assert.equal(slot.card.printing, UNRESOLVED_PRINTING);
+  }
+  const ui = fs.readFileSync('src/screens/DeckEditorScreen.tsx','utf8');
+  assert.match(ui, /s[.]card[.]defaultedPrinting [|][|] s[.]card[.]unresolvedPrinting[\s\S]{0,220}deck-gap-planning-default-warning[\s\S]{0,100}deck_gap_planning_default/);
+}
+
+const october = JSON.parse(fs.readFileSync('public/data/tournaments/2026-10.json','utf8'));
+const finalEvent = october.events.find(e => e.eventId === 'extreamer-cup-25-26-final');
+for (const code of ['U6ZZE','2867Z2','19J8X2','1WLJCY','QSW80','1580RW','LRLPW','13W7VJ']) {
+  await test(code + ': official TOP 8 imports legally with no invented printing', () => {
+    const deck = finalEvent.decks.find(d => d.decklogCode === code);
+    assert.equal(deck.cardsVerified, true);
+    const draft = buildImportedDeck(finalEvent, deck, catalog, db.priceRecords, [], IMPORTED_AT);
+    assert.ok(draft);
+    const out = draftToDeck(draft), stats = deckStats(out);
+    assert.deepEqual([stats.oshi,stats.main,stats.yell],[1,50,20]);
+    assert.ok(isDeckLegal(out), JSON.stringify(validateDeck(out)));
+    assertPlanningDefaults(deck, draft);
+    for (const ref of deck.cards) {
+      assert.equal(draft[ref.zone].filter(s => s.card.cardNumber === ref.cardNumber)
+        .reduce((n,s) => n+s.qty,0), ref.count);
+    }
+  });
+}
+await test('Kuala Lumpur: placements without verified decklists never become importable', () => {
+  const april = JSON.parse(fs.readFileSync('public/data/tournaments/2026-04.json','utf8'));
+  const event = april.events.find(e => e.eventId === 'wgp25-26-kuala-lumpur-individual');
+  assert.equal(event.entrants, null);
+  assert.deepEqual(event.decks.map(d => d.rank), [1,2]);
+  for (const deck of event.decks) {
+    assert.equal(deck.oshi, '大神ミオ');
+    assert.equal(deck.decklogCode, null);
+    assert.equal(deck.cardsVerified, false);
+    assert.deepEqual(deck.cards, []);
+    assert.equal(evaluateImport(deck, catalog).importable, false);
+    assert.equal(buildImportedDeck(event, deck, catalog, db.priceRecords, [], IMPORTED_AT), null);
+  }
+});
+
 // Source-linked Dec 29 Nagoya Station: both published top-two lists, with
 // legitimate mixed prints normalized only after Deck Log ID/art evidence.
 const nagoya = JSON.parse(fs.readFileSync('data/tournaments/2026-12.json','utf8')).events
@@ -117,7 +162,14 @@ for (const deck of nagoya.decks.filter(d => d.cardsVerified)) {
     const stats=deckStats(out);
     assert.deepEqual([stats.oshi,stats.main,stats.yell],[1,50,20]);
     assert.ok(isDeckLegal(out), 'normalized deck must satisfy normal rules');
-    assert.ok(deck.cards.every(c => c.versionVerified !== true));
+    assertPlanningDefaults(deck, draft);
+    if (deck.decklogCode === 'LPM6G') {
+      for (const [num, count, version] of [['hY05-015',1,'P'], ['hBP10-066',3,'SR']]) {
+        const ref = deck.cards.find(c => c.cardNumber === num);
+        assert.equal(ref.count, count);
+        assert.equal(ref.version, version);
+      }
+    }
   });
 }
 await test('1V9ZLW: mixed art card counts retained, mixed rarity stays unspecified', () => {

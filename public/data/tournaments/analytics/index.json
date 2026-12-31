@@ -1,6 +1,6 @@
 {
   "algorithmVersion": "tournament-analytics-v1",
-  "generatedAt": "2026-12-30T01:13:36.686Z",
+  "generatedAt": "2026-12-31T01:16:54.467Z",
   "months": [
     {
       "inputDeckIds": [
@@ -55,9 +55,17 @@
     },
     {
       "inputDeckIds": [
+        "decklog:13W7VJ",
+        "decklog:1580RW",
+        "decklog:19J8X2",
         "decklog:1A64C0",
+        "decklog:1WLJCY",
         "decklog:1ZDYLG",
+        "decklog:2867Z2",
+        "decklog:LRLPW",
+        "decklog:QSW80",
         "decklog:SDC2Y",
+        "decklog:U6ZZE",
         "decklog:X9552",
         "decklog:1LKLHS",
         "decklog:1TT5Z6",
@@ -67,7 +75,7 @@
         "decklog:YGQXE"
       ],
       "month": "2026-10",
-      "sampleSize": 10,
+      "sampleSize": 18,
       "warnings": [
         "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
@@ -118,6 +126,15 @@
       "sampleSize": 13,
       "warnings": [
         "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
+      ]
+    },
+    {
+      "inputDeckIds": [],
+      "month": "2026-04",
+      "sampleSize": 0,
+      "warnings": [
+        "N=0: no cardsVerified:true decks; quantitative outputs are empty.",
+        "2 incomplete deck(s) excluded because cardsVerified is not true."
       ]
     },
     {
