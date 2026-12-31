@@ -1,7 +1,7 @@
 /** The app makes no recognition call to this endpoint. It only downloads
  * public publisher-derived signatures. Photo bytes/URIs are never parameters. */
 import {MANIFEST_PATH,LIMITS,utf8ByteLength} from './catalog/catalogContract';
-import {parseArtworkIndexManifest,verifyArtworkIndex,type ArtworkIndex} from './artworkIndexContract';
+import {parseArtworkIndexManifest,verifyArtworkIndex,validArtworkIndex,type ArtworkIndex} from './artworkIndexContract';
 export interface ArtworkRefreshPlatform{
  origin:string;
  fetch:(url:string,opts:{method:"GET";headers:Record<string,string>;signal?:AbortSignal})=>Promise<{ok:boolean;status:number;url?:string;redirected?:boolean;headers?:{get(name:string):string|null};text():Promise<string>}>;
@@ -9,7 +9,7 @@ export interface ArtworkRefreshPlatform{
  readCache?:()=>Promise<string|null>;
  writeCache?:(text:string)=>Promise<void>;
 }
-export function createArtworkIndexRefresh(platform:ArtworkRefreshPlatform,install:(index:ArtworkIndex,sha:string)=>void,now=Date.now,minRows=1){
+export function createArtworkIndexRefresh(platform:ArtworkRefreshPlatform,install:(index:ArtworkIndex,sha:string)=>void,now=Date.now,minRows=1,bundled?:{index:ArtworkIndex;onDigest?:(sha:string)=>void}){
  let sequence=0,activeSha:string|null=null,lastCheck=-Infinity,inflight:Promise<string>|null=null,restored=false,refused=false;
  async function fetchText(path:string,max:number,ms:number):Promise<string|null>{
   const url=platform.origin+path;const controller=new AbortController();
@@ -49,6 +49,20 @@ export function createArtworkIndexRefresh(platform:ArtworkRefreshPlatform,instal
   const m=parseArtworkIndexManifest(manifestText);
   if(!m||m.sequence<sequence)return 'unavailable';
   if(m.asset.sha256===activeSha){sequence=m.sequence;return 'unchanged'}
+  // The bundle already contains the exact canonical public index in many cold
+  // web sessions. Only reuse it for a manifest-verified digest and byte count,
+  // never by row count, revision, or an assumed matching deployment.
+  if(activeSha===null&&bundled){
+   try{
+    const i=bundled.index;
+    const text=JSON.stringify({version:i.version,width:i.width,height:i.height,entries:i.entries});
+    if(utf8ByteLength(text)===m.asset.bytes&&i.entries.length>=minRows&&
+       validArtworkIndex(i,!m.expanded)&&await platform.sha256(text)===m.asset.sha256){
+     bundled.onDigest?.(m.asset.sha256);
+     activeSha=m.asset.sha256;sequence=m.sequence;return 'unchanged';
+    }
+   }catch{/* digest unavailable or mismatched; retain the full verified fetch */}
+  }
   const indexText=await fetchText(m.asset.path,m.asset.bytes,15000);
   if(!indexText||!(await adopt(manifestText,indexText)))return 'unavailable';
   try{await platform.writeCache?.(JSON.stringify({manifestText,indexText}))}catch{/* re-downloadable data */}
