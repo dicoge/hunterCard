@@ -54,6 +54,19 @@ publicImages.set('upper-occluded.png',PNG.sync.write(upperOccluded));
 const blank=new PNG({width:100,height:140});for(let i=0;i<blank.data.length;i+=4){blank.data[i]=190;blank.data[i+1]=25;blank.data[i+2]=25;blank.data[i+3]=255;}
 publicImages.set('blank-red.png',PNG.sync.write(blank));
 
+if (process.argv.includes('--printing-pairs') || process.argv.includes('--session-layout')) {
+  for (const f of fixture('local-printing-public-pairs.json')) {
+    const name = new URL(f.source).pathname.split('/').pop();
+    register(name,f);
+    const pixels = inflateSync(Buffer.from(f.rgbaZlib,'base64'));
+    for (let i = 525 * f.width * 4; i < pixels.length; i += 4) {
+      pixels[i] = pixels[i+1] = pixels[i+2] = 90;
+    }
+    const blank = new PNG({width:f.width,height:f.height});
+    pixels.copy(blank.data);
+    publicImages.set('masked-'+name, PNG.sync.write(blank));
+  }
+}
 assert.ok(fs.existsSync(path.join(ROOT,'index.html')),'build exact local export first');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.woff2':'font/woff2','.css':'text/css'};
 // Loopback-only test: the input files are official public card images. No
@@ -174,6 +187,40 @@ let page;try{
    await page.waitForFunction(()=>!document.querySelector('[data-testid="scan-session-panel"]'));
    await verifyCollapsed(count);
  };
+ if (process.argv.includes('--printing-pairs') || process.argv.includes('--session-layout')) {
+   // Public official cards only. Full export + canvas MediaStream + real
+   // local matcher + version preview. A wrong direct result is never allowed.
+   const seen = new Set();
+   const hits = {manual:0,auto:0};
+   for (const mode of ['manual','auto']) {
+     for (const code of ['hBP03-101_S','hBP03-101_C','hBP10-102_S','hBP10-102_C','masked-hBP03-101_S','masked-hBP10-102_C']) {
+       const masked = code.startsWith('masked-');
+       const [number,version] = code.replace(/^masked-/,'').split('_');
+       await page.evaluate(()=>window.__hhQaCard(null));
+       await page.click('[data-testid="scan-mode-manual"]');
+       await wait(1300);
+       if (mode === 'auto') await page.click('[data-testid="scan-mode-auto"]');
+       await wait(350);
+       const start = Date.now();
+       await page.evaluate(uri=>window.__hhQaCard(uri,{scale:.96,noBorder:true,background:'#282828'}),origin+'/qa-card/'+code+'.png');
+       if (mode==='manual') {await wait(600);await page.click('[data-testid="scan-primary-action"]');}
+       const kind = await verifyResult(number,' · '+version,{mustPick:masked});
+       if (kind==='direct') { hits[mode]++;seen.add(code); }
+       console.log('printing detail',mode,code,kind,Date.now()-start,'ms');
+       await page.evaluate(()=>window.__hhQaCard(null));
+       await cancelResult(kind);
+       assert.equal(await badgeCount(),0,'no auto-add with uncertain printing');
+       assert.equal(sends.length,0,'no cloud upload');
+     }
+   }
+   assert.ok(hits.manual>0 && hits.auto>0,'both modes must improve over a neutral-only baseline');
+   assert.ok(seen.size>=2,'demonstrate improvements on more than one source');
+   console.log('PASS same-image results and masked negatives', hits);
+   if (process.argv.includes('--printing-pairs')) return;
+   await page.evaluate(()=>window.__hhQaCard(null));
+   await page.click('[data-testid="scan-mode-manual"]');
+   await wait(1200);
+ }
  if(process.argv.includes('--upper-occlusion')){
   const uri=origin+'/qa-card/upper-occluded.png';
   await page.click('[data-testid="scan-mode-auto"]');const start=Date.now();await page.evaluate(u=>window.__hhQaCard(u),uri);

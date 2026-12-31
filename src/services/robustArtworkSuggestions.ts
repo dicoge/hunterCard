@@ -75,10 +75,10 @@ function previewSiblingArtwork(a:Artwork,number:string,preview?:PreviewArtworkGe
  const recommendation=first&&second&&first!==second?null:first??second;
  return recommendation?{number,officialArtUrls:official.map(r=>r.number),recommendedArtUrl:recommendation}:null;
 }
-export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometry):LocalArtworkSuggestion[]{
+export function localArtworkSuggestions(a:Artwork,preview?:PreviewArtworkGeometry,rank:typeof rankArtwork=rankArtwork):LocalArtworkSuggestion[]{
  const q=queryVectors(a);
  cached??=prepare(activeIndex);
- const ranked=rankArtwork(q,cached);
+ const ranked=rank(q,cached);
  const matches=numberSuggestions(ranked);
  if(!matches.length){
    // Bottom occlusion or reflected text can make the luminance-only regional
@@ -172,4 +172,11 @@ export function previewArtworkNumber(a:Artwork):string|null{
   // in ScanScreen. Never use this preview to directly add a card.
   upperCache??=activeIndex.entries.map(([n,id,b])=>upperReference(n,id,Float32Array.from(decode(b),v=>v/255))).filter((r):r is UpperReference=>!!r);
   return matchUpperArtwork(a,upperCache,true)?.number??null;
+}
+
+/** A visually indistinguishable pair, never a stale subset of a larger group. */
+export function currentIdenticalPair(number:string) {
+  const refs = activeIndex.entries.filter(([n,id])=>n===number && id.startsWith('official:'));
+  if (refs.length!==2 || refs[0][2]!==refs[1][2] || refs[0][1]===refs[1][1]) return null;
+  return {number,urls:refs.map(([,id])=>id.slice(9)).sort(),grid:refs[0][2]};
 }

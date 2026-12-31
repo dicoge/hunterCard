@@ -216,3 +216,6 @@ assert.equal(nativeDetailedSampleArtwork({...detail,rgbaB64:'not pixels'}),null)
 assert.match(kt,/AsyncFunction\("sampleArtworkDetailed"\)/);
 assert.match(kt,/Base64\.encodeToString\(rgba, android\.util\.Base64\.NO_WRAP\)/);
 console.log('Regional foil-glare recovery: 3 official synthetic images, 3 withheld controls, neutral number-only candidates, packed native sample: PASS');
+
+// Source integrity and cancellation for the optional same-art web worker.
+await import('./test-printing-detail.mjs');
