@@ -27,6 +27,11 @@ const chicken = { number: 'hBP10-095', nameZh: '雞肉加熱會場', nameJp: '�
 const gigi = { number: 'hSD13-002', nameZh: '琪琪·沐恩', nameJp: 'ジジ・ムリン', aliases: ['Gigi Murin'] };
 const sora = { number: 'hEB01-010', nameZh: '時乃空', nameJp: 'ときのそら', aliases: ['Tokino Sora'] };
 const monday = { number: 'hBP10-091', nameZh: '星期一醬', nameJp: '月曜日ちゃん' };
+const raden = { number: 'hBP10-004', nameZh: '儒烏風亭螺鈿', nameJp: '儒烏風亭らでん', aliases: ['Juufuutei Raden'] };
+const radenMember = { ...raden, number: 'hBP10-052' };
+const botanEncore = { ...botan, number: 'hBP10-007' };
+const attendance = { number: 'hBP10-089', nameZh: '全勤獎', nameJp: '皆勤賞' };
+const unsaid = { number: 'hBP10-087', nameZh: '說不出口', nameJp: '言えぬ' };
 const origin = 'https://hololive-official-cardgame.com';
 const detail = (id: string) => `${origin}/cardlist/?faq=&id=${id}`;
 export const OFFICIAL_RULES = `${origin}/rules/`;
@@ -90,6 +95,12 @@ export const CARD_RULINGS: CardRuling[] = [
   { id: 'Q805', date, verifiedOn, topic: '聲援分配',
     situation: '星期一醬的能力要分配存檔區聲援，能否把 3 張全部給同一位音乃瀨奏？',
     resolution: '可以。這項分配不要求每張聲援都送給不同成員。', cards: [monday], source: detail('3170') },
+  { id: 'Q804', date, verifiedOn: '2026-12-31', topic: 'Bloom 疊卡與抽牌',
+    situation: '只有一位 2nd 成員，下方疊著同名的 Debut 和 1st，使用全勤獎能抽 2 張嗎？',
+    resolution: '不能。這疊牌只算一位成員，不能當成三位同名的 Debut、1st、2nd 成員。', cards: [attendance], source: detail('3168') },
+  { id: 'Q803', date, verifiedOn: '2026-12-31', topic: '粉絲與使用條件',
+    situation: '自己舞台已有 3 張粉絲，存檔區沒有粉絲，能使用說不出口嗎？',
+    resolution: '可以。此時存檔區沒有可分配的粉絲，仍可使用這張事件。', cards: [unsaid], source: detail('3166') },
   { id: 'Q797', date, verifiedOn, topic: '擊倒與存檔',
     situation: '熱千梅拉被擊倒時，能否立刻用自己的 Gift，把組成這位被擊倒成員的卡之一拿回手牌？',
     resolution: '不能。判定該 Gift 時，被擊倒的成員及其疊卡尚在舞台，並未進入存檔區。',
@@ -98,6 +109,24 @@ export const CARD_RULINGS: CardRuling[] = [
     situation: '上一個對手回合自己的成員被擊倒；想用 hBP10-066 的 Gift，讓這回合才出場的 Debut 鷹嶺琉衣跨等級 Bloom。',
     resolution: '不能。無視 Bloom 等級不代表可無視出場回合限制；剛放上舞台的成員仍不能 Bloom。',
     cards: [lui], source: detail('3145') },
+  { id: 'Q794', date, verifiedOn: '2026-12-31', topic: '特殊傷害與結算時機',
+    situation: '主推為螺鈿，存檔區已有 4 張 #文化 支援。發動 hBP10-052 的招式，這次歸檔的 3 張能量中有 1 張 #文化 支援，算進門檻嗎？',
+    resolution: '算。這次歸檔後已達 5 張，可對對手兩位非 Debut 成員各造成 100 點特殊傷害。', cards: [radenMember], source: detail('3131') },
+  { id: 'Q782', date, verifiedOn: '2026-12-31', topic: '再次使用招式的時機',
+    situation: '中央獅白牡丹用過「再來一發！」，再讓聯動成員使用招式，能回頭使用第二次嗎？',
+    resolution: '不能。必須緊接著使用，不能穿插其他招式。', cards: [botanEncore], source: detail('3086') },
+  { id: 'Q781', date, verifiedOn: '2026-12-31', topic: '再次選擇攻擊對象',
+    situation: '第一次「再來一發！」攻擊中央成員，第二次可以換目標嗎？',
+    resolution: '可以。第二次可改選對手的聯動成員。', cards: [botanEncore], source: detail('3086') },
+  { id: 'Q780', date, verifiedOn: '2026-12-31', topic: '每回合一次',
+    situation: '中央獅白牡丹的「再來一發！」第二次使用後，還能靠相同效果再攻擊嗎？',
+    resolution: '不能。每回合只能追加一次，不能連鎖到第三次。', cards: [botanEncore], source: detail('3086') },
+  { id: 'Q778', date, verifiedOn: '2026-12-31', topic: '主推技能的取牌範圍',
+    situation: '有 #ReGLOSS 聯動成員時，儒烏風亭螺鈿的 −3 主推技能能拿回上回合歸檔的能量嗎？',
+    resolution: '不能。只能從本次技能由能量區送入存檔區的牌選 1 張加入手牌。', cards: [raden], source: detail('3083') },
+  { id: 'Q777', date, verifiedOn: '2026-12-31', topic: '準備與遊戲開始',
+    situation: '儒烏風亭螺鈿的主推舞台技能何時放 10 張能量？',
+    resolution: '雙方抽完起手、配置舞台成員及生命後，才將自己牌庫頂 10 張逐張放進能量區，然後開始遊戲。', cards: [raden], source: detail('3083') },
 ];
 const normalized = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s/g, '');
 const compactCard = (value: string) => normalized(value).replace(/-/g, '');

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-04",
+  "publishedDate": "2026-05-01",
+  "liveDecklog": false,
+  "provenance": "The publisher’s vol.4 recap explicitly reports a one-two finish. This is not the example deck list from the same article. No counts inferred from the participation chart.",
+  "references": [
+    "https://hololive-official-cardgame.com/event/post/wgp25-26_overseas/",
+    "https://x.com/hololive_OCG/status/2045825989675192744"
+  ],
+  "source": {
+    "name": "hololive OFFICIAL CARD GAME — 官方專欄 vol.4",
+    "url": "https://hololive-official-cardgame.com/news/post/54/",
+    "disclaimer": "官方回顧指出冠亞軍皆使用大神澪與哈可斯的組合，約 300 人參賽，未列精確人數。僅記錄兩筆名次，未把示範牌組當作實戰卡表。"
+  },
+  "events": [
+    {
+      "eventId": "wgp25-26-kuala-lumpur-individual",
+      "name": "ワールドグランプリ25-26 クアラルンプール会場",
+      "nameZh": "WGP 25-26 吉隆坡個人賽",
+      "date": "2026-04-19",
+      "region": "馬來西亞",
+      "format": "個人賽",
+      "entrants": null,
+      "sourceUrl": "https://hololive-official-cardgame.com/news/post/54/",
+      "sourceType": "official-column",
+      "coverageNote": "官方回顧指出冠亞軍皆使用大神澪與哈可斯的組合，約 300 人參賽，未列精確人數。僅記錄兩筆名次，未把示範牌組當作實戰卡表。",
+      "decks": [
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "oshi": "大神ミオ",
+          "archetypeId": "mio-baelz",
+          "archetypeLabel": "大神ミオ＆ハコス・ベールズ",
+          "colors": [],
+          "cards": []
+        },
+        {
+          "decklogCode": null,
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "oshi": "大神ミオ",
+          "archetypeId": "mio-baelz",
+          "archetypeLabel": "大神ミオ＆ハコス・ベールズ",
+          "colors": [],
+          "cards": []
+        }
+      ]
+    }
+  ]
+}

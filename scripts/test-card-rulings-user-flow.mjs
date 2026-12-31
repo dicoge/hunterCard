@@ -86,6 +86,16 @@ check('officially reviewed factual boundaries: search is card-linked and never s
   assert.match(findCardRulings('Q807')[0].resolution, /對手表演階段開始時檢查/);
   assert.match(findCardRulings('Q808')[0].resolution, /聯動成員已不在場/);
 });
+check('source-backed December tournament and event rulings resolve by number, name and card context', () => {
+  for (const [id,num,zh,jp] of [
+    ['Q777','004','儒烏風亭螺鈿','儒烏風亭らでん'], ['Q778','004','儒烏風亭螺鈿','儒烏風亭らでん'],
+    ['Q794','052','儒烏風亭螺鈿','儒烏風亭らでん'], ['Q804','089','全勤獎','皆勤賞'], ['Q803','087','說不出口','言えぬ'],
+    ...['Q780','Q781','Q782'].map(id => [id,'007','獅白牡丹','獅白ぼたん']),
+  ]) {
+    for (const query of [id, 'hBP10'+num, zh, jp]) assert.ok(findCardRulings(query).some(r => r.id === id));
+    assert.equal(findCardRulings(id,'hBP10-'+num)[0].id, id);
+  }
+});
 const navigated = [];
 const urls = [];
 const navigation = { navigate: (...args) => navigated.push(args), goBack() {} };

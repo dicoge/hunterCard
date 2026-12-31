@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "month": "2026-04",
+  "generatedAt": "2026-12-31T01:15:40.414Z",
+  "source": {
+    "name": "hololive OFFICIAL CARD GAME — 官方專欄 vol.4",
+    "url": "https://hololive-official-cardgame.com/news/post/54/",
+    "disclaimer": "官方回顧指出冠亞軍皆使用大神澪與哈可斯的組合，約 300 人參賽，未列精確人數。僅記錄兩筆名次，未把示範牌組當作實戰卡表。"
+  },
+  "coverage": {
+    "knownEvents": 1,
+    "totalEvents": null,
+    "observedDecks": 2,
+    "rankedDecks": 2,
+    "note": "本月收錄 1 場、2 筆公開樣本（2 筆有名次、0 副完整牌表）。賽事總場數未公開，涵蓋率無法計算完整母體。"
+  },
+  "events": [
+    {
+      "eventId": "wgp25-26-kuala-lumpur-individual",
+      "name": "ワールドグランプリ25-26 クアラルンプール会場",
+      "nameZh": "WGP 25-26 吉隆坡個人賽",
+      "date": "2026-04-19",
+      "region": "馬來西亞",
+      "format": "個人賽",
+      "entrants": null,
+      "sourceUrl": "https://hololive-official-cardgame.com/news/post/54/",
+      "sourceType": "official-column",
+      "coverageNote": "官方回顧指出冠亞軍皆使用大神澪與哈可斯的組合，約 300 人參賽，未列精確人數。僅記錄兩筆名次，未把示範牌組當作實戰卡表。",
+      "decks": [
+        {
+          "deckId": "wgp25-26-kuala-lumpur-individual#1",
+          "decklogCode": null,
+          "sourceUrl": "https://hololive-official-cardgame.com/news/post/54/",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "1位",
+          "archetypeId": "mio-baelz",
+          "archetypeLabel": "大神ミオ＆ハコス・ベールズ",
+          "oshi": "大神ミオ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-31T01:15:40.414Z"
+        },
+        {
+          "deckId": "wgp25-26-kuala-lumpur-individual#2",
+          "decklogCode": null,
+          "sourceUrl": "https://hololive-official-cardgame.com/news/post/54/",
+          "playerName": null,
+          "rank": 2,
+          "rankLabel": "2位",
+          "archetypeId": "mio-baelz",
+          "archetypeLabel": "大神ミオ＆ハコス・ベールズ",
+          "oshi": "大神ミオ",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2026-12-31T01:15:40.414Z"
+        }
+      ],
+      "fetchedAt": "2026-12-31T01:15:40.414Z"
+    }
+  ],
+  "archetypeShare": [
+    {
+      "archetypeId": "mio-baelz",
+      "label": "大神ミオ＆ハコス・ベールズ",
+      "count": 2,
+      "share": 1
+    }
+  ],
+  "observedSampleSize": 2
+}
