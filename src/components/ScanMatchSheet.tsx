@@ -118,6 +118,11 @@ export default function ScanMatchSheet({
             <Text style={styles.muted}>{t('scan_match_retake')}</Text>
           </TouchableOpacity>
         </View>
+        {presentation.rankedPreview && onCloudFallback ? (
+          <TouchableOpacity style={styles.secondary} onPress={onCloudFallback} disabled={added} accessibilityRole="button" testID="scan-match-cloud">
+            <Text style={styles.secondaryText}>{t('scan_cloud_fallback')}</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
     );
   }

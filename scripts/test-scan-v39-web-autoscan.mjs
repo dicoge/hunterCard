@@ -21,10 +21,13 @@ import { frame,sceneWithCard } from './lib/web-scan-pixels.mjs';
 
 register(
   'data:text/javascript,' + encodeURIComponent(`
+    const ART = ${JSON.stringify(new URL('../src/services/localArtwork.web.ts',import.meta.url).href)};
     const CAM = ${JSON.stringify(new URL('./fixtures/web-camera-fixture.mjs', import.meta.url).href)};
     const AUTO = ${JSON.stringify(new URL('./fixtures/auto-scan-stable-fixture.mjs', import.meta.url).href)};
     const OCR = ${JSON.stringify(new URL('./fixtures/web-ocr-empty-fixture.mjs', import.meta.url).href)};
     export async function resolve(specifier, context, next) {
+      if (${localFirst} && specifier.endsWith('/services/localArtwork')) return {url:ART, shortCircuit:true};
+      if (['./scanShortlist.web','./printingDetail.web'].includes(specifier))return next(specifier+'.ts',context);
       if (specifier.endsWith('/components/WebCamera')) return { url: CAM, shortCircuit: true };
       if (${!localFirst} && specifier.endsWith('/services/autoScanService')) return { url: AUTO, shortCircuit: true };
       if (specifier.endsWith('/webOcr') || specifier === './webOcr') return { url: OCR, shortCircuit: true };
@@ -81,6 +84,7 @@ const DB = JSON.parse(fs.readFileSync(new URL('../public/data/database.json', im
 const handler = (await import('../api/recognize-card.ts')).default;
 process.env.GEMINI_API_KEY = 'test-key-never-sent';
 let providerDown = true;
+let mockChoices=null;
 const bodies = [];
 globalThis.fetch = async (url, init = {}) => {
   const href = String(url);
@@ -91,6 +95,7 @@ globalThis.fetch = async (url, init = {}) => {
   }
   if (href.includes('/api/recognize-card')) {
     bodies.push(JSON.parse(init.body));
+    if(mockChoices)return Response.json({success:false,match:{status:'no_match',reason:'low_evidence',printingResolved:false,alternatives:mockChoices}});
     const res = await handler(new Request('https://holohunter.dicoge.com/api/recognize-card', { method: 'POST', body: init.body, headers: { 'Content-Type': 'application/json' } }));
     const text = await res.text();
     return new Response(text, { status: res.status, headers: { 'Content-Type': 'application/json' } });
@@ -237,6 +242,63 @@ try {
       await tick(900);
       assert.equal(globalThis.__webCameraTakes,initial+6,'replacement held, no repeat');
       assert.equal(bodies.length,uploads);
+    });
+    await test('five options: preview by art locally and after cloud fallback, correct without double add or charge', async () => {
+      globalThis.__frameStable=false;
+      await click(byTestId('scan-mode-manual'));
+      await tick(3250);
+      const previousImage=globalThis.Image, previousContext=dom.window.HTMLCanvasElement.prototype.getContext;
+      const number='hBP03-029';
+      const rows=Object.values(DB.cards).filter(c=>c.cardNumber===number&&!c.id.includes('_ent07')).map(c=>({...c,imageUrl:c.officialImage}));
+      assert.equal(rows.length,5);
+      const target=rows.find(c=>c.imageUrl.endsWith('_SR_02.png'));
+      const entries=JSON.parse(fs.readFileSync(new URL('../data/local-art-robust-index.json',import.meta.url),'utf8')).entries;
+      const grid=Buffer.from(entries.find(([n,id])=>n===number&&id==='official:'+target.imageUrl)[2],'base64');
+      const w=300,h=420,pix=new Uint8ClampedArray(w*h*4);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const col=Math.floor(((x/w-.5)/(.72*.92)+.5)*12),row=Math.floor(((y/h-.5)/(.72*.92)+.5)*16);
+        const inside=col>=0&&row>=0&&col<12&&row<16;
+        for(let c=0;c<3;c++)pix[(y*w+x)*4+c]=inside?grid[3*(row*12+col)+c]:44;
+        pix[(y*w+x)*4+3]=255;
+      }
+      const before=useScanSessionStore.getState().cardCount,quota=useScanQuotaStore.getState().scanCount,posts=bodies.length;
+      try{
+        // Simulated canvas decoder; use the shipped web crop reader and live index.
+        globalThis.Image=class { naturalWidth=w;naturalHeight=h;set src(v){queueMicrotask(()=>v===globalThis.__webCameraPhoto?this.onload?.():this.onerror?.());} };
+        dom.window.HTMLCanvasElement.prototype.getContext=function(...args){
+          if(this.width===w&&this.height===h)return {drawImage(){},getImageData:()=>({data:pix})};
+          return previousContext.apply(this,args);
+        };
+        globalThis.__localOcrNumber=number;
+        await click(byTestId('scan-primary-action'));
+        assert.ok(await waitFor(()=>byTestId('scan-match-best'),8000),'local preview '+host.textContent.slice(-220));
+        assert.ok(byTestId('scan-match-best').textContent.includes(number+' · SR'));
+        assert.ok(byTestId('scan-match-cloud'),'optional cloud fallback still present');
+        assert.equal(bodies.length,posts);
+        assert.equal(useScanSessionStore.getState().cardCount,before);
+        const captures=globalThis.__webCameraTakes;
+        mockChoices=rows.slice().reverse();
+        await click(byTestId('scan-match-cloud'));
+        assert.ok(await waitFor(()=>byTestId('scan-match-best')&&!byTestId('scan-match-cloud'),6000),'cloud preview');
+        assert.equal(bodies.length,posts+1);
+        assert.equal(globalThis.__webCameraTakes,captures);
+        assert.ok(byTestId('scan-match-best').textContent.includes(number+' · SR'));
+        assert.ok(!/[¥￥]/.test(byTestId('scan-match-best').textContent));
+        await click(byTestId('scan-match-correct'));
+        const options=[...document.querySelectorAll('[data-testid="scan-candidate-meta"]')];
+        assert.equal(options.length,5,'no choices lost');
+        assert.ok(options[0].textContent.includes(' · SR'));
+        assert.equal(useScanSessionStore.getState().cardCount,before);
+        assert.equal(useScanQuotaStore.getState().scanCount,quota);
+        const other=options.find(o=>o.textContent.includes(' · P'));
+        await click(other.closest('[role=button]')||other.parentElement.parentElement);
+        assert.equal(useScanSessionStore.getState().cardCount,before+1);
+        assert.equal(useScanQuotaStore.getState().scanCount,quota+1);
+        assert.equal(bodies.length,posts+1);
+      }finally{
+        mockChoices=null;globalThis.__localOcrNumber=undefined;globalThis.Image=previousImage;
+        dom.window.HTMLCanvasElement.prototype.getContext=previousContext;
+      }
     });
   } else {
   await test('the harness runs the real web auto-scan: camera allowed → a stable frame captures and uploads by itself', async () => {

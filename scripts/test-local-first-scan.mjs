@@ -219,3 +219,57 @@ console.log('Regional foil-glare recovery: 3 official synthetic images, 3 withhe
 
 // Source integrity and cancellation for the optional same-art web worker.
 await import('./test-printing-detail.mjs');
+
+// Unresolved results: a candidate's position in an API response is not visual evidence.
+// Use existing public catalogue grids only, never user photos or a network request.
+{
+  const {previewClosest}=await import('../src/services/candidateArtwork.ts');
+  const {candidateGrids}=await import('../src/services/robustArtworkSuggestions.ts');
+  const {presentMatch}=await import('../src/services/scanPresentation.ts');
+  for(const n of ['hBP03-029','hBP01-051']){
+    const options=Object.values(db).filter(c=>c.cardNumber===n&&!c.id.includes('_ent07')).map(c=>({card:{...c,imageUrl:c.officialImage},confidence:0}));
+    assert.equal(options.length,5);
+    const refs=candidateGrids(options);
+    assert.equal(refs.length,5);
+    for(const {url,grid} of refs){
+      const width=120,height=168,pixels=new Uint8ClampedArray(width*height*4);
+      for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+        const col=Math.floor(((x/width-.5)/.76+.5)*12),row=Math.floor(((y/height-.5)/.76+.5)*16);
+        for(let c=0;c<3;c++)pixels[(y*width+x)*4+c]=col>=0&&row>=0&&col<12&&row<16?grid[(row*12+col)*3+c]*180+24:30;
+        pixels[(y*width+x)*4+3]=255;
+      }
+      const image={width,height,pixels};
+      const target=options.find(c=>c.card.imageUrl===url);
+      const list=[...options.filter(c=>c!==target),target];
+      const local={kind:'none',suggestions:list,source:'local_ocr',reason:'no_card_number'};
+      for(const original of [local,...['identity_only','no_match'].map(status=>presentMatch({match:{status,alternatives:list,reason:'low_evidence'}}))]){
+        // Keep every candidate but remove the true reference. Even a
+        // visually close sibling must never win by default. Restore the
+        // full index immediately afterwards and verify all corrections.
+        const others=refs.filter(r=>r.url!==url);
+        for(const count of [2,3,4]){
+          const partial=()=>others.slice(0,count);
+          assert.equal(previewClosest(original,image,partial),original,'missing true art: '+count);
+        }
+        const unusable=()=>[...others,{url,grid:new Float32Array(576)}];
+        assert.equal(previewClosest(original,image,unusable),original,'flat reference');
+        const stale=()=>[...others,{url:url+'-stale',grid}];
+        assert.equal(previewClosest(original,image,stale),original,'wrong reference URL');
+        const result=previewClosest(original,image,candidateGrids);
+        assert.equal(result.kind,'best',target.card.id);
+        assert.equal(result.suggested,true);
+        assert.equal(result.source,original.source);
+        assert.equal(result.card.id,target.card.id);
+        assert.equal(result.alternatives[0].card.id,target.card.id);
+        assert.deepEqual(result.alternatives.map(c=>c.card.id).sort(),options.map(c=>c.card.id).sort());
+        assert.equal(previewClosest(result,image,()=>{throw Error('direct preview must not be rescored');}),result);
+      }
+      assert.equal(previewClosest(local,image,()=>[refs[0]]),local);
+      assert.equal(previewClosest(local,image,()=>refs.map(r=>({...r,grid}))),local);
+      pixels.fill(125);
+      assert.equal(previewClosest(local,image,candidateGrids),local);
+    }
+  }
+  console.log('PASS partial gallery: 90 withheld, 30 flat and 30 stale; complete gallery restored');
+  console.log('PASS five-way art preview: all 10 official variants, local and cloud, no arbitrary fallback');
+}
