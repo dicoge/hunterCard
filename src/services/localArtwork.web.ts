@@ -1,3 +1,5 @@
+import { scanShortlist } from './scanShortlist.web';
+import { detailKey, tryPrintingDetail } from './printingDetail.web';
 import { artworkGrid, descriptor, exactRecommendation, queryVectors, rankArtwork, type Artwork, type RobustVector } from './robustArtwork';
 import { referencePath } from './localArtworkReference';
 import type { CardInfo } from './cardRecognition';
@@ -66,22 +68,29 @@ export async function matchLocalArtwork(uri: string, cards: CardInfo[], signal?:
 }
 
 export async function suggestArtworkCandidates(uri: string, signal?: AbortSignal, preview?: import('./robustArtworkSuggestions').PreviewArtworkGeometry): Promise<import('./robustArtworkSuggestions').LocalArtworkSuggestion[]> {
+  const start = Date.now();
   const image = await readArt(uri,signal,420);
   if (!image || signal?.aborted) return [];
-  const {refreshArtworkIndex,localArtworkSuggestions}=await import('./robustArtworkSuggestions');
+  const {refreshArtworkIndex,localArtworkSuggestions,currentIdenticalPair}=await import('./robustArtworkSuggestions');
   refreshArtworkIndex();
-  const first=localArtworkSuggestions(image,preview);
+  const first=localArtworkSuggestions(image,preview,scanShortlist);
   if(signal?.aborted||(first.length===1&&first[0].recommendedArtUrl))return first;
   // Small resampling differences on a reflected/recropped card can move a
   // valid region just over its acceptance margin. Try a bounded second scale
   // on the SAME held photo, never another picture or network request.
   const detailed=await readArt(uri,signal,720);
   if(!detailed||signal?.aborted)return first;
-  const refined=localArtworkSuggestions(detailed,preview);
+  const refined=localArtworkSuggestions(detailed,preview,scanShortlist);
   if(!first.length)return refined;
   if(!refined.length)return first;
   const firstNumbers=new Set(first.map(m=>m.number));
   if(refined.length===1&&firstNumbers.has(refined[0].number)&&refined[0].recommendedArtUrl)return refined;
   if(refined.some(m=>!firstNumbers.has(m.number)))return [...first,...refined.filter(m=>!firstNumbers.has(m.number))].slice(0,3).map(m=>({number:m.number,officialArtUrls:[]}));
+  const key = detailKey(first,refined,currentIdenticalPair,preview?.visualNumber);
+  if (key) {
+    const url = await tryPrintingDetail(key, s=>readArt(uri,s,1280), currentIdenticalPair, signal,
+      2700 - (Date.now() - start));
+    if (url && !signal?.aborted) return [{...first[0],recommendedArtUrl:url}];
+  }
   return first;
 }
