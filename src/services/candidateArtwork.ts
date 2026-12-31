@@ -80,7 +80,19 @@ export function previewClosest(
   if(original.kind==='best')return original;
   const options=original.kind==='identity'?original.printings:original.suggestions;
   if(options.length<2)return original;
-  const ranked=rankPrintImages(image,references(options));
+  // A partial index can exclude the true printing and make a lookalike
+  // the apparent winner. Require one usable grid per distinct offered art.
+  const refs=references(options);
+  const wanted=new Map<string,string>();
+  for(const {card} of options){
+    const url=card.imageUrl, number=card.cardNumber?.toLowerCase();
+    if(!url||!number||(wanted.has(url)&&wanted.get(url)!==number))return original;
+    wanted.set(url,number);
+  }
+  if(refs.length!==wanted.size||refs.some(({url,grid})=>
+    !wanted.delete(url)||grid.length!==3*N||!grid.every(Number.isFinite)))return original;
+  const ranked=rankPrintImages(image,refs);
+  if(ranked.length!==refs.length)return original;
   const [top,next]=ranked;
   // A blank or unrelated photo, or two indistinguishable illustrations,
   // must not turn catalogue order into a recommendation.
@@ -93,7 +105,7 @@ export function previewClosest(
   const unique=sorted.filter(c=>c.card.imageUrl===top.url);
   if(unique.length!==1)return original;
   const lead=unique[0];
-  const alternatives=[{...lead,evidence:[LOCAL_ART_EVIDENCE]},...sorted.slice(1),...options.filter(c=>!sorted.includes(c))];
+  const alternatives=[{...lead,evidence:[LOCAL_ART_EVIDENCE]},...sorted.slice(1)];
   return {kind:'best',card:lead.card,source:original.source,suggested:true,rankedPreview:true,
     evidence:[LOCAL_ART_EVIDENCE],alternatives};
 }

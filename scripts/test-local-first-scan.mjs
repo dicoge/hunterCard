@@ -243,6 +243,18 @@ await import('./test-printing-detail.mjs');
       const list=[...options.filter(c=>c!==target),target];
       const local={kind:'none',suggestions:list,source:'local_ocr',reason:'no_card_number'};
       for(const original of [local,...['identity_only','no_match'].map(status=>presentMatch({match:{status,alternatives:list,reason:'low_evidence'}}))]){
+        // Keep every candidate but remove the true reference. Even a
+        // visually close sibling must never win by default. Restore the
+        // full index immediately afterwards and verify all corrections.
+        const others=refs.filter(r=>r.url!==url);
+        for(const count of [2,3,4]){
+          const partial=()=>others.slice(0,count);
+          assert.equal(previewClosest(original,image,partial),original,'missing true art: '+count);
+        }
+        const unusable=()=>[...others,{url,grid:new Float32Array(576)}];
+        assert.equal(previewClosest(original,image,unusable),original,'flat reference');
+        const stale=()=>[...others,{url:url+'-stale',grid}];
+        assert.equal(previewClosest(original,image,stale),original,'wrong reference URL');
         const result=previewClosest(original,image,candidateGrids);
         assert.equal(result.kind,'best',target.card.id);
         assert.equal(result.suggested,true);
@@ -258,5 +270,6 @@ await import('./test-printing-detail.mjs');
       assert.equal(previewClosest(local,image,candidateGrids),local);
     }
   }
+  console.log('PASS partial gallery: 90 withheld, 30 flat and 30 stale; complete gallery restored');
   console.log('PASS five-way art preview: all 10 official variants, local and cloud, no arbitrary fallback');
 }
