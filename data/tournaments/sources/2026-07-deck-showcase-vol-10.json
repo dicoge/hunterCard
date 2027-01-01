@@ -3,7 +3,7 @@
   "month": "2026-07",
   "publishedDate": "2026-07-31",
   "liveDecklog": true,
-  "provenance": "DIC-1065 backfill. Official column 「イチ推し！デッキ紹介」vol.10 (2026-07-31). Human-verified extraction: player, placement, oshi/archetype and decklog code are published in the column prose. Card lists fetched from the public Deck Log view API and strict-validated (1 oshi / 50 main / 20 yell, every cardNumber in data/database.json) by the collector's --live path. Participant counts and full standings are not published by the source.",
+  "provenance": "DIC-1065 backfill. Official column 「イチ推し！デッキ紹介」vol.10 (2026-07-31). Human-verified extraction: player, placement, oshi/archetype and decklog code are published in the column prose. Card lists fetched from the public Deck Log view API and strict-validated (1 oshi / 50 main / 20 yell, every cardNumber in data/database.json) by the collector's --live path. Participant counts and full standings are not published by the source. The publisher schedule specifies one day each for Tohoku and Hokkaido. Kyushu / Okinawa lists two dates without an explicit match to the reported group, so the precise date remains unspecified.",
   "source": {
     "name": "hololive OFFICIAL CARD GAME — 公式コラム「イチ推し！デッキ紹介」vol.10",
     "url": "https://hololive-official-cardgame.com/news/post/deck-showcase_vol-10/",
@@ -14,7 +14,7 @@
       "eventId": "extreamer-cup-25-26-area-tohoku-a",
       "name": "エクストリーマーカップ25-26 エリア予選 東北 A ブロック",
       "nameZh": "Extreamer Cup 25-26 地區預選 東北 A 組",
-      "date": null,
+      "date": "2026-07-18",
       "region": "東北",
       "format": null,
       "entrants": null,
@@ -321,7 +321,7 @@
       "eventId": "extreamer-cup-25-26-area-hokkaido",
       "name": "エクストリーマーカップ25-26 エリア予選 北海道",
       "nameZh": "Extreamer Cup 25-26 地區預選 北海道",
-      "date": null,
+      "date": "2026-07-19",
       "region": "北海道",
       "format": null,
       "entrants": null,
@@ -456,5 +456,9 @@
         }
       ]
     }
+  ],
+  "references": [
+    "https://hololive-official-cardgame.com/events/post/extreamercup2026-area/",
+    "https://hololive-official-cardgame.com/wp-content/uploads/2026/05/hocg_extreamer_area_25-26_img01-1024x575.png"
   ]
 }

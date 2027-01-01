@@ -811,7 +811,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news/post/42/",
       "sourceType": "official-column",
-      "coverageNote": "官方報告提供兩組冠軍隊伍的五副牌組公開連結；第六副未確認，不補假資料。",
+      "coverageNote": "官方賽報列出 A、B 兩組冠軍各三名隊員。A 組風真伊呂波僅有官方牌表圖片，沒有可核對的 Deck Log 連結，因此六筆名次僅五副可匯入。",
       "decks": [
         {
           "decklogCode": "5GXHA",
@@ -1130,6 +1130,17 @@
           "block": "A",
           "cardsVerified": true,
           "fetchedAt": "2026-12-26T09:59:17.185Z"
+        },
+        {
+          "decklogCode": null,
+          "rank": 1,
+          "rankLabel": "A 區冠軍隊員",
+          "playerName": null,
+          "oshi": "風真いろは",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "colors": [],
+          "cards": []
         },
         {
           "decklogCode": "6QCNY",
@@ -1508,5 +1519,9 @@
         }
       ]
     }
-  ]
+  ],
+  "references": [
+    "https://hololive-official-cardgame.com/wp-content/uploads/2026/02/news_42_img_12_decks1-1024x577.jpg"
+  ],
+  "provenance": "Report A-block trio champion: first deck image shows 風真いろは without a public Deck Log hyperlink. Record only the published Oshi and team placement. Preserve the order and identities of all five existing linked teammate lists."
 }
