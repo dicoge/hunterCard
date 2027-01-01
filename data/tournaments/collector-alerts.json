@@ -1,4 +1,19 @@
 {
-  "generatedAt": "2026-12-30T01:13:36.686Z",
-  "alerts": []
+  "generatedAt": "2027-01-01T20:42:21.881Z",
+  "alerts": [
+    {
+      "level": "info",
+      "message": "Official column freshness: all listed source articles are curated or explicitly excluded."
+    },
+    {
+      "level": "info",
+      "message": "Result tweet 2086361278742978976 resolves (date unknown)",
+      "file": "2026-08-extreamer-cup-tokai-2.json"
+    },
+    {
+      "level": "info",
+      "message": "Result tweet 2086358733987410177 resolves (date unknown)",
+      "file": "2026-08-extreamer-cup-tokai-2.json"
+    }
+  ]
 }
