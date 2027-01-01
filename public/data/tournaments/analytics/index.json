@@ -1,6 +1,6 @@
 {
   "algorithmVersion": "tournament-analytics-v1",
-  "generatedAt": "2026-12-31T01:16:54.467Z",
+  "generatedAt": "2027-01-01T01:13:01.012Z",
   "months": [
     {
       "inputDeckIds": [
@@ -154,6 +154,7 @@
       "month": "2026-02",
       "sampleSize": 11,
       "warnings": [
+        "1 incomplete deck(s) excluded because cardsVerified is not true.",
         "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
       ]
     }

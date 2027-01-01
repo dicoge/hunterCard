@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "month": "2026-02",
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "generatedAt": "2027-01-01T01:13:01.012Z",
   "source": {
     "name": "hololive OFFICIAL CARD GAME — 官方賽事報告",
     "url": "https://hololive-official-cardgame.com/news/post/42/",
@@ -10,9 +10,9 @@
   "coverage": {
     "knownEvents": 2,
     "totalEvents": null,
-    "observedDecks": 11,
-    "rankedDecks": 11,
-    "note": "本月僅收錄 2 場的公開精選牌組（共 11 副，其中 11 副有公開名次）。賽事總場數未公開，涵蓋率無法計算完整母體。"
+    "observedDecks": 12,
+    "rankedDecks": 12,
+    "note": "本月收錄 2 場、12 筆公開樣本（12 筆有名次、11 副完整牌表）。賽事總場數未公開，涵蓋率無法計算完整母體。"
   },
   "events": [
     {
@@ -838,7 +838,7 @@
       "entrants": null,
       "sourceUrl": "https://hololive-official-cardgame.com/news/post/42/",
       "sourceType": "official-column",
-      "coverageNote": "官方報告提供兩組冠軍隊伍的五副牌組公開連結；第六副未確認，不補假資料。",
+      "coverageNote": "官方賽報列出 A、B 兩組冠軍各三名隊員。A 組風真伊呂波僅有官方牌表圖片，沒有可核對的 Deck Log 連結，因此六筆名次僅五副可匯入。",
       "decks": [
         {
           "deckId": "decklog:5GXHA",
@@ -1163,6 +1163,22 @@
           "cardsVerified": true,
           "coverage": "ranked",
           "fetchedAt": "2026-12-26T09:58:57.204Z"
+        },
+        {
+          "deckId": "wgp25-26-aichi-trio#a",
+          "decklogCode": null,
+          "sourceUrl": "https://hololive-official-cardgame.com/news/post/42/",
+          "playerName": null,
+          "rank": 1,
+          "rankLabel": "A 區冠軍隊員",
+          "archetypeId": null,
+          "archetypeLabel": null,
+          "oshi": "風真いろは",
+          "colors": [],
+          "cards": [],
+          "cardsVerified": false,
+          "coverage": "partial",
+          "fetchedAt": "2027-01-01T01:13:01.012Z"
         },
         {
           "deckId": "decklog:6QCNY",
@@ -1549,16 +1565,16 @@
           "fetchedAt": "2026-12-26T09:58:57.204Z"
         }
       ],
-      "fetchedAt": "2026-12-26T09:58:57.204Z"
+      "fetchedAt": "2027-01-01T01:13:01.012Z"
     }
   ],
   "archetypeShare": [
     {
       "archetypeId": null,
       "label": "未知 / Unknown",
-      "count": 11,
+      "count": 12,
       "share": 1
     }
   ],
-  "observedSampleSize": 11
+  "observedSampleSize": 12
 }

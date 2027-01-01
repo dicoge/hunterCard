@@ -27265,7 +27265,7 @@
       "oshi": "風真いろは",
       "rank": 1,
       "rankLabel": "A 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27277,7 +27277,7 @@
       "oshi": "百鬼あやめ",
       "rank": 1,
       "rankLabel": "B 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27289,7 +27289,7 @@
       "oshi": "戌神ころね",
       "rank": 1,
       "rankLabel": "C 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27301,7 +27301,7 @@
       "oshi": "戌神ころね",
       "rank": 1,
       "rankLabel": "D 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27313,7 +27313,7 @@
       "oshi": "戌神ころね",
       "rank": 1,
       "rankLabel": "E 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27325,7 +27325,7 @@
       "oshi": "戌神ころね",
       "rank": 1,
       "rankLabel": "F 區冠軍",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27337,7 +27337,7 @@
       "oshi": "戌神ころね",
       "rank": 1,
       "rankLabel": "A 區冠軍隊員",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27349,7 +27349,7 @@
       "oshi": "大空スバル",
       "rank": 1,
       "rankLabel": "A 區冠軍隊員",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27361,7 +27361,7 @@
       "oshi": "森カリオペ",
       "rank": 1,
       "rankLabel": "B 區冠軍隊員",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27373,7 +27373,7 @@
       "oshi": "百鬼あやめ",
       "rank": 1,
       "rankLabel": "B 區冠軍隊員",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     },
     {
       "archetypeId": null,
@@ -27385,11 +27385,18 @@
       "oshi": "風真いろは",
       "rank": 1,
       "rankLabel": "B 區冠軍隊員",
-      "sourceReportHash": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb"
+      "sourceReportHash": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde"
     }
   ],
-  "excludedIncompleteDecks": [],
-  "generatedAt": "2026-12-26T09:58:57.204Z",
+  "excludedIncompleteDecks": [
+    {
+      "deckId": "wgp25-26-aichi-trio#a",
+      "eventId": "wgp25-26-aichi-trio",
+      "month": "2026-02",
+      "reason": "cardsVerified is not true; card list excluded from quantitative analysis"
+    }
+  ],
+  "generatedAt": "2027-01-01T01:13:01.012Z",
   "inputDeckIds": [
     "decklog:1CUGQ",
     "decklog:68VSE",
@@ -27405,9 +27412,9 @@
   ],
   "inputReports": [
     {
-      "contentSha256": "359a3638e6284fb96b78ed22bd4c0d3c1ab92c518c63be22e54a623c7f1156eb",
+      "contentSha256": "8478850a8e03c197bdd130f897b6dd2a41d0b08741ca87eaa6e109ccf7d2ddde",
       "file": "2026-02.json",
-      "generatedAt": "2026-12-26T09:58:57.204Z",
+      "generatedAt": "2027-01-01T01:13:01.012Z",
       "month": "2026-02"
     }
   ],
@@ -29819,6 +29826,7 @@
     "schema": "sparse count vector: feature key = zone|exact cardNumber|source-proven version or NO_VERSION; a version enters identity only when the card carries explicit printing provenance (versionProven===true or versionSource in [printingId, catalogPrinting]) — a published rarity label is not proof and maps to NO_VERSION, with the discarded label kept in unprovenVersionLabels. Quantities preserved; zones and versions are never conflated. Feature indexes are artifact-local: each month artifact is analyzed independently from its own deck subset."
   },
   "warnings": [
+    "1 incomplete deck(s) excluded because cardsVerified is not true.",
     "Unproven version label(s) C, HR, OSR, OUR, P, R, RR, S, SEC, SR, SY, U, UR were NOT used as feature identity; the source published a rarity label rather than a proven printing, so those cards use NO_VERSION."
   ]
 }
